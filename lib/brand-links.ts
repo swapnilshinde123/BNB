@@ -3,4 +3,5 @@ export const gomzoLinkedIn='https://www.linkedin.com/company/gomzo/';
 export const gomzoInstagram='https://www.instagram.com/gomzo.co/';
 export const gomzoYouTube='https://www.youtube.com/@Gomzo-stays';
 export const gomzoPinterest='';
-export const gomzoProfiles=[gomzoLinkedIn,gomzoInstagram,gomzoYouTube,gomzoPinterest].filter(Boolean);
+export const gomzoCrunchbase='https://www.crunchbase.com/organization/gomzo';
+export const gomzoProfiles=[gomzoLinkedIn,gomzoInstagram,gomzoYouTube,gomzoPinterest,gomzoCrunchbase].filter(Boolean);
