@@ -2,7 +2,7 @@ import {ArrowRight,ArrowUpRight} from 'lucide-react';
 import {breadcrumbs,jsonLd} from '@/lib/seo';
 import {ContactButton} from './contact-dialog';
 import './seo-page.css';
-const LINKS:[string,string][]=[['/','Explore stays'],['/stays/pune','Stays in Pune'],['/list-your-property','List your property'],['/how-it-works','How booking works'],['/about','About Gomzo'],['/contact','Contact Gomzo'],['/faq','Booking FAQs'],['/privacy','Privacy']];
+const LINKS:[string,string][]=[['/','Explore stays'],['/stays/pune','Stays in Pune'],['/guides/where-to-stay-in-pune','Where to stay in Pune'],['/list-your-property','List your property'],['/how-it-works','How booking works'],['/about','About Gomzo'],['/contact','Contact Gomzo'],['/faq','Booking FAQs'],['/privacy','Privacy']];
 export function SeoPage({title,description,path,children,crumbs=[],bare=false}:{title:string;description:string;path:string;children:React.ReactNode;crumbs?:{name:string;path:string}[];bare?:boolean}){return <div className="sp-page">
  <header className="sp-header"><a className="sp-brand" href="/" aria-label="Gomzo home"><img src="/brand/gomzo-wordmark.png" alt="Gomzo" width={240} height={61}/></a><nav aria-label="Main"><a href="/stays/pune" className={path.startsWith('/stays')?'active':''}>Find a stay</a><a href="/how-it-works" className={path==='/how-it-works'?'active':''}>How it works</a><a href="/faq" className={path==='/faq'?'active':''}>FAQs</a><a href="/contact" className={path==='/contact'?'active':''}>Contact</a></nav><a className="sp-header-cta" href="/">Explore stays <ArrowUpRight size={15}/></a></header>
  <main className="sp-main">
