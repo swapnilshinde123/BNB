@@ -22,7 +22,7 @@ const worker = {
     if(['GET','HEAD'].includes(request.method)&&legacyArea&&legacyArea!=='pune'&&areaPages[legacyArea])return Response.redirect(origin+'/stays/pune/'+legacyArea+url.search,301);
     const junkTarget=['GET','HEAD'].includes(request.method)&&['gomzo.co','www.gomzo.co'].includes(url.hostname)?junkPathRedirect(url.pathname):null;
     if(junkTarget)return Response.redirect(origin+junkTarget,301);
-    if(['GET','HEAD'].includes(request.method)&&url.hostname==='gomzo.co'&&(publicPages.includes(url.pathname)||url.pathname.startsWith('/stays/')||['/robots.txt','/sitemap.xml'].includes(url.pathname))&&!(request.headers.get('cookie')||'').includes('aangan_google_session='))return Response.redirect(origin+url.pathname+url.search,308);
+    if(['GET','HEAD'].includes(request.method)&&url.hostname==='gomzo.co'&&(publicPages.includes(url.pathname)||/^\/(stays|rooms|s)\//.test(url.pathname)||['/robots.txt','/sitemap.xml','/llms.txt'].includes(url.pathname))&&!/(aangan_google_session|gomzo_session)=/.test(request.headers.get('cookie')||''))return Response.redirect(origin+url.pathname+url.search,308);
     let binding = ctx.props?.CONNECTORS;
     // Local preview emulates the same request-scoped capability. This branch and
     // the auxiliary service binding are absent from production builds.
