@@ -20,7 +20,7 @@ export default function Join(){
   <header className="join-top"><a href="https://www.gomzo.co" aria-label="Gomzo home"><img src="/brand/gomzo-wordmark.png" alt="Gomzo" width={150} height={39}/></a></header>
   <main className="join-grid">
    <section className="join-card" aria-labelledby="join-title">
-    <span className="join-eyebrow">GOMZO HOST COMMUNITY</span>
+    <span className="join-eyebrow">Gomzo HOST COMMUNITY</span>
     <h1 id="join-title">{joined?'Welcome aboard.':<>Your next chapter <em>starts here.</em></>}</h1>
     <p className="join-lead">{joined?`You have joined ${joined}. Add your first home and submit it for approval.`:'You’ve been invited to manage your company’s homes on Gomzo. Sign in with the Google account that received this invitation.'}</p>
     {error&&<p className="join-error" role="alert">{error}</p>}

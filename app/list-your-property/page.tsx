@@ -1,7 +1,7 @@
 import {SeoPage,Answer} from '@/components/stays/seo-page';
 import {HostEnquiry} from '@/components/stays/host-enquiry';
 import {pageMetadata,jsonLd,origin} from '@/lib/seo';
-export const metadata=pageMetadata('List Your Property in Pune as a Homestay or Short Stay | Gomzo','Own a flat, villa or second home in Pune? List it on Gomzo as a homestay or short-stay apartment. You set the price and dates, review every booking request and confirm guests yourself.','/list-your-property');
+export const metadata=pageMetadata('List Your Property in Pune as a Homestay or Short Stay | Gomzo','List your Pune flat or second home on Gomzo. You set the price and dates, review every booking request and confirm guests yourself.','/list-your-property');
 const faqs:[string,string][]=[
  ['Who can list a property on Gomzo?','Owners and property managers of furnished homes in Pune: studios, 1 to 4 BHK apartments, villas and second homes. Send a request below with your details and the number of properties, and the Gomzo team will get in touch to help you set up your listings.'],
  ['How do bookings work for hosts?','Guests send a booking request for their dates. Nothing is confirmed automatically: you review each request, accept or decline it, and the stay is confirmed only after you verify the guest’s payment. Requested dates are held while you decide, so the same nights cannot be double-booked.'],

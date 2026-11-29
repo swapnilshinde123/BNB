@@ -2,15 +2,15 @@ import { SeoPage, Answer } from '@/components/stays/seo-page';
 import { pageMetadata, jsonLd } from '@/lib/seo';
 
 export const metadata = pageMetadata(
-  'GOMZO Booking FAQs | Stays, payments and host support',
-  'Answers to common GOMZO questions about stay requests, host review, payment status, check-in and cancellation support.',
+  'Gomzo Booking FAQs | Stays, payments and host support',
+  'Answers to common Gomzo questions about stay requests, host review, payment status, check-in and cancellation support.',
   '/faq',
 );
 
 const answers = [
   {
-    question: 'Where does GOMZO offer accommodation?',
-    answer: 'GOMZO serves guests looking for stays across cities. Check the live collection for currently published homes and locations; listings and available dates can change.',
+    question: 'Where does Gomzo offer accommodation?',
+    answer: 'Gomzo serves guests looking for stays across cities. Check the live collection for currently published homes and locations; listings and available dates can change.',
   },
   {
     question: 'Can I request a stay for one night?',
@@ -29,8 +29,8 @@ const answers = [
     answer: 'You pay by UPI, and only after the host accepts your request. My bookings then shows the exact amount and a UPI QR code; after paying, you enter the UTR (transaction reference) so the host can verify it. Prices are shown as a nightly base rate, and 5% GST is added in the quote you see before sending the request.',
   },
   {
-    question: 'How is GOMZO different from Airbnb or OYO?',
-    answer: 'GOMZO is a small, curated collection of homestays and short-stay apartments in Pune. Every booking is a request first: sending it costs ₹0, a real host reviews it, and you pay by UPI only after the host says yes. Once you have booked, you can message your host on WhatsApp, and the GOMZO team is reachable any time through Contact us.',
+    question: 'How is Gomzo different from Airbnb or OYO?',
+    answer: 'Gomzo is a small, curated collection of homestays and short-stay apartments in Pune. Every booking is a request first: sending it costs ₹0, a real host reviews it, and you pay by UPI only after the host says yes. Once you have booked, you can message your host on WhatsApp, and the Gomzo team is reachable any time through Contact us.',
   },
   {
     question: 'What happens if the host declines my request?',
@@ -62,7 +62,7 @@ const answers = [
   },
   {
     question: 'How do cancellations and refunds work?',
-    answer: 'An unreviewed pending request can be cancelled through My bookings. For an accepted or confirmed booking, contact the host. Refund eligibility and conditions need to be confirmed with the host; GOMZO does not publish a universal refund promise.',
+    answer: 'An unreviewed pending request can be cancelled through My bookings. For an accepted or confirmed booking, contact the host. Refund eligibility and conditions need to be confirmed with the host; Gomzo does not publish a universal refund promise.',
   },
   {
     question: 'What time are check-in and check-out?',
@@ -85,11 +85,11 @@ export default function FAQ() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }} />
-      <SeoPage title="GOMZO booking FAQs" description="Straight answers about using GOMZO and understanding your booking status." path="/faq">
+      <SeoPage title="Gomzo booking FAQs" description="Straight answers about using Gomzo and understanding your booking status." path="/faq">
         {answers.map(({ question, answer }, index) => (
           <Answer key={question} question={question}>{answer}</Answer>
         ))}
-        <Answer question="How can I contact the host?">Use the contact or Message host link shown with your booking, or visit <a href="/contact">Contact GOMZO</a>.</Answer>
+        <Answer question="How can I contact the host?">Use the contact or Message host link shown with your booking, or visit <a href="/contact">Contact Gomzo</a>.</Answer>
       </SeoPage>
     </>
   );

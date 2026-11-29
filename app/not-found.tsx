@@ -5,7 +5,7 @@ import {areaPages,areaPath} from '@/lib/seo';
 import './not-found.css';
 export default function NotFound(){
  const areas=Object.entries(areaPages).filter(([,v])=>v.area).slice(0,6);
- return <SeoPage bare title="Page not found" description="This page or home is not available. Return to GOMZO to explore the current collection." path="/404">
+ return <SeoPage bare title="Page not found" description="This page or home is not available. Return to Gomzo to explore the current collection." path="/404">
   <section className="nf">
    <div className="nf-copy">
     <span className="nf-eyebrow"><i/>ERROR 404 · PAGE NOT FOUND</span>
