@@ -10,6 +10,7 @@ export async function ensureTenancy(){if(ready)return;const db=database();await 
  db.prepare('CREATE TABLE IF NOT EXISTS property_governance(property_id TEXT PRIMARY KEY,company_id TEXT NOT NULL,status TEXT NOT NULL,requested_active INTEGER NOT NULL,reason TEXT NOT NULL DEFAULT \'\',version INTEGER NOT NULL DEFAULT 1,submitted_at INTEGER NOT NULL,reviewed_at INTEGER,reviewed_by TEXT)'),
  db.prepare('CREATE TABLE IF NOT EXISTS payment_settings(company_id TEXT PRIMARY KEY,upi_id TEXT NOT NULL,payee_name TEXT NOT NULL,updated_at INTEGER NOT NULL,updated_by TEXT NOT NULL)'),
  db.prepare('CREATE TABLE IF NOT EXISTS property_contacts(property_id TEXT PRIMARY KEY,whatsapp TEXT NOT NULL,updated_at INTEGER NOT NULL)'),
+ db.prepare('CREATE TABLE IF NOT EXISTS property_links(property_id TEXT PRIMARY KEY,airbnb_url TEXT NOT NULL DEFAULT \'\',updated_at INTEGER NOT NULL)'),
  db.prepare('CREATE TABLE IF NOT EXISTS host_contacts(company_id TEXT PRIMARY KEY,whatsapp TEXT NOT NULL,updated_at INTEGER NOT NULL)'),
  db.prepare('CREATE TABLE IF NOT EXISTS booking_payments(booking_id TEXT PRIMARY KEY,utr TEXT NOT NULL,submitted_at INTEGER NOT NULL,submitted_by TEXT NOT NULL)'),
  db.prepare('CREATE TABLE IF NOT EXISTS property_locations(property_id TEXT PRIMARY KEY,city TEXT NOT NULL,state TEXT NOT NULL,updated_at INTEGER NOT NULL)'),
@@ -43,3 +44,11 @@ export async function hostWhatsapps(propertyIds:string[]){
  for(const id of [...new Set(propertyIds)]){let n='';try{const g=await db.prepare('SELECT company_id FROM property_governance WHERE property_id=?').bind(id).first<{company_id:string}>();const own=await db.prepare('SELECT whatsapp FROM property_contacts WHERE property_id=?').bind(id).first<{whatsapp:string}>();n=waNumber(own?.whatsapp);if(n){out[id]=n;continue}const company=g?.company_id||'platform';const c=await db.prepare('SELECT whatsapp FROM host_contacts WHERE company_id=?').bind(company).first<{whatsapp:string}>();n=waNumber(c?.whatsapp);if(!n&&g?.company_id){const r=await db.prepare("SELECT r.whatsapp FROM host_members m JOIN host_requests r ON lower(r.email)=lower(m.email) WHERE m.company_id=? AND m.active=1 ORDER BY r.created_at DESC LIMIT 1").bind(g.company_id).first<{whatsapp:string}>().catch(()=>null);n=waNumber(r?.whatsapp)}}catch{}out[id]=n||fallback}
  return out;
 }
+
+// Airbnb listing links: https on an airbnb.* host with /rooms/<id> or /h/<slug>; returned as a clean canonical link.
+export function airbnbUrl(v:unknown){if(typeof v!=='string'||!v.trim())return '';try{const u=new URL(v.trim());if(u.protocol!=='https:'||!/^(www\.)?airbnb\.(com|co\.in|co\.uk|ca|com\.au|de|fr|es|it|ae|sg)$/.test(u.hostname))return null;const m=u.pathname.match(/^\/(rooms\/\d{3,25}|h\/[a-z0-9-]{2,80})\/?$/i);return m?'https://www.airbnb.co.in/'+m[1]:null}catch{return null}}
+export async function airbnbLinks(){await ensureTenancy();const db=database(),out:Record<string,string>={};
+ const cal=await db.prepare("SELECT property_id,import_url FROM channel_calendars WHERE platform='airbnb'").all<{property_id:string;import_url:string}>().catch(()=>({results:[] as {property_id:string;import_url:string}[]}));
+ for(const r of cal.results){const m=r.import_url.match(/airbnb\.[a-z.]+\/calendar\/ical\/(\d{3,25})/);if(m)out[r.property_id]='https://www.airbnb.co.in/rooms/'+m[1]}
+ const own=await db.prepare("SELECT property_id,airbnb_url FROM property_links WHERE airbnb_url<>''").all<{property_id:string;airbnb_url:string}>().catch(()=>({results:[] as {property_id:string;airbnb_url:string}[]}));
+ for(const r of own.results)out[r.property_id]=r.airbnb_url;return out}
