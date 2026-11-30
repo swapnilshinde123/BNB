@@ -139,7 +139,7 @@
 @media(max-width:760px){.mobile-bottom-nav{position:fixed;top:auto;z-index:90;isolation:isolate;transform:translateZ(0)}}
 /* Mobile hero: logo, bell and account over a soft photo, then the tagline. */
 .mobile-hero{position:relative;overflow:hidden;padding:16px 20px 22px;background:#fff;min-height:268px}
-.mobile-hero-photo{position:absolute;top:0;right:0;width:64%;height:100%;object-fit:cover;object-position:left center;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40%),linear-gradient(0deg,transparent,#000 32%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 40%),linear-gradient(0deg,transparent,#000 32%);mask-composite:intersect;pointer-events:none}
+.mobile-hero-photo{position:absolute;top:0;right:0;width:64%;height:100%;object-fit:cover;object-position:left center;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40%),linear-gradient(180deg,transparent,#000 22%,#000 66%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 40%),linear-gradient(180deg,transparent,#000 22%,#000 66%,transparent);mask-composite:intersect;pointer-events:none}
 .mobile-hero-top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .mobile-hero-logo{width:132px;height:auto;display:block}
 .mobile-hero-top>div{display:flex;gap:10px}
