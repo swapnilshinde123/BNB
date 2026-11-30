@@ -177,3 +177,30 @@ footer.site-footer .footer-contact svg:first-child{color:#b86140}
 @media(min-width:901px){.search-results-page .search-section-compact .search-bar{left:50%;margin:0!important;transform:translateX(-50%)}.search-results-page .search-section-compact .search-segments{grid-template-columns:repeat(3,minmax(0,1fr))}}
 html,body{overflow-x:clip}
 @supports not (overflow:clip){body{overflow-x:hidden}}
+/* Phone date picker: centred popup in Gomzo colours. */
+.date-popover-mhead{display:none}
+@media(max-width:760px){
+ [data-radix-popper-content-wrapper]:has(>.date-popover:not(.month-popover)){position:fixed!important;inset:0!important;transform:none!important;min-width:0!important;display:grid!important;place-items:center;padding:16px;background:#14221b73;z-index:400!important;animation:gzFade .2s ease}
+ .date-popover:not(.month-popover){width:min(360px,100%)!important;max-width:100%!important;max-height:calc(100dvh - 32px)!important;padding:0 0 16px!important;border-radius:24px!important;border:0!important;box-shadow:0 30px 80px -20px #0006!important;animation:gzPop .28s cubic-bezier(.2,1.2,.3,1)!important}
+ .date-popover:not(.month-popover) .date-popover-head,.date-popover:not(.month-popover) .date-range-summary,.date-popover:not(.month-popover) .date-popover-arrow{display:none!important}
+ .date-popover-mhead{display:block;text-align:center;padding:18px 16px 14px;border-bottom:1px solid #eeefe9;margin-bottom:12px}
+ .date-popover-mhead small{display:block;font-size:13px;color:#8a918b}
+ .date-popover-mhead b{display:block;font:700 26px/1.2 'Plus Jakarta Sans',sans-serif;color:#263f33;margin-top:2px;letter-spacing:-.5px}
+ .date-popover:not(.month-popover) .rdp-root{--rdp-day-width:42px;--rdp-day-height:42px;--rdp-day_button-width:38px;--rdp-day_button-height:38px;padding:0 12px}
+ .date-popover:not(.month-popover) .rdp-month_caption{justify-content:center;font-size:15px;font-weight:600;color:#1d2420;height:40px}
+ .date-popover:not(.month-popover) .rdp-nav{position:absolute;inset:0 12px auto;height:40px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+ .date-popover:not(.month-popover) .rdp-nav button{pointer-events:auto;width:32px;height:32px;border-radius:50%;border:1px solid #d9ddd6!important;background:#fff;display:grid;place-items:center}
+ .date-popover:not(.month-popover) .rdp-chevron{width:14px;height:14px;fill:#263f33}
+ .date-popover:not(.month-popover) .rdp-weekday{font-size:12px;color:#555;font-weight:600}
+ .date-popover:not(.month-popover) .rdp-day_button{font-size:14px;color:#1d2420;border-radius:50%!important;border:0!important;background:none}
+ .date-popover:not(.month-popover) .rdp-outside .rdp-day_button{color:#b9bdb8}
+ .date-popover:not(.month-popover) .rdp-disabled .rdp-day_button{color:#cfd2cd}
+ .date-popover:not(.month-popover) .stay-range-day{background:#DD643F!important;border-radius:0}
+ .date-popover:not(.month-popover) .stay-range-day .rdp-day_button{color:#fff!important}
+ .date-popover:not(.month-popover) .stay-start-day{background:linear-gradient(90deg,transparent 50%,#DD643F 50%)}
+ .date-popover:not(.month-popover) .stay-end-day{background:linear-gradient(90deg,#DD643F 50%,transparent 50%)}
+ .date-popover:not(.month-popover) .stay-edge-day .rdp-day_button,.date-popover:not(.month-popover) .rdp-selected .rdp-day_button{background:#DD643F!important;color:#fff!important;box-shadow:0 0 0 3px #fff,0 4px 12px #dd643f80;font-weight:700}
+ .date-popover:not(.month-popover) .date-popover-footer{margin:12px 16px 0;padding-top:12px}
+ .date-popover:not(.month-popover) .date-popover-footer button{color:#263f33;font-weight:700}
+}
+@keyframes gzFade{from{opacity:0}}@keyframes gzPop{from{opacity:0;transform:scale(.92) translateY(10px)}}

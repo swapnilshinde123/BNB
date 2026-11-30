@@ -176,3 +176,13 @@
 .mobile-hero{border-radius:0 0 28px 28px;margin-bottom:14px;padding-bottom:28px}
 .mobile-hero-photo{-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.16) 0%,rgba(0,0,0,.34) 38%,#000 72%);mask-image:linear-gradient(90deg,rgba(0,0,0,.16) 0%,rgba(0,0,0,.34) 38%,#000 72%)}
 @media(max-width:760px){.has-hero .mobile-search-header{background:#fff}}
+/* Hero v3: clear photo with a dark wash for white text — no foggy white. */
+.mobile-hero{background:#263f33;min-height:300px;padding-bottom:30px}
+.mobile-hero-photo{width:100%;height:100%;-webkit-mask-image:none;mask-image:none}
+.mobile-hero::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,24,19,.35) 0%,rgba(15,24,19,.05) 30%,rgba(15,24,19,.45) 62%,rgba(15,24,19,.82) 100%),linear-gradient(90deg,rgba(15,24,19,.45),transparent 70%);pointer-events:none}
+.mobile-hero-top,.mobile-hero h1,.mobile-hero p,.mobile-hero-swoosh{z-index:1}
+.mobile-hero-logo{background:#fffffff0;border-radius:14px;padding:6px 10px;box-sizing:content-box;width:112px}
+.mobile-hero h1{color:#fff;margin-top:70px;text-shadow:0 2px 18px rgba(0,0,0,.35)}
+.mobile-hero h1 span{color:#F4A588}
+.mobile-hero-swoosh{stroke:#F4A588}
+.mobile-hero p{color:#ffffffe6;max-width:260px}
