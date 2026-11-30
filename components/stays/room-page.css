@@ -51,3 +51,16 @@
 .room-map .leaflet-control-zoom{border:0!important;box-shadow:0 6px 20px rgba(0,0,0,.14)!important;border-radius:14px!important;overflow:hidden;margin:16px 16px 0 0!important}
 .room-map .leaflet-top.leaflet-left{left:auto;right:0}
 @media(max-width:760px){.room-map-frame{height:300px;border-radius:18px}.room-map h3{font-size:20px}}
+.room-float-actions{display:none}
+/* Phone room page: photo runs to the top edge with floating back, share and save buttons. */
+@media(max-width:760px){
+ .guest-shell:has(.room-page) .header{display:none}
+ .room-page .booking-modal .modal-photo.property-gallery-hero{border-radius:0;height:min(62vh,470px);margin:0}
+ .room-page .booking-modal .modal-photo.property-gallery-hero img{height:100%;object-position:center}
+ .room-page .gallery-expand,.room-page .property-gallery-hero .property-tag{display:none}
+ .room-page .room-back,.room-float-btn{width:46px;height:46px;border-radius:50%;border:0;background:#ffffffd9;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 4px 14px #0000002e;color:#1d2420;display:grid;place-items:center;cursor:pointer}
+ .room-page .room-back{top:max(14px,env(safe-area-inset-top));left:16px}
+ .room-float-actions{display:flex;gap:10px;position:absolute;top:max(14px,env(safe-area-inset-top));right:16px;z-index:6}
+ .room-float-btn .property-share-status{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+ .room-float-btn.saved svg{fill:#dd643f;stroke:#dd643f}
+}
