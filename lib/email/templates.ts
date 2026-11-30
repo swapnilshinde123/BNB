@@ -8,61 +8,73 @@ export function escapeHtml(value:unknown){return String(value).replace(/[&<>"']/
 export function reviewPath(id:string,action:string){return '/api/bookings/email-action?'+new URLSearchParams({id,action})}
 export function bookingEmail(b:BookingMail,kind:MailKind){
  const admin=hostMailKinds.includes(kind),upi=b.upi===undefined?'swapnil69011@ybl':b.upi;
- const titles:Record<MailKind,string>={'admin-request':'A new stay request, ready for your review.','payment-submitted':'A guest has paid. Please verify and confirm.','guest-request':'Your stay request is with us.','payment-pending':'Your booking payment is pending.','confirmed':'Your Gomzo stay is confirmed.','rejected':'An update on your stay request.','cancelled':'Your booking request was cancelled.'};
+ const titles:Record<MailKind,string>={'admin-request':'A new stay request, ready for your review.','payment-submitted':'A guest submitted payment details.','guest-request':'Your stay request is with us.','payment-pending':'Your booking payment is pending.','confirmed':'Your Gomzo stay is confirmed.','rejected':'An update on your stay request.','cancelled':'Your booking request was cancelled.'};
  const descriptions:Record<MailKind,string>={'admin-request':'Review the guest details below, then accept or reject this request. Your approved Google host account is required.','payment-submitted':'The guest marked this booking as paid and shared their UPI transaction reference (UTR). Check that the exact amount reached your UPI account, then tap Mark paid in your bookings to confirm the stay.','guest-request':'We have received your request. Your booking is pending until your host confirms it.','payment-pending':`Your booking request has been accepted and your payment is pending. Pay the exact amount shown below with the UPI QR in My bookings, then tap Mark as paid and enter your UPI transaction ID (UTR). Once your host verifies the payment, you will receive a booking confirmation email. UPI ID: ${upi}.`,'confirmed':'Your host verified your payment and confirmed the stay. We look forward to welcoming you.','rejected':'Your host could not accept this request. These dates are no longer held for you. You can explore another home or choose different dates.','cancelled':'This pending request has been cancelled and its dates released.'};
  const subject=kind==='admin-request'?`New booking request · ${b.id}`:kind==='payment-submitted'?`Payment submitted · ${b.id}`:kind==='guest-request'?`Booking request received · ${b.id}`:kind==='payment-pending'?`Payment pending · ${b.id}`:`Booking ${kind} · ${b.id}`;
- const status=kind==='payment-submitted'?'Guest paid · verify to confirm':admin?'Waiting for your review':kind==='guest-request'?'Pending host approval':kind==='payment-pending'?'Payment pending':kind[0].toUpperCase()+kind.slice(1);
+ const status=kind==='payment-submitted'?'Payment submitted · verification pending':admin?'Waiting for your review':kind==='guest-request'?'Pending host approval':kind==='payment-pending'?'Payment pending':kind[0].toUpperCase()+kind.slice(1);
  const rows=[['Booking reference',b.id],['Guest',b.name],['Home',b.property_name],['Check-in',b.check_in],['Check-out',b.check_out],['Guests',String(b.guests)],['Exact amount',new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',minimumFractionDigits:2,maximumFractionDigits:2}).format(b.total)],['Status',status],...(kind==='payment-pending'&&upi?[['UPI ID',upi]]:[]),...(kind==='payment-submitted'&&b.utr?[['UTR / UPI reference',b.utr]]:[]),...(admin?[['Guest email',b.email],['Guest phone',b.phone]]:[])];
  const buttons=kind==='payment-submitted'?[['Review payment & mark paid',adminOrigin+'/host?section=bookings']]:admin?[['Accept & request payment',adminOrigin+reviewPath(b.id,'payment_pending')],['Reject booking',adminOrigin+reviewPath(b.id,'rejected')]]:[[kind==='payment-pending'?'View booking & pay':'View my bookings',guestOrigin+'/my-bookings']];
  const text=[titles[kind],descriptions[kind],...rows.map(([k,v])=>`${k}: ${v}`),...(kind==='confirmed'||kind==='payment-submitted'?[]:['This email is not a payment receipt.']),...buttons.map(([label,url])=>`${label}: ${url}`)].join('\n\n');
- const html=emailHtml({eyebrow:admin?'Gomzo · New request':'Gomzo · Your stay',title:titles[kind],intro:descriptions[kind],rows:rows as [string,string][],buttons:buttons.map(([label,url],i)=>({label,url,secondary:i>0})),notes:[...(kind!=='confirmed'&&kind!=='payment-submitted'?['This email is not a payment receipt.']:[]),admin?'Sign in with your approved Google host account to act on this request.':'Questions? Reply to this email to reach your host.'],preheader:`${titles[kind]} ${b.property_name} · ${b.check_in} to ${b.check_out}`});
+ const html=emailHtml({eyebrow:admin?(kind==='payment-submitted'?'Gomzo · Payment review':'Gomzo · Booking request'):'Gomzo · Your stay',title:titles[kind],intro:descriptions[kind],rows:rows as [string,string][],buttons:buttons.map(([label,url],i)=>({label,url,secondary:i>0})),notes:[...(kind!=='confirmed'&&kind!=='payment-submitted'?['This email is not a payment receipt.']:[]),admin?'Sign in with your approved Google host account to act on this request.':'Questions? Reply to this email for booking support.'],preheader:`${titles[kind]} ${b.property_name} · ${b.check_in} to ${b.check_out}`});
  return {subject,text,html};
 }
 
-// One responsive layout for every Gomzo email. Table-based with inline styles so it renders in
-// Gmail, Outlook and Apple Mail; a small <style> block stacks rows and widens buttons on phones.
-const esc = (value: unknown) => escapeHtml(value);
-
-export type EmailButton = {label: string; url: string; secondary?: boolean};
-export type EmailParts = {
-  eyebrow: string;           // small caps line above the title
-  title: string;             // plain text
-  intro: string;             // plain text
-  rows?: [string, string][]; // label / value details
-  buttons?: EmailButton[];
-  notes?: string[];          // plain text, shown small under the buttons
-  preheader?: string;        // inbox preview text
-};
-
-const font = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
-
-export function emailHtml(p: EmailParts) {
-  const rows = (p.rows || []).map(([k, v]) => `<tr class="gz-row"><td class="gz-k" style="padding:12px 0;border-bottom:1px solid #ece9e1;color:#6b746b;font-size:14px;vertical-align:top">${esc(k)}</td><td class="gz-v" style="padding:12px 0 12px 16px;border-bottom:1px solid #ece9e1;text-align:right;font-weight:600;font-size:15px;color:#1f2f26;overflow-wrap:anywhere;word-break:break-word">${esc(v)}</td></tr>`).join('');
-  const buttons = (p.buttons || []).map(b => `<a class="gz-btn" href="${esc(b.url)}" style="display:inline-block;margin:0 8px 10px 0;padding:14px 22px;border-radius:12px;background:${b.secondary ? '#f3ede6' : '#264a39'};color:${b.secondary ? '#7a452e' : '#ffffff'};text-decoration:none;font-weight:700;font-size:15px;text-align:center;mso-padding-alt:0">${esc(b.label)}</a>`).join('');
-  const notes = (p.notes || []).map(n => `<p style="margin:0 0 8px;font-size:13px;line-height:1.6;color:#6b746b">${esc(n)}</p>`).join('');
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="x-apple-disable-message-reformatting"><meta name="color-scheme" content="light only"><title>${esc(p.title)}</title><style>
-@media only screen and (max-width:620px){
- .gz-outer{padding:12px 8px!important}
- .gz-card{border-radius:16px!important}
- .gz-pad{padding:24px 20px!important}
- .gz-title{font-size:23px!important}
- .gz-row td{display:block!important;width:100%!important;text-align:left!important;padding-left:0!important}
- .gz-k{padding-bottom:2px!important;border-bottom:0!important}
- .gz-btn{display:block!important;margin:0 0 10px!important}
+export function connectionTestEmail(){
+ const subject='Gomzo booking emails — connection test';
+ const intro='Your customer email connection is working. No booking was created or changed.';
+ return {subject,text:intro,html:emailHtml({eyebrow:'Gomzo · Email connection',title:'Your booking emails are connected.',intro,notes:['This is a connection test for the platform owner.']})};
 }
-</style></head><body style="margin:0;padding:0;background:#f6f4ed;-webkit-text-size-adjust:100%">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#f6f4ed">${esc(p.preheader || p.intro)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f6f4ed"><tr><td class="gz-outer" align="center" style="padding:32px 16px">
-<table role="presentation" class="gz-card" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background:#ffffff;border-radius:20px;overflow:hidden;font-family:${font};color:#263a2e">
-<tr><td style="padding:22px 32px;background:#fbf8f2;border-bottom:1px solid #efe9df"><a href="https://www.gomzo.co" style="text-decoration:none"><img src="https://www.gomzo.co/brand/gomzo-wordmark.png" width="132" alt="Gomzo" style="display:block;width:132px;max-width:60%;height:auto;border:0"></a></td></tr>
-<tr><td class="gz-pad" style="padding:32px">
-<p style="margin:0 0 10px;font-size:12px;letter-spacing:2px;font-weight:700;color:#9a6a4a;text-transform:uppercase">${esc(p.eyebrow)}</p>
-<h1 class="gz-title" style="margin:0 0 14px;font-size:27px;line-height:1.25;color:#1f2f26;font-weight:800">${esc(p.title)}</h1>
-<p style="margin:0 0 22px;font-size:16px;line-height:1.65;color:#3d4c42">${esc(p.intro)}</p>
-${rows ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;margin:0 0 24px">${rows}</table>` : ''}
-${buttons ? `<div style="margin:0 0 14px">${buttons}</div>` : ''}
-${notes}
-</td></tr>
-<tr><td style="padding:18px 32px 24px;border-top:1px solid #efe9df;font-size:12px;line-height:1.6;color:#8a9184">Gomzo · Thoughtful stays with a real host · <a href="https://www.gomzo.co" style="color:#8a9184">www.gomzo.co</a><br>Need help? Reply to this email or WhatsApp us on <a href="https://wa.me/917083834078" style="color:#8a9184">+91 70838 34078</a>.</td></tr>
-</table></td></tr></table></body></html>`;
+
+export type EmailButton = {label:string;url:string;secondary?:boolean};
+export type EmailParts = {
+ eyebrow:string;title:string;intro:string;rows?:[string,string][];
+ buttons?:EmailButton[];notes?:string[];preheader?:string;
+};
+const font="Arial,Helvetica,sans-serif";
+const esc=(value:unknown)=>escapeHtml(value);
+// Add break opportunities for long references even when a mail client strips CSS.
+const readable=(value:unknown)=>esc(value).replace(/[^\s<>&;]{24,}/g,token=>token.match(/.{1,20}/g)!.join('<wbr>'));
+const emailLink=(value:string)=>{try{const u=new URL(value);return u.protocol==='https:'?u.href:guestOrigin}catch{return guestOrigin}};
+
+export function emailHtml(p:EmailParts){
+ const rows=(p.rows||[]).map(([key,value])=>`<tr class="gz-row"><th scope="row" class="gz-k" width="38%" align="left" valign="top" style="width:38%;padding:13px 12px 13px 0;border-bottom:1px solid #e7e9e2;font-size:14px;line-height:21px;font-weight:400;color:#57665c;word-wrap:break-word;overflow-wrap:anywhere">${readable(key)}</th><td class="gz-v" width="62%" align="right" valign="top" style="width:62%;padding:13px 0;border-bottom:1px solid #e7e9e2;font-size:15px;line-height:22px;font-weight:700;color:#263f33;word-wrap:break-word;overflow-wrap:anywhere;word-break:break-word">${readable(value)}</td></tr>`).join('');
+ const buttons=(p.buttons||[]).map(b=>`<tr><td style="padding:0 0 12px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:separate;table-layout:fixed"><tr><td align="center" bgcolor="${b.secondary?'#f8eee8':'#263f33'}" style="background-color:${b.secondary?'#f8eee8':'#263f33'};border:1px solid ${b.secondary?'#e7d3c6':'#263f33'};border-radius:12px;mso-padding-alt:14px 20px"><a class="gz-btn" href="${esc(emailLink(b.url))}" style="display:block;padding:14px 20px;font-family:${font};font-size:16px;line-height:24px;font-weight:700;text-align:center;text-decoration:none;color:${b.secondary?'#87472f':'#ffffff'};word-wrap:break-word;overflow-wrap:anywhere;mso-padding-alt:0">${readable(b.label)}</a></td></tr></table></td></tr>`).join('');
+ const notes=(p.notes||[]).map(n=>`<p style="margin:0 0 10px;font-size:14px;line-height:22px;color:#57665c;word-wrap:break-word;overflow-wrap:anywhere">${readable(n)}</p>`).join('');
+ return `<!doctype html><html lang="en" xmlns="http://www.w3.org/1999/xhtml"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="x-apple-disable-message-reformatting"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><title>${esc(p.title)}</title>
+<!--[if mso]><noscript><xml><o:OfficeDocumentSettings xmlns:o="urn:schemas-microsoft-com:office:office"><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
+<style>
+body,table,td,th,a{-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%}
+table,td,th{mso-table-lspace:0pt;mso-table-rspace:0pt}
+a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important}
+@media only screen and (max-width:620px){
+ .gz-outer{padding:16px 8px!important}
+ .gz-card{border-radius:16px!important}
+ .gz-header{padding:22px 20px!important}
+ .gz-pad{padding:26px 20px 18px!important}
+ .gz-footer{padding:20px!important}
+ .gz-title{font-size:25px!important;line-height:32px!important}
+ .gz-row th,.gz-row td{display:block!important;width:auto!important;text-align:left!important}
+ .gz-k{padding:12px 0 2px!important;border-bottom:0!important}
+ .gz-v{padding:0 0 12px!important}
+}
+</style></head><body style="margin:0;padding:0;width:100%;background-color:#f8f6ef;font-family:${font};color:#263f33">
+<div aria-hidden="true" style="display:none!important;visibility:hidden;mso-hide:all;font-size:1px;line-height:1px;max-height:0;max-width:0;overflow:hidden;opacity:0">${esc(p.preheader||p.intro)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f8f6ef" style="width:100%;border-collapse:collapse;background-color:#f8f6ef;table-layout:fixed"><tr><td class="gz-outer" align="center" style="padding:32px 16px">
+<!--[if mso]><table role="presentation" align="center" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+<table role="presentation" class="gz-card" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="width:100%;max-width:600px;table-layout:fixed;border:1px solid #e2e6dc;border-radius:20px;border-collapse:separate;background-color:#ffffff;font-family:${font}">
+<tr><td class="gz-header" bgcolor="#f8f6ef" style="padding:24px 32px;border-bottom:1px solid #e2e6dc;border-radius:20px 20px 0 0;background-color:#f8f6ef"><a href="${guestOrigin}/" style="display:inline-block;text-decoration:none"><img src="${guestOrigin}/brand/gomzo-wordmark.png" width="132" alt="Gomzo" style="display:block;width:132px;max-width:100%;height:auto;border:0;outline:none;color:#263f33;font-size:24px;font-weight:700"></a></td></tr>
+<tr><td class="gz-pad" style="padding:32px 32px 22px;word-wrap:break-word;overflow-wrap:anywhere">
+<p style="margin:0 0 12px;font-size:12px;line-height:18px;letter-spacing:1px;font-weight:700;color:#87472f;text-transform:uppercase">${readable(p.eyebrow)}</p>
+<h1 class="gz-title" style="margin:0 0 16px;font-size:28px;line-height:36px;font-weight:700;color:#263f33;word-wrap:break-word;overflow-wrap:anywhere">${readable(p.title)}</h1>
+<p style="margin:0 0 22px;font-size:16px;line-height:26px;color:#415448;word-wrap:break-word;overflow-wrap:anywhere">${readable(p.intro)}</p>
+${rows?`<table aria-label="Message details" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;table-layout:fixed;border-collapse:collapse;margin:0 0 24px">${rows}</table>`:''}
+${buttons?`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;table-layout:fixed;border-collapse:collapse">${buttons}</table>`:''}
+${notes}</td></tr>
+<tr><td class="gz-footer" style="padding:20px 32px 24px;border-top:1px solid #e2e6dc;border-radius:0 0 20px 20px;font-size:13px;line-height:21px;color:#57665c;word-wrap:break-word;overflow-wrap:anywhere">
+<p style="margin:0 0 8px;font-weight:700;color:#263f33">Gomzo · Thoughtful stays with a real host</p>
+<p style="margin:0 0 8px"><a href="${guestOrigin}/" style="color:#415448;text-decoration:underline">www.gomzo.co</a></p>
+<p style="margin:0">Need help? Reply to this email or contact <a href="mailto:customer@gomzo.co" style="color:#415448;text-decoration:underline">customer@gomzo.co</a>.<br>WhatsApp: <a href="https://wa.me/917083834078" style="color:#415448;text-decoration:underline">+91 70838 34078</a></p>
+</td></tr></table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr></table></body></html>`;
 }
