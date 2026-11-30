@@ -154,7 +154,8 @@
  .has-hero .mobile-brand{display:none}
  .has-hero .mobile-search-header{padding:6px 18px 12px}
  .has-hero .mobile-search-pill{grid-column:1;grid-row:1}
- .has-hero .mobile-filter-icon{grid-column:2;grid-row:1;height:62px;width:44px;border-radius:22px}
+ .has-hero .mobile-filter-icon{grid-column:2;grid-row:1;align-self:center;height:48px;width:48px;border-radius:50%}
+ .has-hero .mobile-search-header{grid-template-columns:minmax(0,1fr) 48px}
  .has-hero .mobile-category-row{top:80px}
 }
 @media(max-width:350px){.mobile-hero h1{font-size:31px}.mobile-hero-logo{width:112px}}
