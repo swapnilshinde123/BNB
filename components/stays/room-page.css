@@ -64,3 +64,4 @@
  .room-float-btn .property-share-status{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
  .room-float-btn.saved svg{fill:#dd643f;stroke:#dd643f}
 }
+@media(max-width:760px){.room-page .room-back{display:flex;align-items:center;justify-content:center;font-size:0;padding:0}}
