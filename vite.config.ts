@@ -22,6 +22,7 @@ const localBindingConfig = {
   keep_vars: true,
   triggers: {crons: ["*/5 * * * *"]},
   ai: {binding: "AI"},
+  kv_namespaces: [{binding: "GUEST_IDS_KV", id: "7263ce8b7709475c828322d777e5159f"}],
   main: "./worker/index.ts",
   compatibility_flags: ["nodejs_compat"],
   d1_databases: d1
@@ -47,6 +48,7 @@ const localBindingConfig = {
       name: "aangan-stays-admin",
       workers_dev: true,
       ai: {binding: "AI"},
+      kv_namespaces: [{binding: "GUEST_IDS_KV", id: "7263ce8b7709475c828322d777e5159f"}],
       d1_databases: d1
         ? [
             {

@@ -1,11 +1,11 @@
 import {env} from 'cloudflare:workers';
 import {config,database,identity} from './server';
 import {canManageBooking,ensureTenancy,tokenHash} from './tenancy';
-import {supabaseIdBucket} from './guest-id-storage';
+import {supabaseIdBucket,kvIdBucket} from './guest-id-storage';
 export const ID_LIMIT=5*1024*1024;
 export type IdRow={id:string;user_id:string;property_id:string;booking_id:string|null;ordinal:number;full_name:string;id_type:string;last_four:string;foreign_guest:number;status:string;reason:string;created_at:number;expires_at:number;purged_at:number|null;version:number};
 type Bucket={put:(key:string,value:ArrayBuffer,options?:unknown)=>Promise<unknown>;get:(key:string)=>Promise<{body:ReadableStream}|null>;delete:(key:string)=>Promise<void>};
-export function idBucket(){return (env as unknown as {GUEST_IDS?:Bucket}).GUEST_IDS||supabaseIdBucket()}
+export function idBucket(){const e=env as unknown as {GUEST_IDS?:Bucket;GUEST_IDS_KV?:Parameters<typeof kvIdBucket>[0]};return e.GUEST_IDS||kvIdBucket(e.GUEST_IDS_KV)||supabaseIdBucket()}
 export function idPhase(){return config().ID_VERIFICATION_PHASE==='after_payment'?'after_payment':'before_booking'}
 export function idReady(){return !!idBucket()&&(config().ID_FILE_SIGNING_KEY||"").length>=32&&config().ID_VERIFICATION_ENABLED==='true'}
 let idsReady:Promise<void>|null=null;

@@ -5,7 +5,7 @@ import ts from 'typescript';
 let user={userId:'guest-1'},hostBookings=new Set(),bindings={},settings={},mockDb;
 let source=readFileSync(new URL('../lib/guest-id.ts',import.meta.url),'utf8');
 source=source.replace(/^import .*;$/gm,'');
-source='const {env,config,identity,canManageBooking,database}=globalThis.__idTest; const ensureTenancy=async()=>{}; const supabaseIdBucket=()=>undefined;\n'+source;
+source='const {env,config,identity,canManageBooking,database}=globalThis.__idTest; const ensureTenancy=async()=>{}; const supabaseIdBucket=()=>undefined; const kvIdBucket=()=>undefined;\n'+source;
 globalThis.__idTest={env:bindings,config:()=>settings,identity:async()=>user,canManageBooking:async id=>hostBookings.has(id),database:()=>{if(!mockDb)throw Error('Unexpected database access');return mockDb}};
 const module=await import('data:text/javascript;base64,'+Buffer.from(ts.transpile(source,{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext})).toString('base64'));
 const moduleUrl='data:text/javascript;base64,'+Buffer.from(ts.transpile(source,{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext})).toString('base64');
