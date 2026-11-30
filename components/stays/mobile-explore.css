@@ -168,3 +168,7 @@
  .has-hero .mobile-filter-icon{grid-column:1;grid-row:1;justify-self:end;align-self:center;position:relative;z-index:1;margin-right:10px;width:44px;height:44px;border:0;background:none;border-radius:50%}
  .has-hero .mobile-filter-icon.active{background:#edf2e9}
 }
+/* Hero photo fills the whole width; only a soft cream wash on the text side. */
+.mobile-hero{background:#faf9f6}
+.mobile-hero-photo{width:100%;object-position:center;-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.16) 0%,rgba(0,0,0,.34) 38%,#000 72%),linear-gradient(180deg,#000 0%,#000 80%,transparent);mask-image:linear-gradient(90deg,rgba(0,0,0,.16) 0%,rgba(0,0,0,.34) 38%,#000 72%),linear-gradient(180deg,#000 0%,#000 80%,transparent)}
+@media(max-width:760px){.has-hero .mobile-search-header{background:#faf9f6}}
