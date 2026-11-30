@@ -13,6 +13,8 @@ test('scheduled delivery runs without a website request and reports failures',as
   if(line.includes('connector-context'))return 'const runWithConnectorBinding=()=>{};';
   if(line.includes('guest-id'))return 'const purgeGuestIds=async()=>{};';
   if(line.includes('lib/channels'))return 'const syncDueChannels=async()=>{};';
+  if(line.includes('host-setup'))return 'const queueHostSetupReminders=async()=>{};';
+  if(line.includes('lib/marketing'))return 'const queueFirstBookingOffer=async()=>{};';
   return '';
  });
  const {default:worker}=await import(encode(source));
