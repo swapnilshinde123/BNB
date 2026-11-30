@@ -11,7 +11,8 @@ import {origin,isPrivateSurface,publicPages,junkPathRedirect,areaPages} from '..
 import {rejectCrossSiteWrite,protectResponse} from '../lib/security';
 
 const worker = {
-  async scheduled() {
+  async scheduled(controller:ScheduledController) {
+    if(controller.cron==='2-59/5 * * * *'){await queueHostSetupReminders();await drainPlatformEmails();return}
     // Cloudflare invokes this even when nobody has the website open.
     const results=await Promise.allSettled([drainEmails(),drainPlatformEmails(),purgeGuestIds(),syncDueChannels(),queueHostSetupReminders()]);
     const failure=results.find(r=>r.status==='rejected');if(failure?.status==='rejected')throw failure.reason;

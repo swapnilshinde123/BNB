@@ -20,7 +20,7 @@ const localBindingConfig = {
   name: "aangan-stays",
   workers_dev: true,
   keep_vars: true,
-  triggers: {crons: ["*/5 * * * *"]},
+  triggers: {crons: ["2-59/5 * * * *"]},
   ai: {binding: "AI"},
   kv_namespaces: [{binding: "GUEST_IDS_KV", id: "7263ce8b7709475c828322d777e5159f"}],
   main: "./worker/index.ts",
@@ -47,6 +47,7 @@ const localBindingConfig = {
     admin: {
       name: "aangan-stays-admin",
       workers_dev: true,
+      triggers: {crons: ["*/5 * * * *"]},
       ai: {binding: "AI"},
       kv_namespaces: [{binding: "GUEST_IDS_KV", id: "7263ce8b7709475c828322d777e5159f"}],
       d1_databases: d1
