@@ -31,3 +31,13 @@ export function PushAlerts(){
   {on&&<div className="push-alerts-actions"><button className="outline" disabled={busy} onClick={()=>{setBusy(true);test().finally(()=>setBusy(false))}}>Send test</button><button className="text-button" disabled={busy} onClick={turnOff}>Turn off</button></div>}
  </section>
 }
+
+// Plays a short two-note chime when a booking alert arrives while Gomzo is open (the phone's own notification sound covers the rest).
+export function PushChime(){
+ useEffect(()=>{if(!('serviceWorker' in navigator))return;let ctx:AudioContext|null=null;
+  const unlock=()=>{try{ctx=ctx||new (window.AudioContext||(window as any).webkitAudioContext)();if(ctx.state==='suspended')void ctx.resume()}catch{}};
+  const play=()=>{try{unlock();if(!ctx)return;const t=ctx.currentTime;[[880,0],[1318.5,.16]].forEach(([f,d])=>{const o=ctx!.createOscillator(),g=ctx!.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.25,t+d+.02);g.gain.exponentialRampToValueAtTime(.001,t+d+.45);o.connect(g).connect(ctx!.destination);o.start(t+d);o.stop(t+d+.5)});try{navigator.vibrate?.([200,100,200])}catch{}}catch{}};
+  const onMsg=(e:MessageEvent)=>{if(e.data&&e.data.type==='gomzo-push')play()};
+  navigator.serviceWorker.addEventListener('message',onMsg);window.addEventListener('pointerdown',unlock,{once:true});
+  return()=>{navigator.serviceWorker.removeEventListener('message',onMsg);window.removeEventListener('pointerdown',unlock)}},[]);
+ return null}
