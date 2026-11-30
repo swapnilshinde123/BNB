@@ -10,3 +10,6 @@
 
 /brand/*
   Access-Control-Allow-Origin: *
+
+/site.webmanifest
+  X-Robots-Tag: noindex
