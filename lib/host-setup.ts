@@ -14,7 +14,7 @@ export async function hostSetup(access:HostAccess){
  const [contacts,links,feeds,contact,payment]=await Promise.all([
   db.prepare('SELECT property_id,whatsapp FROM property_contacts').all<{property_id:string;whatsapp:string}>(),
   db.prepare("SELECT property_id FROM property_links WHERE airbnb_url<>''").all<{property_id:string}>(),
-  db.prepare('SELECT property_id,last_synced_at,last_error FROM channel_calendars').all<{property_id:string;last_synced_at:number|null;last_error:string|null}>(),
+  db.prepare('SELECT property_id,platform,last_synced_at,last_error FROM channel_calendars').all<{property_id:string;platform:string;last_synced_at:number|null;last_error:string|null}>(),
   db.prepare('SELECT whatsapp FROM host_contacts WHERE company_id=?').bind(company).first<{whatsapp:string}>(),paymentSettings(company)]);
  const globalWa=waNumber(contact?.whatsapp)||(company===PLATFORM_COMPANY?waNumber(config().OWNER_WHATSAPP):'');
  const items=setupItems(homes.map(p=>({...p,whatsapp:!!(waNumber(contacts.results.find(c=>c.property_id===p.id)?.whatsapp)||globalWa),linked:links.results.some(l=>l.property_id===p.id)})),!!payment&&validUpiId(payment.upiId)&&validPayee(payment.payeeName),feeds.results,access.role==='super_admin');
