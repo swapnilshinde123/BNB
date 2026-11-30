@@ -1,3 +1,4 @@
+import {queueHostSetupReminders} from '../lib/host-setup';
 import {purgeGuestIds} from "../lib/guest-id";
 import {syncDueChannels} from "../lib/channels";
 import {drainPlatformEmails} from "../lib/email/platform";
@@ -12,7 +13,7 @@ import {rejectCrossSiteWrite,protectResponse} from '../lib/security';
 const worker = {
   async scheduled() {
     // Cloudflare invokes this even when nobody has the website open.
-    const results=await Promise.allSettled([drainEmails(),drainPlatformEmails(),purgeGuestIds(),syncDueChannels()]);
+    const results=await Promise.allSettled([drainEmails(),drainPlatformEmails(),purgeGuestIds(),syncDueChannels(),queueHostSetupReminders()]);
     const failure=results.find(r=>r.status==='rejected');if(failure?.status==='rejected')throw failure.reason;
   },
   fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext<{ CONNECTORS?: ConnectorBinding }>) {
