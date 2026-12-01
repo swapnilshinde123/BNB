@@ -57,7 +57,8 @@ export async function GET(req:Request){
  const summaries=admin?{}:await reviewSummaries().catch(()=>({} as Record<string,{count:number;average:number}>));
  const contacts:Record<string,string>={};if(admin){const rows=await database().prepare('SELECT property_id,whatsapp FROM property_contacts').all<{property_id:string;whatsapp:string}>().catch(()=>({results:[]as {property_id:string;whatsapp:string}[]}));for(const r of rows.results)contacts[r.property_id]=r.whatsapp}
  const links=await airbnbLinks().catch(()=>({} as Record<string,string>));
- const payload=visible.map(p=>{if(admin)return {...p,whatsapp:contacts[p.id]||'',airbnb:links[p.id]||''};const {address,companyId,companyName,reviewStatus,reviewReason,reviewVersion,requestedActive,...publicProperty}=withPhotoLinks(p);const r=(summaries as any)[p.id];return {...publicProperty,...(r?{rating:r.average.toFixed(2).replace(/0$/,''),reviews:r.count}:{}),host:hosts[companyId||'']||null,...(links[p.id]?{airbnb:links[p.id]}:{})}});
+ const offers:Record<string,number>={};try{const r=await database().prepare('SELECT property_id,plan_json FROM property_rate_plans').all<{property_id:string;plan_json:string}>();for(const row of r.results){try{const v=JSON.parse(row.plan_json).firstStayPercent;if(Number.isInteger(v))offers[row.property_id]=v}catch{}}}catch{}
+ const payload=visible.map(p=>{if(admin)return {...p,whatsapp:contacts[p.id]||'',airbnb:links[p.id]||''};const {address,companyId,companyName,reviewStatus,reviewReason,reviewVersion,requestedActive,...publicProperty}=withPhotoLinks(p);const r=(summaries as any)[p.id];return {...publicProperty,...(r?{rating:r.average.toFixed(2).replace(/0$/,''),reviews:r.count}:{}),host:hosts[companyId||'']||null,offerPercent:offers[p.id]??20,...(links[p.id]?{airbnb:links[p.id]}:{})}});
  return json(payload);
 }
 
