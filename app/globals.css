@@ -246,3 +246,6 @@ html,body{overflow-x:clip}
 .range-foot button{border:0;background:none;font-weight:700;color:#263f33;text-decoration:underline;cursor:pointer;font-size:13.5px}
 .range-foot .range-done{text-decoration:none;background:#263f33;color:#fff;border-radius:12px;padding:9px 16px}
 .range-foot .range-done:disabled{opacity:.4}
+.range-dialog .r-edge .rdp-day_button,.range-dialog .r-edge .rdp-day_button:focus,.range-dialog .r-edge .rdp-day_button:hover{background:#DD643F!important;color:#fff!important;opacity:1!important;outline:0}
+.range-dialog .r-band .rdp-day_button:hover,.range-dialog .r-band .rdp-day_button:focus{background:transparent!important;color:#fff!important}
+.range-dialog .rdp-day_button:focus-visible{outline:2px solid #263f33;outline-offset:1px}
