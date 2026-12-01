@@ -207,3 +207,7 @@
 .map-mini-price{font-size:18px;font-weight:800;color:#1d2420;margin-top:2px}.map-mini-price small{font-size:13px;font-weight:500;color:#7a817b}
 .map-mini-save{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:0;background:#f4f5f2;color:#263f33;display:grid;place-items:center;cursor:pointer}
 .map-mini-save.on{color:#dd643f;background:#fdeee8}
+@media(max-width:760px){
+ .mobile-map-sheet:not(.expanded){height:auto!important;max-height:none!important;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+ .mobile-map-sheet:not(.expanded) ~ *, .mobile-map-stage:has(.mobile-map-sheet:not(.expanded)) .leaflet-bottom{bottom:236px!important}
+}
