@@ -257,3 +257,7 @@ html,body{overflow-x:clip}
 .gz-cal .rdp-range_start:not(.rdp-range_end){background:linear-gradient(90deg,transparent 50%,#DD643F 50%)!important}
 .gz-cal .rdp-range_end:not(.rdp-range_start){background:linear-gradient(90deg,#DD643F 50%,transparent 50%)!important}
 .gz-cal .rdp-range_start .rdp-day_button,.gz-cal .rdp-range_end .rdp-day_button{background:#DD643F!important;color:#fff!important;border-radius:50%!important;border:0!important;box-shadow:0 0 0 3px #fff,0 4px 12px #dd643f80;font-weight:700}
+/* ID button: text wraps inside the box on narrow cards. */
+.id-verify-trigger{min-width:0;max-width:100%;box-sizing:border-box;white-space:normal!important;height:auto!important;text-align:left}
+.id-verify-trigger .id-todo-text{min-width:0;flex:1;white-space:normal}
+.id-verify-trigger .id-todo-text small{white-space:normal!important;overflow-wrap:anywhere;display:block}
