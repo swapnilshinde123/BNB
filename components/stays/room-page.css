@@ -80,3 +80,6 @@
 .offer-coupon button{flex:none;height:36px;padding:0 14px;border-radius:18px;border:0;background:#263f33;color:#fff;font-weight:700;font-size:13.5px;cursor:pointer}
 .offer-coupon.on button{background:#fff;color:#263f33;border:1px solid #cfd8d0}
 .room-reserve-bar .offer-was{color:#8a918b;font-size:13px;margin-right:6px}
+.room-reserve-bar small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:100%}
+.room-reserve-bar>div{min-width:0}
+.reservation h3 small{white-space:nowrap}
