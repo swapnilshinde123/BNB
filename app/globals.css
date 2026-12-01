@@ -208,3 +208,41 @@ html,body{overflow-x:clip}
 .host-shell>.header .header-right{display:flex;align-items:center;gap:12px!important}
 .host-shell>.header .header-right .profile{width:42px!important;height:42px!important;box-shadow:none!important;border:1px solid #263f33;font-size:16px;display:grid;place-items:center}
 .host-shell>.header .header-right .host-setup-bell{width:42px;height:42px}
+/* One check-in/check-out field + centred range calendar (all screen sizes). */
+.date-fields.single{display:block}
+.stay-range-trigger{width:100%;display:flex;align-items:center;gap:12px;min-height:66px;padding:10px 16px;border:1px solid #e2e3dc;border-radius:16px;background:#f9faf6;text-align:left;cursor:pointer;color:#1d2420;font:inherit}
+.stay-range-trigger span{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.stay-range-trigger small{font-size:12px;color:#7a817b;font-weight:600}
+.stay-range-trigger b{font-size:16px;font-weight:700;color:#263f33}
+.stay-range-trigger.placeholder b{color:#9aa09a;font-weight:600}
+.stay-range-trigger>svg{flex:none;color:#9aa09a}
+.stay-range-trigger em{flex:none;font-style:normal;font-size:12.5px;font-weight:700;color:#dd643f;background:#fdeee8;border-radius:12px;padding:4px 9px}
+.range-overlay{position:fixed;inset:0;z-index:600;background:#14221b73;animation:gzFade .2s ease}
+.range-dialog{position:fixed;z-index:601;left:50%;top:50%;transform:translate(-50%,-50%);width:min(380px,calc(100% - 28px));max-height:calc(100dvh - 32px);overflow:auto;background:#fff;border-radius:24px;box-shadow:0 30px 80px -20px #0006;padding:0 0 16px;animation:rangePop .28s cubic-bezier(.2,1.2,.3,1)}
+@keyframes rangePop{from{opacity:0;transform:translate(-50%,-46%) scale(.94)}}
+.range-x{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:0;background:#f3f4f1;display:grid;place-items:center;cursor:pointer;color:#1d2420;z-index:1}
+.range-head{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:16px 52px 12px 16px;border-bottom:1px solid #eeefe9}
+.range-head button{border:0;background:#f6f7f3;border-radius:14px;padding:9px 12px;text-align:left;cursor:pointer;font:inherit;color:#1d2420;border:1.5px solid transparent}
+.range-head button.on{background:#fff;border-color:#263f33}
+.range-head small{display:block;font-size:12px;color:#8a918b}.range-head b{display:block;font-size:15px;color:#263f33;margin-top:2px}
+.range-title{margin:12px 16px 4px;font-size:15px;font-weight:700;color:#1d2420;text-align:center}
+.range-dialog .rdp-root{--rdp-day-width:44px;--rdp-day-height:42px;--rdp-day_button-width:38px;--rdp-day_button-height:38px;--rdp-accent-color:#dd643f;padding:0 12px;display:flex;justify-content:center}
+.range-dialog .rdp-month_caption{justify-content:center;font-size:15px;font-weight:600;height:40px}
+.range-dialog .rdp-nav{position:absolute;inset:0 0 auto;height:40px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.range-dialog .rdp-months{position:relative}
+.range-dialog .rdp-nav button{pointer-events:auto;width:32px;height:32px;border-radius:50%;border:1px solid #d9ddd6;background:#fff;display:grid;place-items:center}
+.range-dialog .rdp-chevron{width:14px;height:14px;fill:#263f33}
+.range-dialog .rdp-weekday{font-size:12px;color:#555;font-weight:600}
+.range-dialog .rdp-day_button{font-size:14px;color:#1d2420;border-radius:50%;border:0;background:none}
+.range-dialog .rdp-outside .rdp-day_button{color:#b9bdb8}
+.range-dialog .rdp-disabled .rdp-day_button{color:#cfd2cd;text-decoration:line-through}
+.range-dialog .rdp-today:not(.r-edge) .rdp-day_button{font-weight:800;color:#dd643f}
+.range-dialog .r-band{background:#DD643F}.range-dialog .r-band .rdp-day_button{color:#fff}
+.range-dialog .r-band-start{background:linear-gradient(90deg,transparent 50%,#DD643F 50%)}
+.range-dialog .r-band-end{background:linear-gradient(90deg,#DD643F 50%,transparent 50%)}
+.range-dialog .r-edge .rdp-day_button{background:#DD643F;color:#fff;font-weight:700;box-shadow:0 0 0 3px #fff,0 4px 12px #dd643f80}
+.range-foot{display:flex;align-items:center;gap:10px;margin:10px 16px 0;padding-top:12px;border-top:1px solid #eeefe9;font-size:13px;color:#7a817b}
+.range-foot span{flex:1}
+.range-foot button{border:0;background:none;font-weight:700;color:#263f33;text-decoration:underline;cursor:pointer;font-size:13.5px}
+.range-foot .range-done{text-decoration:none;background:#263f33;color:#fff;border-radius:12px;padding:9px 16px}
+.range-foot .range-done:disabled{opacity:.4}
