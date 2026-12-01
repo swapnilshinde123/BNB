@@ -21,8 +21,9 @@ export function parseListingPreview(html:string,url:string):ListingPreview{
  const names=[ogTitle,ogDesc,title].filter(s=>s&&!detailish(s)).map(s=>clean(s).split(/\s+-\s+/)[0].replace(/,\s*[^,]*\s[–-]\s*Updated.*$/i,'').trim()).filter(s=>s.length>=3);
  const name=(names[0]||'').slice(0,90);
  const place=/\bin\s+([A-Z][A-Za-z .'-]+?)(?:,\s*([A-Z][A-Za-z .'-]+?))?(?:,\s*India)?(?:\s+-|\s*·|$)/.exec(title)||/\bin\s+([A-Z][A-Za-z .'-]+?)(?:\s*·|$)/.exec(details);
- const city=(place?.[1]||'').trim(),state=(place?.[2]||'').trim();
- const description=[desc,ogDesc].find(s=>s&&s.length>=20&&!detailish(s)&&clean(s)!==name)||'';
+ const city=(place?.[1]||'').trim().replace(/\s+City$/i,''),state=(place?.[2]||'').trim();
+ const strip=(s:string)=>{const t=s.replace(/^(?:[^·]{0,40}·\s*)+/,'').trim();return t.length>=20?t:s};
+ const description=strip([desc,ogDesc].find(s=>s&&s.length>=20&&!detailish(s)&&clean(s)!==name)||'');
  const type=beds===0||/studio/i.test(details)?'Studio':beds&&beds<=4?beds+' BHK':beds&&beds>4?'Villa':'';
  return {name,description:description.slice(0,2000),image,city,state,type,beds:beds===0?1:beds,baths:baths===null?null:Math.max(1,Math.round(baths)),guests,rating,platform};
 }
