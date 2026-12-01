@@ -55,7 +55,7 @@
 
 /* Keep the sign-in copy and Google's reserved hover frame centered together. */
 .login-card.login-modal .login-content{align-items:center;text-align:center}
-.login-card.login-modal .login-content>.eyebrow{width:100%;padding-right:0;letter-spacing:1.4px}
+.login-card.login-modal .login-content>.eyebrow{display:block;width:100%;padding-right:0;letter-spacing:1.4px}
 .login-card.login-modal .login-content h1{max-width:100%;margin:22px 0 14px;font-size:clamp(32px,3.2vw,40px);line-height:1.18;letter-spacing:-1.2px}
 .login-card.login-modal .login-content>p{max-width:34ch;margin-inline:auto;font-size:16px;line-height:1.7;text-wrap:pretty}
 .login-card.login-modal .login-choices{width:100%;max-width:360px;margin:28px auto 22px}
