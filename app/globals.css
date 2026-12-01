@@ -262,3 +262,7 @@ html,body{overflow-x:clip}
 .id-verify-trigger .id-todo-text{min-width:0;flex:1;white-space:normal}
 .id-verify-trigger .id-todo-text small{white-space:normal!important;overflow-wrap:anywhere;display:block}
 .coupon-setting{border-bottom:1px solid #ecebe4;padding-bottom:14px;margin-bottom:14px}
+.home-skeleton{display:flex;flex-direction:column;gap:10px;min-width:0}
+.home-skeleton i{display:block;aspect-ratio:4/3;border-radius:16px;background:linear-gradient(90deg,#ece9e1 0%,#f6f4ef 50%,#ece9e1 100%) 0 0/200% 100%;animation:homeSk 1.3s linear infinite}
+.home-skeleton b{display:block;height:13px;width:70%;border-radius:6px;background:#ece9e1}.home-skeleton b+b{width:40%}
+@keyframes homeSk{to{background-position:-200% 0}}
