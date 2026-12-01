@@ -7,6 +7,6 @@ export async function offerEligible(user:{userId:string;email:string}){
  return !r;
 }
 export function withOffer<T extends DateQuote>(q:T){
- const sub=Math.round(q.subtotal*100),discount=Math.round(sub*OFFER_PERCENT/100),net=sub-discount,gst=Math.round(net*5/100);
+ const sub=Math.round(q.subtotal*100),discount=Math.round(sub*OFFER_PERCENT/10000)*100,net=sub-discount,gst=Math.round(net*5/100);
  return {...q,offer:{percent:OFFER_PERCENT,discount:discount/100,original:sub/100},subtotal:net/100,gst:gst/100,total:(net+gst)/100};
 }
