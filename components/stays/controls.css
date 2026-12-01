@@ -82,3 +82,39 @@
 .gz-cal .rdp-selected .rdp-day_button{background:#1f2b25;color:#fff}
 .search-popover-dates .range-footer{margin-top:14px;padding-top:16px;border-top:1px solid #efece4}
 @media(max-width:760px){.search-popover-dates{padding:22px 14px 16px}.gz-cal{--rdp-day-width:42px;--rdp-day-height:42px;--rdp-day_button-width:38px;--rdp-day_button-height:38px}.gz-cal .rdp-month_caption{font-size:17px}.gz-cal .rdp-day_button{font-size:15px}}
+/* Add-a-home: "already listed?" step, auto-filled chips, guest preview */
+.wizard-label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wizard-from-link{display:inline-flex;align-items:center;gap:3px;font-style:normal;font-size:10.5px;font-weight:700;color:#3a7a4c;background:#e4f1e6;border-radius:999px;padding:2px 8px;letter-spacing:.1px}
+.wizard-counter b{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wizard-link-choice{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.wizard-link-choice button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;border:1.5px solid #e1e7d9;background:#fff;border-radius:16px;padding:16px;cursor:pointer;color:#53624c;font:inherit}
+.wizard-link-choice button span{width:38px;height:38px;border-radius:12px;background:#f0f3e8;color:#6d8054;display:grid;place-items:center;margin-bottom:4px}
+.wizard-link-choice button b{font-size:14px;color:#263f33}.wizard-link-choice button small{font-size:12px;color:#8a907f;line-height:1.55}
+.wizard-link-choice button[aria-checked=true]{border-color:#dd643f;background:#fdf4ef}
+.wizard-link-choice button[aria-checked=true] span{background:#dd643f;color:#fff}
+.wizard-link-field{display:flex;flex-direction:column;gap:9px;margin-top:22px;font-size:12px;font-weight:600;color:#53624c}
+.wizard-link-field small{font-weight:400;color:#8a907f;line-height:1.6}
+.wizard-link-status{display:flex;align-items:center;gap:8px;font-size:13px;color:#6d8054;margin:14px 0 0}
+.wizard-link-status .spin{animation:wzSpin 1s linear infinite}@keyframes wzSpin{to{transform:rotate(360deg)}}
+.wizard-time{font-size:12.5px!important;background:none!important;color:#7f877a!important;width:auto!important;padding:0!important}
+.wizard-found{display:flex;gap:12px;align-items:flex-start;border:1px solid #cfe3d2;background:#f3f9f3;border-radius:16px;padding:14px 16px;margin:-6px 0 22px;color:#3a7a4c}
+.wizard-found b{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:14px;color:#263f33}.wizard-found b svg{color:#b08a55}
+.wizard-found small{display:block;font-size:12px;color:#6f7a6a;margin-top:3px;line-height:1.55}
+.wizard-preview{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.wizard-preview-card{position:relative;background:#fff;border:1px solid #ebe7de;border-radius:22px;padding:10px;box-shadow:0 10px 30px -18px #1f2b2540}
+.wizard-preview-card>img,.wizard-preview-empty{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:15px;display:block}
+.wizard-preview-empty{display:grid;place-items:center;background:#f0f3e8;color:#8a957d}
+.wizard-preview-tag{position:absolute;top:22px;left:22px;background:#fff;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:600;color:#263f33}
+.wizard-preview-card>div{padding:14px 8px 6px}
+.wizard-preview-card h4{display:flex;justify-content:space-between;gap:8px;margin:0 0 8px;font-size:18px;color:#263f33}
+.wizard-preview-card h4 span{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600}.wizard-preview-card h4 svg{color:#b08a55}
+.wizard-preview-card p{display:flex;align-items:center;gap:6px;margin:0 0 6px;font-size:13px;color:#7f877a}
+.wizard-preview-card strong{display:block;margin-top:12px;padding-top:12px;border-top:1px solid #ebe7de;font-size:20px;color:#263f33}.wizard-preview-card strong small{font-size:12.5px;font-weight:400;color:#8a907f}
+.wizard-preview-check h4{margin:4px 0 10px;font-size:15px;color:#263f33}
+.wizard-preview-check ul{list-style:none;margin:0;padding:0}
+.wizard-preview-check li{display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px dashed #e3e6dc;font-size:13px;color:#53624c}
+.wizard-preview-check li.ok svg{color:#3a7a4c;flex:none}
+.wizard-preview-check li .dot{width:14px;height:14px;border-radius:50%;border:2px solid #dd643f;flex:none}
+.wizard-preview-check li.todo{color:#b35a37}
+.wizard-preview-check p{font-size:12.5px;color:#7f877a;line-height:1.65;margin:14px 0 0}
+@media(max-width:760px){.wizard-link-choice,.wizard-preview{grid-template-columns:1fr}}
