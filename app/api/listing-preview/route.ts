@@ -8,8 +8,8 @@ const recent=new Map<string,number>();
 const UA='Mozilla/5.0 (compatible; GomzoLinkPreview/1.0; +https://www.gomzo.co)';
 async function readText(r:Response,limit:number){const reader=r.body?.getReader();if(!reader)return '';const dec=new TextDecoder();let out='';while(out.length<limit){const {done,value}=await reader.read();if(done)break;out+=dec.decode(value,{stream:true});}reader.cancel().catch(()=>{});return out}
 async function image(url:string){
- const tries=[url];try{const u=new URL(url);if(u.hostname.endsWith('muscache.com')){u.searchParams.set('im_w','960');tries.unshift(u.toString())}}catch{}
- for(const src of tries){try{const r=await fetch(src,{headers:{'User-Agent':UA},signal:AbortSignal.timeout(8000)});const type=r.headers.get('content-type')||'';if(!r.ok||!/^image\/(jpeg|png|webp)/.test(type))continue;const buf=await r.arrayBuffer();if(buf.byteLength>1024*1024)continue;let bin='';const bytes=new Uint8Array(buf);for(let i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return 'data:'+type.split(';')[0]+';base64,'+btoa(bin)}catch{}}
+ const tries=[url];try{const u=new URL(url);if(u.hostname.endsWith('muscache.com')){u.searchParams.set('im_w','1440');tries.unshift(u.toString())}}catch{}
+ for(const src of tries){try{const r=await fetch(src,{headers:{'User-Agent':UA},signal:AbortSignal.timeout(8000)});const type=r.headers.get('content-type')||'';if(!r.ok||!/^image\/(jpeg|png|webp)/.test(type))continue;const buf=await r.arrayBuffer();if(buf.byteLength>4*1024*1024)continue;let bin='';const bytes=new Uint8Array(buf);for(let i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return 'data:'+type.split(';')[0]+';base64,'+btoa(bin)}catch{}}
  return '';
 }
 export async function POST(request:Request){
@@ -27,7 +27,7 @@ export async function POST(request:Request){
   const html=await readText(r,2500000),final=r.url||link.toString();
   const data=parseListingPreview(html,final),extra=parseListingExtras(html,final,PUNE_AREAS);
   if(!data.name&&!data.description&&!data.image)return json({error:'We couldn’t read this link. Continue and add the details yourself.'},422);
-  const sources=(extra.photos.length?extra.photos:data.image?[data.image]:[]).slice(0,6);
+  const sources=(extra.photos.length?extra.photos:data.image?[data.image]:[]).slice(0,10);
   const photos=(await Promise.all(sources.map(image))).filter(Boolean);
   return json({...data,image:undefined,description:extra.description.length>data.description.length?extra.description:data.description,guests:extra.guests??data.guests,area:extra.area,amenities:extra.amenities,reviews:extra.reviews,photos,link:link.toString()});
  }catch{return json({error:'We couldn’t reach this link right now. Continue and add the details yourself.'},503)}
