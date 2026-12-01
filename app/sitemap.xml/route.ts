@@ -4,13 +4,15 @@ import {homepageReviewedDate} from '@/lib/homepage-content';
 import {photoList,absolutePhotoUrl} from '@/lib/photo-url';
 import type {Property} from '@/lib/properties';
 // Date the static guide pages were last reviewed. Update it when their content changes.
-const PAGES_REVIEWED='2026-11-20';
+const PAGES_REVIEWED='2026-11-29';
+// Home and area page templates last changed (FAQ, getting-around and who-it-suits sections).
+const TEMPLATE_REVIEWED='2026-11-29';
 const esc=(v:string)=>v.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const day=(v?:string)=>v&&/^\d{4}-\d{2}-\d{2}/.test(v)?v.slice(0,10):'';
 const latest=(...dates:string[])=>dates.filter(Boolean).sort().pop()||PAGES_REVIEWED;
 type Entry={path:string;lastmod:string;images?:string[]};
 export async function GET(){try{
- const homes=await seoHomes(),homeDate=(p:Property)=>day(p.version)||PAGES_REVIEWED,newest=(list:Property[])=>latest(...list.map(homeDate));
+ const homes=await seoHomes(),homeDate=(p:Property)=>latest(day(p.version),TEMPLATE_REVIEWED),newest=(list:Property[])=>latest(...list.map(homeDate));
  const entries:Entry[]=[
   {path:'/',lastmod:latest(homepageReviewedDate,PAGES_REVIEWED,newest(homes))},
   {path:'/stays/pune',lastmod:latest(PAGES_REVIEWED,newest(homes))},
