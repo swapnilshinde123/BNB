@@ -249,3 +249,11 @@ html,body{overflow-x:clip}
 .range-dialog .r-edge .rdp-day_button,.range-dialog .r-edge .rdp-day_button:focus,.range-dialog .r-edge .rdp-day_button:hover{background:#DD643F!important;color:#fff!important;opacity:1!important;outline:0}
 .range-dialog .r-band .rdp-day_button:hover,.range-dialog .r-band .rdp-day_button:focus{background:transparent!important;color:#fff!important}
 .range-dialog .rdp-day_button:focus-visible{outline:2px solid #263f33;outline-offset:1px}
+/* Phone room page: the bottom bar is the one booking button. */
+@media(max-width:760px){.room-page form.reservation button[type=submit]{display:none}}
+/* Search "When" calendar in Gomzo colours, matching the booking calendar. */
+.gz-cal .rdp-range_middle{background:#DD643F!important;border-radius:0!important}
+.gz-cal .rdp-range_middle .rdp-day_button{color:#fff!important;background:transparent!important;border:0!important}
+.gz-cal .rdp-range_start:not(.rdp-range_end){background:linear-gradient(90deg,transparent 50%,#DD643F 50%)!important}
+.gz-cal .rdp-range_end:not(.rdp-range_start){background:linear-gradient(90deg,#DD643F 50%,transparent 50%)!important}
+.gz-cal .rdp-range_start .rdp-day_button,.gz-cal .rdp-range_end .rdp-day_button{background:#DD643F!important;color:#fff!important;border-radius:50%!important;border:0!important;box-shadow:0 0 0 3px #fff,0 4px 12px #dd643f80;font-weight:700}
