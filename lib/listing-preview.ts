@@ -30,7 +30,7 @@ export function parseListingPreview(html:string,url:string):ListingPreview{
 
 // Extra details from the same single page read: listing photos, amenities, guest capacity, full description, Pune area guess.
 export type ListingExtras={photos:string[];amenities:string[];guests:number|null;description:string;area:string;reviews:number|null};
-const AMENITY_MAP:[RegExp,string][]=[[/^wi-?fi/i,'Wi-Fi'],[/^(ac\b|air conditioning)/i,'Air conditioning'],[/^kitchen$/i,'Kitchen'],[/free .*parking/i,'Free parking'],[/workspace/i,'Workspace'],[/balcony/i,'Balcony'],[/^(hd)?tv\b/i,'TV'],[/^washing machine/i,'Washing machine']];
+const AMENITY_MAP:[RegExp,string][]=[[/^wi-?fi/i,'Wi-Fi'],[/^(ac\b|air conditioning)/i,'Air conditioning'],[/^kitchen$/i,'Kitchen'],[/free .*parking/i,'Free parking'],[/workspace/i,'Workspace'],[/balcony/i,'Balcony'],[/^(hd)?tv\b/i,'TV'],[/^washing machine/i,'Washing machine'],[/security camera/i,'Security cameras (outside)'],[/pool/i,'Pool'],[/^(refrigerator|fridge)/i,'Fridge']];
 export function parseListingExtras(html:string,url:string,areas:string[]=[]):ListingExtras{
  const id=/\/rooms\/(\d+)/.exec(url)?.[1]||'';
  const photos=[...new Set([...html.matchAll(/https:\/\/a0\.muscache\.com\/im\/pictures\/(?:hosting|miso)\/Hosting-(\d+)\/original\/[A-Za-z0-9-]+\.(?:jpe?g|png|webp)/g)].filter(m=>!id||m[1]===id).map(m=>m[0]))];
