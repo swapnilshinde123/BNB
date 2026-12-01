@@ -20,10 +20,10 @@ test('default plan preserves existing base rate and paise rounding',()=>{const q
 test('invalid and duplicate rules cannot be saved',()=>{assert.throws(()=>validateRatePlan({...defaultRatePlan(),weekendPercent:101}));const r={id:'a',label:'Festival',start:'2026-11-08',end:'2026-11-07',kind:'festival',mode:'fixed',value:100};assert.throws(()=>validateRatePlan({...defaultRatePlan(),rules:[r]}));r.end=r.start;r.value=1000;assert.throws(()=>validateRatePlan({...defaultRatePlan(),rules:[r,r]}));assert.equal(validateRatePlan({...defaultRatePlan(),rules:[r]}).rules.length,1)});
 test('pricing save requires admin, same origin and matching version',async()=>{
  const s={admin:false,conflict:false,writes:0};globalThis.__rateApi=s;
- const server=encode('export const isAdmin=async()=>globalThis.__rateApi.admin;export const json=(d,status=200)=>Response.json(d,{status});');
+ const server=encode('export const isAdmin=async()=>globalThis.__rateApi.admin;export const json=(d,status=200)=>Response.json(d,{status});export const identity=async()=>null;');
  const store=encode('export const readRatePlan=async()=>({version:0,plan:{weekendEnabled:false,weekendPercent:20,rules:[]}});export const saveRatePlan=async()=>{globalThis.__rateApi.writes++;return !globalThis.__rateApi.conflict};');
  const props=encode('export const findProperty=async id=>id==="p1"?{id,price:1000}:null;');
- const code=compile('../app/api/pricing/route.ts').replace("'@/lib/server'",JSON.stringify(server)).replace("'@/lib/property-data'",JSON.stringify(props)).replace("'@/lib/date-pricing'",JSON.stringify(pricing)).replace("'@/lib/rate-store'",JSON.stringify(store));
+ const code=compile('../app/api/pricing/route.ts').replace(/import .* from ["']@\/lib\/offer["'];?/g,"const offerEligible=async()=>false;const withOffer=q=>q;").replace("'@/lib/server'",JSON.stringify(server)).replace("'@/lib/property-data'",JSON.stringify(props)).replace("'@/lib/date-pricing'",JSON.stringify(pricing)).replace("'@/lib/rate-store'",JSON.stringify(store));
  const {GET,PUT}=await import(encode(code));
  const request=(origin='https://example.com')=>new Request('https://example.com/api/pricing',{method:'PUT',headers:{origin},body:JSON.stringify({propertyId:'p1',version:0,plan:defaultRatePlan()})});
  assert.equal((await PUT(request())).status,403);s.admin=true;assert.equal((await PUT(request('https://bad.example'))).status,403);assert.equal(s.writes,0);assert.equal((await PUT(request())).status,200);s.conflict=true;assert.equal((await PUT(request())).status,409);
