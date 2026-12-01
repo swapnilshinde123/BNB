@@ -29,13 +29,14 @@ export async function setupForEmail(email:string){
  return member?hostSetup({role:'company_admin',email,companyId:member.company_id,companyName:null}):[];
 }
 export function setupMessage(items:Awaited<ReturnType<typeof hostSetup>>){
- return platformMessage('Your host setup needs attention','Please finish the pending setup below. We send one combined reminder at most every 5 days while action is needed.',Object.fromEntries(items.filter(i=>i.actionable).slice(0,30).map((i,n)=>[(n+1)+'. '+i.title,i.detail])),'/host?section=dashboard');
+ const upi=items.some(i=>i.actionable&&i.id==='payments');
+ return platformMessage(upi?'Add your UPI ID to get paid on Gomzo':'Your host setup needs attention',upi?'Guests pay you directly by UPI after you approve a booking. Your UPI ID and payee name are not saved yet, so guests cannot pay you. Please add them, along with anything else pending below.':'Please finish the pending setup below. We send one combined reminder at most every 5 days while action is needed.',Object.fromEntries(items.filter(i=>i.actionable).slice(0,30).map((i,n)=>[(n+1)+'. '+i.title,i.detail])),upi?'/host?section=payments':'/host?section=dashboard');
 }
 export async function queueHostSetupReminders(){
  await ensureTenancy();const db=database(),now=Date.now();
  await db.prepare('CREATE TABLE IF NOT EXISTS host_setup_reminders(email TEXT PRIMARY KEY,last_queued_at INTEGER NOT NULL,last_checked_at INTEGER NOT NULL DEFAULT 0)').run();
  const admin=(config().ADMIN_EMAIL||'').toLowerCase();
- const rows=await db.prepare("SELECT email FROM (SELECT email FROM host_members WHERE active=1 UNION SELECT ? AS email) h WHERE email<>'' AND NOT EXISTS(SELECT 1 FROM host_setup_reminders r WHERE r.email=h.email AND r.last_queued_at>?) AND NOT EXISTS(SELECT 1 FROM platform_emails e WHERE e.recipient=h.email AND e.id LIKE 'host-setup-%' AND (e.sent_at>? OR (e.sent_at IS NULL AND e.attempts<5))) ORDER BY COALESCE((SELECT last_checked_at FROM host_setup_reminders r WHERE r.email=h.email),0),email LIMIT 8").bind(admin,now-SETUP_REMINDER_INTERVAL,now-SETUP_REMINDER_INTERVAL).all<{email:string}>();
+ const rows=await db.prepare("SELECT email FROM (SELECT email FROM host_members WHERE active=1 UNION SELECT ? AS email) h WHERE email<>'' AND NOT EXISTS(SELECT 1 FROM host_setup_reminders r WHERE r.email=h.email AND r.last_queued_at>?) AND NOT EXISTS(SELECT 1 FROM platform_emails e WHERE e.recipient=h.email AND e.id LIKE 'host-setup-%' AND e.sent_at IS NULL AND e.attempts<5) ORDER BY COALESCE((SELECT last_checked_at FROM host_setup_reminders r WHERE r.email=h.email),0),email LIMIT 8").bind(admin,now-SETUP_REMINDER_INTERVAL).all<{email:string}>();
  for(const {email} of rows.results){
   const items=await setupForEmail(email);if(!items.some(i=>i.actionable)){await db.prepare('INSERT INTO host_setup_reminders(email,last_queued_at,last_checked_at) VALUES(?,0,?) ON CONFLICT(email) DO UPDATE SET last_checked_at=excluded.last_checked_at').bind(email,now).run();continue;}
   await db.batch([
