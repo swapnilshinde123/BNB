@@ -57,3 +57,4 @@
 @media(max-width:980px){.hplan-shield-band{grid-template-columns:minmax(0,1fr);text-align:center;padding:32px 24px}.hplan-shield{margin:0 auto;width:150px}.hplan-tag2{left:4px}}
 @media(max-width:640px){.hplan-night{padding:40px 16px 34px}.hplan-tag2 svg{width:76px}}
 @media(prefers-reduced-motion:reduce){.hplan-night .hplan-receipt,.hplan-tag2,.hplan-shield{animation:none}}
+.hplan-steps li{align-content:start}
