@@ -139,6 +139,7 @@ export default function StayApp({initialPage='explore'}:{initialPage?:'explore'|
  const loadAvailability=useCallback(async()=>{if(!auth?.admin||!listingsReady||!availabilityProperty)return;try{const q=new URLSearchParams({propertyId:availabilityProperty,month:availabilityMonth});const r=await fetch('/api/availability?'+q);const d:any=await r.json();if(!r.ok)throw new Error(d.error);setAvailabilityData(d);setAvailabilityError('')}catch(e:any){setAvailabilityError(e.message||'Could not load availability.')}},[auth?.admin,listingsReady,availabilityMonth,availabilityProperty]);
  useEffect(()=>{if(page==='admin'&&auth?.admin)loadAvailability()},[page,auth?.admin,loadAvailability]);
  useEffect(()=>{const elements=document.querySelectorAll<HTMLElement>('[data-reveal]');if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window))return;const observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target)}},{threshold:.08,rootMargin:'0px 0px 20px 0px'});for(const element of elements){if(!element.classList.contains('is-visible')){element.classList.add('reveal-ready');observer.observe(element)}}return()=>observer.disconnect()},[page,map,category,area,listings.length]);
+ const navigateRef=useRef<(p:string)=>void>(()=>{});
  function navigate(p:string,returnTo?:string){
   const isAdminHost=['admin.gomzo.co','aangan-stays-admin.aangan-pune.workers.dev'].includes(window.location.hostname);let path=p==='admin'?(isAdminHost?'/':'/host'):p==='bookings'?'/my-bookings':p==='saved'?'/saved-homes':p==='host-plan'?'/host-plan':p==='login'?'/login':'/';
   if(p==='login'){
@@ -154,6 +155,8 @@ export default function StayApp({initialPage='explore'}:{initialPage?:'explore'|
   if(p!=='login'){roomOpen.current=false;roomPushed.current=false;setRoomId(null);setSearchSlug(null);setModal(null);setManual(false)}
   window.history.pushState({page:p},'',path);setPage(p);setError('');setInfo('');window.scrollTo({top:0,behavior:'smooth'});
  }
+ useEffect(()=>{(window as any).__gomzoNav=(pg:string)=>navigateRef.current(pg);return()=>{delete (window as any).__gomzoNav}},[]);
+ navigateRef.current=navigate;
  function favourite(id:string){const s=saved.includes(id)?saved.filter(x=>x!==id):[...saved,id];setSaved(s);localStorage.setItem('aangan-saved',JSON.stringify(s))}
  function openProperty(p:Property,admin=false){if(!admin&&displayPage!=='admin'){if(roomIdFromPath(window.location.pathname)!==p.id){listReturn.current=window.location.pathname+window.location.search;window.history.pushState({room:p.id},'',roomPath(p.id,{checkIn,checkOut,guests}));roomPushed.current=true}setRoomId(p.id);roomOpen.current=true;window.scrollTo({top:0,behavior:'instant'})}setResumeNotice("");setModal(p);setModalPhoto(0);setGuests(g=>Math.min(g,p.guests));setManual(admin);setError('');setSuccess(null)}
  function closeModal(){if(roomId){roomOpen.current=false;setModal(null);setRoomId(null);if(roomPushed.current){roomPushed.current=false;window.history.back()}else window.history.pushState({},'',listReturn.current||searchPath(area,{checkIn,checkOut,guests}));return}setModal(null)}
