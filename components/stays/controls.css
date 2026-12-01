@@ -118,3 +118,4 @@
 .wizard-preview-check li.todo{color:#b35a37}
 .wizard-preview-check p{font-size:12.5px;color:#7f877a;line-height:1.65;margin:14px 0 0}
 @media(max-width:760px){.wizard-link-choice,.wizard-preview{grid-template-columns:1fr}}
+.wizard-from-link{font-family:'Plus Jakarta Sans',system-ui,sans-serif!important}
