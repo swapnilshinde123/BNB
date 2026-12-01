@@ -34,15 +34,16 @@ export function ReviewPrompt({signedIn,homes}:{signedIn:boolean;homes:Home[]}){
  </Dialog.Content></Dialog.Portal></Dialog.Root>
 }
 /** Guest reviews on the property page. */
-export function RoomReviews({propertyId}:{propertyId:string}){
- const [data,setData]=useState<{count:number;average:number;reviews:Review[]}|null>(null),[all,setAll]=useState(false);
- useEffect(()=>{let alive=true;setData(null);setAll(false);fetch('/api/reviews?property='+encodeURIComponent(propertyId)).then(r=>r.ok?r.json():null).then(d=>{if(alive&&d)setData(d)}).catch(()=>{});return()=>{alive=false}},[propertyId]);
+export function RoomReviews({propertyId,airbnbUrl}:{propertyId:string;airbnbUrl?:string}){
+ const [data,setData]=useState<{count:number;average:number;reviews:Review[];airbnb?:{count:number;average:number;reviews:{name:string;rating:number;text:string;month:string}[]}}|null>(null),[allA,setAllA]=useState(false),[all,setAll]=useState(false);
+ useEffect(()=>{let alive=true;setData(null);setAll(false);setAllA(false);fetch('/api/reviews?property='+encodeURIComponent(propertyId)).then(r=>r.ok?r.json():null).then(d=>{if(alive&&d)setData(d)}).catch(()=>{});return()=>{alive=false}},[propertyId]);
  if(!data)return null;
  const list=all?data.reviews:data.reviews.slice(0,6);
  return <section className="rv-section" aria-label="Guest reviews">
   <h3>{data.count?<><Star size={22} fill="currentColor"/>{data.average.toFixed(2).replace(/0$/,'')} · {data.count} review{data.count>1?'s':''}</>:'Reviews'}</h3>
-  {data.count===0?<p className="rv-empty"><Star size={18}/>No reviews yet — be among the first guests to stay and share how it felt.</p>:<>
+  {data.count===0?(data.airbnb?.count?null:<p className="rv-empty"><Star size={18}/>No reviews yet — be among the first guests to stay and share how it felt.</p>):<>
   <div className="rv-grid">{list.map(r=><article key={r.id} className="rv-card"><header><span className="rv-avatar">{r.picture?<img src={r.picture} alt="" referrerPolicy="no-referrer"/>:r.name.charAt(0).toUpperCase()}</span><div><b>{r.name}</b><small>{new Date(r.createdAt).toLocaleDateString('en-IN',{month:'long',year:'numeric'})}</small></div></header><Stars value={r.rating} size={13}/><p>{r.comment}</p></article>)}</div>
   {data.reviews.length>6&&!all&&<button type="button" className="outline rv-more" onClick={()=>setAll(true)}>Show all {data.count} reviews</button>}</>}
+  {!!data.airbnb?.count&&<div className="rv-airbnb"><h4>Reviews from Airbnb <span><Star size={15} fill="currentColor"/>{data.airbnb.average.toFixed(1)} · {data.airbnb.count} review{data.airbnb.count>1?'s':''}</span></h4><p className="rv-airbnb-note">Guests who stayed at this home through Airbnb.</p><div className="rv-grid">{(allA?data.airbnb.reviews:data.airbnb.reviews.slice(0,4)).map((r,i)=><article key={i} className="rv-card"><header><span className="rv-avatar">{r.name.charAt(0).toUpperCase()}</span><div><b>{r.name}</b><small>{r.month} · via Airbnb</small></div></header><Stars value={r.rating} size={13}/><p>{r.text}</p></article>)}</div><div className="rv-airbnb-actions">{data.airbnb.reviews.length>4&&!allA&&<button type="button" className="outline rv-more" onClick={()=>setAllA(true)}>Show all {data.airbnb.count} Airbnb reviews</button>}{airbnbUrl&&<a className="rv-airbnb-link" href={airbnbUrl+'/reviews'} target="_blank" rel="noopener noreferrer nofollow">Read on Airbnb ↗</a>}</div></div>}
  </section>
 }

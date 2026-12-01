@@ -34,3 +34,9 @@
 .rv-more{margin-top:22px}
 @keyframes rvFade{from{opacity:0}}@keyframes rvPop{from{opacity:0;transform:translate(-50%,-46%) scale(.96)}}
 @media(max-width:760px){.rv-grid{grid-template-columns:1fr;gap:22px}.rv-dialog{padding:22px}.rv-dialog h2{font-size:22px}.rv-stars.pick{gap:4px}.rv-section h3{font-size:20px}}
+.rv-airbnb{margin-top:28px;padding-top:24px;border-top:1px solid #e6e3da}
+.rv-airbnb h4{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0;font-size:19px}
+.rv-airbnb h4 span{display:inline-flex;align-items:center;gap:5px;font-size:15px;font-weight:700;color:#4b524d}
+.rv-airbnb-note{margin:4px 0 16px;color:#7a817b;font-size:14px}
+.rv-airbnb-actions{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:6px}
+.rv-airbnb-link{color:#263f33;font-weight:700;text-decoration:underline;margin-top:22px}

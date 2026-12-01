@@ -1,0 +1,13 @@
+.offer-pop{position:fixed;z-index:450;left:50%;bottom:calc(108px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(420px,calc(100% - 28px));background:#fff;border-radius:22px;box-shadow:0 24px 60px -18px #0000005c,0 0 0 1px #0000000a;padding:20px 18px 16px;animation:offerIn .45s cubic-bezier(.2,1.25,.32,1)}
+@keyframes offerIn{from{opacity:0;transform:translate(-50%,24px) scale(.96)}}
+.offer-pop-x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:none;color:#1d2420;display:grid;place-items:center;cursor:pointer}
+.offer-pop-body{display:flex;gap:14px;align-items:flex-start;padding-right:28px}
+.offer-pop-tag{flex:none;width:52px;height:52px;margin-top:2px;animation:offerSwing 1.6s ease-in-out .5s 2}
+.offer-pop-tag svg{width:100%;height:100%;filter:drop-shadow(0 4px 8px #dd643f55)}
+@keyframes offerSwing{0%,100%{transform:rotate(0)}30%{transform:rotate(-12deg)}60%{transform:rotate(8deg)}}
+.offer-pop h2{margin:0 0 6px;font:800 19px/1.25 'Plus Jakarta Sans',sans-serif;color:#1d2420;letter-spacing:-.3px}
+.offer-pop p{margin:0;font-size:14.5px;line-height:1.5;color:#6d736e}.offer-pop p span{text-decoration:underline;color:#4b524d}
+.offer-pop-claim{display:block;width:100%;margin-top:16px;height:50px;border:0;border-radius:14px;background:#263f33;color:#fff;font:700 16px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+.offer-pop-claim:active{transform:scale(.98)}
+@media(min-width:761px){.offer-pop{left:auto;right:28px;bottom:28px;transform:none}@keyframes offerIn{from{opacity:0;transform:translateY(24px)}}}
+@media(prefers-reduced-motion:reduce){.offer-pop,.offer-pop-tag{animation:none}}
