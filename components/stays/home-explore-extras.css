@@ -24,3 +24,4 @@
 /* Space before the green “How do bookings work on GOMZO?” block that follows the banner. */
 .hx-host{margin-bottom:64px}
 @media(max-width:900px){.hx-host{margin-bottom:44px}}
+.hx-host-fill{position:absolute;inset:0;background:#2b3d33}
