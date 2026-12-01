@@ -11,6 +11,7 @@ const faqs:[string,string][]=[
 ];
 export default function ListYourProperty(){return <SeoPage title="List your property in Pune on Gomzo" description="Turn your flat, villa or second home in Pune into a homestay or short-stay apartment. You stay in control: you set the rates and dates, review every request and confirm guests yourself." path="/list-your-property">
  <HostEnquiry/>
+ <Answer question="What does it cost to host on Gomzo?">No monthly fee and no platform fee — you pay ₹100 only when a guest books through Gomzo. Multiple homes are free for your first 6 months and ₹2 lakh insurance is included. <a href="/host-plan">See the full host plan</a>.</Answer>
  {faqs.map(([q,a])=><Answer key={q} question={q}>{a}</Answer>)}
  <Answer question="Ready to welcome guests?">Use the <b>List your property</b> button above to send your details. Prefer to talk first? Visit the <a href="/contact">contact page</a>.</Answer>
  <script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLd({'@context':'https://schema.org','@type':'FAQPage',url:origin+'/list-your-property',mainEntity:faqs.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))})}}/>

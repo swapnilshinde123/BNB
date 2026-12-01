@@ -8,7 +8,7 @@ const seoSource=compile('../lib/seo.ts').replace("'./homepage-content'",()=>JSON
 const seo=await import(encode(seoSource));
 test('canonical metadata and brand identity have no fabricated reviews, search action or business address',()=>{
  const m=seo.pageMetadata('About GOMZO','Platform information','/about');assert.equal(m.alternates.canonical,'https://www.gomzo.co/about');assert.equal(m.openGraph.siteName,'Gomzo');assert.equal(m.twitter.card,'summary_large_image');
- const s=JSON.stringify(seo.brandSchema());assert.match(s,/WebSite/);assert.match(s,/Organization/);assert.doesNotMatch(s,/SearchAction|AggregateRating|LocalBusiness|PostalAddress/);assert.match(s,/linkedin\.com/);assert.ok(seo.jsonLd({text:'</script><script>bad</script>'}).includes('\\u003c'));assert.ok(!seo.publicPages.some(p=>/login|host|api|bookings|saved/.test(p)));
+ const s=JSON.stringify(seo.brandSchema());assert.match(s,/WebSite/);assert.match(s,/Organization/);assert.doesNotMatch(s,/SearchAction|AggregateRating|LocalBusiness|PostalAddress/);assert.match(s,/linkedin\.com/);assert.ok(seo.jsonLd({text:'</script><script>bad</script>'}).includes('\\u003c'));assert.ok(!seo.publicPages.some(p=>/login|^\/host(\/|$)|api|bookings|saved/.test(p)));
 });
 test('admin, private account surfaces, legacy hosts and internal filter URLs are noindex',()=>{
  for(const [host,path,query] of [['admin.gomzo.co','/',''],['aangan-stays.aangan-pune.workers.dev','/',''],['gomzo.co','/my-bookings',''],['gomzo.co','/api/bookings',''],['gomzo.co','/join','token=x'],['gomzo.co','/','section=community'],['gomzo.co','/','property=p1']])assert.equal(seo.isPrivateSurface(host,path,query),true);
