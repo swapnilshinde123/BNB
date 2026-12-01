@@ -168,7 +168,8 @@ export default function StayApp({initialPage='explore'}:{initialPage?:'explore'|
  const [visitorLocation,setVisitorLocation]=useState<{lat:number;lng:number}|null>(null);
  useEffect(()=>{const controller=new AbortController();fetch("/api/location",{signal:controller.signal}).then(r=>r.ok?r.json():null).then((p:any)=>{if(p&&Number.isFinite(p.lat)&&Number.isFinite(p.lng))setVisitorLocation(p)}).catch(()=>{});return()=>controller.abort()},[]);
  const distance=(p:Property)=>visitorLocation?Math.sin((p.lat-visitorLocation.lat)*Math.PI/360)**2+Math.cos(visitorLocation.lat*Math.PI/180)*Math.cos(p.lat*Math.PI/180)*Math.sin((p.lng-visitorLocation.lng)*Math.PI/360)**2:0;
- const visible=listings.filter(p=>p.active!==false&&matchesLocation(p,area)&&(category==='All stays'||category==='Saved homes'&&saved.includes(p.id)||p.category===category)&&p.guests>=guests&&p.price<=maxPrice).sort((a,b)=>sort==='Price: low to high'?a.price-b.price:sort==='Price: high to low'?b.price-a.price:distance(a)-distance(b));
+ const score=(p:{rating?:unknown})=>{const r=Number(p.rating);return Number.isFinite(r)&&r>0?r:0};
+ const visible=listings.filter(p=>p.active!==false&&matchesLocation(p,area)&&(category==='All stays'||category==='Saved homes'&&saved.includes(p.id)||p.category===category)&&p.guests>=guests&&p.price<=maxPrice).sort((a,b)=>sort==='Price: low to high'?a.price-b.price:sort==='Price: high to low'?b.price-a.price:(score(b)-score(a))||distance(a)-distance(b));
  const pageCount=Math.max(1,Math.ceil(visible.length/PER_PAGE)),currentPage=Math.min(resultsPage,pageCount),pageHomes=visible.slice((currentPage-1)*PER_PAGE,currentPage*PER_PAGE);
  useEffect(()=>{setResultsPage(1)},[area,category,guests,maxPrice,sort]);
  // One error banner is shared by every screen: an old message must not follow the person to another page,
