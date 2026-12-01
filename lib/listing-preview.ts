@@ -27,3 +27,21 @@ export function parseListingPreview(html:string,url:string):ListingPreview{
  const type=beds===0||/studio/i.test(details)?'Studio':beds&&beds<=4?beds+' BHK':beds&&beds>4?'Villa':'';
  return {name,description:description.slice(0,2000),image,city,state,type,beds:beds===0?1:beds,baths:baths===null?null:Math.max(1,Math.round(baths)),guests,rating,platform};
 }
+
+// Extra details from the same single page read: listing photos, amenities, guest capacity, full description, Pune area guess.
+export type ListingExtras={photos:string[];amenities:string[];guests:number|null;description:string;area:string;reviews:number|null};
+const AMENITY_MAP:[RegExp,string][]=[[/^wi-?fi/i,'Wi-Fi'],[/^(ac\b|air conditioning)/i,'Air conditioning'],[/^kitchen$/i,'Kitchen'],[/free .*parking/i,'Free parking'],[/workspace/i,'Workspace'],[/balcony/i,'Balcony'],[/^(hd)?tv\b/i,'TV'],[/^washing machine/i,'Washing machine']];
+export function parseListingExtras(html:string,url:string,areas:string[]=[]):ListingExtras{
+ const id=/\/rooms\/(\d+)/.exec(url)?.[1]||'';
+ const photos=[...new Set([...html.matchAll(/https:\/\/a0\.muscache\.com\/im\/pictures\/(?:hosting|miso)\/Hosting-(\d+)\/original\/[A-Za-z0-9-]+\.(?:jpe?g|png|webp)/g)].filter(m=>!id||m[1]===id).map(m=>m[0]))];
+ const am:string[]=[];for(const m of html.matchAll(/"__typename":"AmenityItem","id":"[^"]*","available":(true|false),"title":"([^"]{1,60})"/g)){if(m[1]!=='true')continue;const raw=decodeJson(m[2]);const name=AMENITY_MAP.find(([re])=>re.test(raw))?.[1]||raw;if(!am.includes(name))am.push(name)}
+ const cap=/"personCapacity":(\d{1,2})/.exec(html);
+ const texts=[...html.matchAll(/"(?:localizedStringWithTranslationPreference|htmlText)":"((?:[^"\\]|\\.){40,6000})"/g)].map(m=>decodeJson(m[1])).filter(t=>!/^\d{1,2} \w{3} \d{4} ·/.test(t)&&!/cancel|refund|house rules|check-in after/i.test(t.slice(0,120)));
+ const longest=texts.sort((a,b)=>b.length-a.length)[0]||'';
+ const description=longest.replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,'').replace(/\n{3,}/g,'\n\n').trim().slice(0,2000);
+ const hay=description+' '+(/"subtitle":"([^"]+)"/.exec(html)?.[1]||'');
+ const area=areas.find(a=>new RegExp('\\b'+a.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i').test(hay))||'';
+ const rc=/"reviewCount":(\d+)/.exec(html)||/"visibleReviewCount":"?(\d+)/.exec(html);
+ return {photos,amenities:am.slice(0,30),guests:cap?Number(cap[1]):null,description,area,reviews:rc?Number(rc[1]):null};
+}
+function decodeJson(s:string){try{return JSON.parse('"'+s+'"') as string}catch{return s}}
