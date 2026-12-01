@@ -119,3 +119,6 @@
 .wizard-preview-check p{font-size:12.5px;color:#7f877a;line-height:1.65;margin:14px 0 0}
 @media(max-width:760px){.wizard-link-choice,.wizard-preview{grid-template-columns:1fr}}
 .wizard-from-link{font-family:'Plus Jakarta Sans',system-ui,sans-serif!important}
+.wizard-places{list-style:none;margin:-6px 0 12px;padding:6px;border:1px solid #dfe5d7;border-radius:14px;background:#fff;box-shadow:0 12px 28px -14px #1f2b2540}
+.wizard-places button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;background:none;padding:10px 10px;border-radius:10px;font:13px/1.45 inherit;color:#304132;cursor:pointer}
+.wizard-places button:hover,.wizard-places button[aria-selected=true]{background:#f0f3e8}.wizard-places svg{flex:none;color:#dd643f}
