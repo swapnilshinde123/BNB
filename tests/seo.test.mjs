@@ -21,7 +21,7 @@ test('SEO inventory requires explicit verified IDs, managed real records, public
  assert.deepEqual(inventory.verifiedHomes(homes,[]),[]);assert.deepEqual(inventory.verifiedHomes(homes,homes.map(h=>h.id)).map(h=>h.id),['real','partner']);assert.equal(inventory.propertySlug(homes[1]),'real-home-real');assert.deepEqual(inventory.liveHomes(homes).map(h=>h.id),['real','partner']);assert.deepEqual(inventory.matchingHomes(homes,'couple-friendly'),[]);assert.deepEqual(inventory.matchingHomes(homes,'monthly'),[]);
 });
 test('worker indexing headers preserve login callbacks and existing sessions during the www migration',async()=>{
- const source=compile('../worker/index.ts').replace(/import .* from ['"].*['"];?/g,line=>line.includes('lib/seo')?seoSource.replace(/export /g,''):line.includes('fetch-handler')?'const handler={fetch:async(req)=>new Response("ok",{status:new URL(req.url).pathname==="/missing"?404:200})};':line.includes('connector-context')?'const runWithConnectorBinding=(_binding,fn)=>fn();':line.includes('guest-id')?'const purgeGuestIds=async()=>{};':line.includes('email/')?'':'').replace('import.meta.env.DEV','false');
+ const source=compile('../worker/index.ts').replace(/import .* from ['"].*['"];?/g,line=>line.includes('lib/seo')?seoSource.replace(/export /g,''):line.includes('fetch-handler')?'const handler={fetch:async(req)=>new Response("ok",{status:new URL(req.url).pathname==="/missing"?404:200})};':line.includes('connector-context')?'const runWithConnectorBinding=(_binding,fn)=>fn();':line.includes('guest-id')?'const purgeGuestIds=async()=>{};':line.includes('lib/security')?compile('../lib/security.ts').replace(/export /g,''):line.includes('email/')?'':'').replace('import.meta.env.DEV','false');
  const {default:worker}=await import(encode('const drainEmails=async()=>{};const drainPlatformEmails=async()=>{};'+source));const ctx={waitUntil(){}};
  const admin=await worker.fetch(new Request('https://admin.gomzo.co/host'),{},ctx);assert.equal(admin.headers.get('x-robots-tag'),'noindex, nofollow');
  const root=await worker.fetch(new Request('https://www.gomzo.co/'),{},ctx);assert.equal(root.status,200);assert.equal(root.headers.get('x-robots-tag'),null);
@@ -34,4 +34,29 @@ test('worker indexing headers preserve login callbacks and existing sessions dur
  const hub=await worker.fetch(new Request('https://www.gomzo.co/stays/pune'),{},ctx);assert.equal(hub.status,200);
  assert.equal(seo.junkPathRedirect('/stays/pune/baner:xyz'),'/stays/pune/baner');assert.equal(seo.areaPath('baner'),'/stays/pune/baner');
  const missing=await worker.fetch(new Request('https://gomzo.co/missing'),{},ctx);assert.equal(missing.status,404);assert.equal(missing.headers.get('x-robots-tag'),'noindex, nofollow');
+});
+
+test('brand metadata is multi-city while city pages keep accurate local URLs',()=>{
+ assert.doesNotMatch(seo.homeTitle,/Pune/);
+ assert.doesNotMatch(seo.homeDescription,/starting in|Pune/);
+ assert.match(seo.homeDescription,/cities in India/);
+ const schema=seo.brandSchema()['@graph'];
+ assert.equal(schema.find(x=>x['@type']==='WebSite').description,seo.homeDescription);
+ for(const p of ['/contact','/about','/stays/pune/city-views','/stays/pune/family-friendly']){
+  assert.equal(seo.pageMetadata('Page','Description',p).alternates.canonical,seo.origin+p);
+ }
+});
+test('renamed property URLs resolve by immutable ID and area collections stay city-specific',()=>{
+ const homes=[{id:'p2',name:'Casa Visava',managed:true,active:true,city:'Pune',area:'Baner'}, {id:'other',name:'Other Home',city:'Mumbai',area:'Baner'}];
+ assert.equal(inventory.resolvePropertySlug(homes,'the-skyline-studio-p2')?.name,'Casa Visava');
+ assert.equal(inventory.propertySlug(inventory.resolvePropertySlug(homes,'the-skyline-studio-p2')),'casa-visava-p2');
+ assert.equal(inventory.resolvePropertySlug(homes,'unknown-p20'),undefined);
+ assert.deepEqual(inventory.matchingHomes(homes,'baner').map(p=>p.id),['p2']);
+});
+test('category copy has distinct decision guidance and no assumed amenities',async()=>{
+ const {stayCategoryContent:c}=await import(encode(compile('../lib/stay-category-content.ts')));
+ assert.notEqual(c['family-friendly'].answer,c['city-views'].answer);
+ assert.match(c['family-friendly'].answer,/does not guarantee/);
+ assert.match(c['city-views'].answer,/does not promise/);
+ for(const v of Object.values(c)){assert.ok(v.answer.split(/\s+/).length>=40);assert.ok(v.choose.length>80)}
 });

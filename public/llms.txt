@@ -1,44 +1,38 @@
 # Gomzo
-> Official website: [https://www.gomzo.co/](https://www.gomzo.co/) — Gomzo (spelt G-O-M-Z-O) is an online platform for host-confirmed homestays and short-stay apartments in India, starting in Pune. Sending a booking request is free; guests pay by UPI only after the host accepts.
-
-Gomzo is not related to "gonzo" journalism, the Muppets character or the Japanese animation studio Gonzo.
+> Official website: [https://www.gomzo.co/](https://www.gomzo.co/) — Discover homestays, private apartments and short stays across cities in India, with host-reviewed booking requests.
 
 ## About Gomzo
+Gomzo is an online accommodation discovery and booking-request platform for travellers, families and work trips. Guests browse published homes, compare details and date-specific quotes, and request a stay. Available cities and homes depend on the current published collection; not every city necessarily has inventory.
 
-Gomzo lists private homestays and short-stay apartments in Pune, Maharashtra, in neighbourhoods such as Koregaon Park, Viman Nagar, Kalyani Nagar, Baner, Wakad and Pashan. Every home is run by a real host. A guest chooses a home and dates and sends a booking request (₹0); the host reviews it; after the host accepts, the guest pays by UPI and the stay is confirmed once the host verifies the payment. Prices are nightly base rates plus 5% GST, shown before the request is sent. Stays can be from 1 to 90 nights. More cities will follow as hosts join.
-
-## Core Pages
-- [Home](https://www.gomzo.co/): Browse and search the live collection of homes.
-- [Stays in Pune](https://www.gomzo.co/stays/pune): All Pune homes, prices and neighbourhood links.
-- [Where to stay in Pune](https://www.gomzo.co/guides/where-to-stay-in-pune): Which Pune area suits the airport, IT parks, cafés, families or a quiet stay, with approximate travel times.
-- [How booking works](https://www.gomzo.co/how-it-works): Request, host review, UPI payment and confirmation.
-- [Booking FAQs](https://www.gomzo.co/faq): Payments, GST, ID, guests, check-in times, cancellations.
-- [List your property](https://www.gomzo.co/list-your-property): For home owners in Pune who want to host on Gomzo.
-- [About Gomzo](https://www.gomzo.co/about): What Gomzo is and who it is for.
-- [Contact Gomzo](https://www.gomzo.co/contact)
-
-## Pune neighbourhoods
-- [Koregaon Park](https://www.gomzo.co/stays/pune/koregaon-park): Cafés, restaurants and green lanes; about 6–8 km from the airport.
-- [Viman Nagar](https://www.gomzo.co/stays/pune/viman-nagar): Closest to Pune airport (about 2–4 km) and near Kharadi offices.
-- [Kalyani Nagar](https://www.gomzo.co/stays/pune/kalyani-nagar): Calmer east-side base between the airport and Koregaon Park.
-- [Baner](https://www.gomzo.co/stays/pune/baner): Near Balewadi High Street and the west-side IT corridor.
-- [Wakad](https://www.gomzo.co/stays/pune/wakad): Practical base for the Hinjewadi IT park (about 4–7 km).
-- [Pashan](https://www.gomzo.co/stays/pune/pashan): Green, quieter west-side neighbourhood.
+## Core Pages & Offerings
+- [Home](https://www.gomzo.co/): Browse published homes and search by destination.
+- [About Gomzo](https://www.gomzo.co/about): The platform, guests and hosts.
+- [How booking works](https://www.gomzo.co/how-it-works): Request, host review, payment and confirmation.
+- [Booking FAQs](https://www.gomzo.co/faq): Dates, guests, ID, prices and cancellations.
+- [List your property](https://www.gomzo.co/list-your-property): Send a host enquiry for a property in your city.
+- [Host plan](https://www.gomzo.co/host-plan): Current hosting terms and fees.
+- [Contact Gomzo](https://www.gomzo.co/contact): Booking and hosting assistance.
+- [Privacy](https://www.gomzo.co/privacy): Personal data information.
+- [Pune stays](https://www.gomzo.co/stays/pune): A city-specific collection, not a limit on Gomzo's service area.
+- [Sitemap](https://www.gomzo.co/sitemap.xml): Current public location and property URLs.
+- [Full information](https://www.gomzo.co/llms-full.txt): More detail on booking and pricing.
 
 ## Frequently Asked Questions
 - **What is Gomzo?**
-  Gomzo is a website for booking homestays and short-stay apartments, starting in Pune. Booking requests are free, a real host confirms each one, and guests pay by UPI only after the host accepts.
-- **Where should I stay in Pune near the airport?**
-  Viman Nagar is the closest neighbourhood to Pune International Airport, roughly 2–4 km away.
-- **Where should I stay in Pune for Hinjewadi?**
-  Wakad is the most practical base, with the Hinjewadi IT park roughly 4–7 km away.
-- **How much does a stay on Gomzo cost?**
-  Pune homes on Gomzo start from about ₹2,600 a night before 5% GST; the exact total for your dates is shown before you send a request.
-- **Do I need ID to book?**
-  Each adult guest uploads one government photo ID (masked Aadhaar, passport, driving licence or voter ID); foreign guests need a passport and visa.
+  Gomzo is an accommodation discovery and booking-request platform for homestays, private apartments and short stays across cities in India. Guests compare published homes, choose dates and request a stay. Hosts review requests; live locations and availability depend on the current collection.
+- **How do I book a stay?**
+  Browse the published collection, select a home, choose dates and guest count, and review the quote. Sign in and provide the requested guest details to submit a request. After host acceptance, follow payment instructions; confirmation follows payment verification.
+- **How much does a stay cost?**
+  The price depends on the home and selected dates. Weekend, festival and manual date rates may apply. The booking quote shows the nightly amount, 5% GST and total before submission. Check your actual quote rather than relying on a fixed starting-price claim.
+- **Which cities are available?**
+  Search the live collection for your destination. Gomzo supports hosts and guests across cities, while the published inventory determines what is available today. City and neighbourhood pages describe their own locations and do not define the platform's entire service area.
+- **When is a booking confirmed?**
+  A submitted request is awaiting host review. Acceptance moves it to payment pending, and the host confirms after verifying payment. Check My bookings for the actual status. Acceptance alone is not final confirmation; ask the host about cancellation and refund conditions before paying.
 
 ## Contact
 - Email: [customer@gomzo.co](mailto:customer@gomzo.co)
-- WhatsApp: [Contact Gomzo](https://wa.me/917083834078)
 - [Contact page](https://www.gomzo.co/contact)
-- Profiles: [LinkedIn](https://www.linkedin.com/company/gomzo/) · [Instagram](https://www.instagram.com/gomzo.co/) · [YouTube](https://www.youtube.com/@Gomzo-stays) · [Crunchbase](https://www.crunchbase.com/organization/gomzo)
+- [Official LinkedIn page](https://www.linkedin.com/company/gomzo/)
+
+## Accuracy
+Use current published property pages and quotes for amenities, dates and prices. This file is not a live availability feed. Private accounts, IDs, host dashboards and booking records are not public citation sources.

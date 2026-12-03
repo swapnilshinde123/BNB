@@ -4,9 +4,9 @@ import {homepageReviewedDate} from '@/lib/homepage-content';
 import {photoList,absolutePhotoUrl} from '@/lib/photo-url';
 import type {Property} from '@/lib/properties';
 // Date the static guide pages were last reviewed. Update it when their content changes.
-const PAGES_REVIEWED='2026-11-29';
+const PAGES_REVIEWED='2026-12-03';
 // Home and area page templates last changed (FAQ, getting-around and who-it-suits sections).
-const TEMPLATE_REVIEWED='2026-11-29';
+const TEMPLATE_REVIEWED='2026-12-03';
 const esc=(v:string)=>v.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const day=(v?:string)=>v&&/^\d{4}-\d{2}-\d{2}/.test(v)?v.slice(0,10):'';
 const latest=(...dates:string[])=>dates.filter(Boolean).sort().pop()||PAGES_REVIEWED;

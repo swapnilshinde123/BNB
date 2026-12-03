@@ -1,4 +1,4 @@
-export const homepageReviewedDate = '2026-11-26';
+export const homepageReviewedDate = '2026-12-03';
 export const homepageIntroduction = 'Gomzo helps travellers discover homestays, private apartments and short stays across cities in India. Guests can compare listed homes, select dates and send a booking request directly to a host. Hosts review requests before payment, and confirmation follows payment verification. Check the current collection for published locations and available dates.';
 export const homepageFaqs = [
  {question:'What is Gomzo?',answer:'Gomzo is an accommodation discovery and booking-request platform for homestays, private apartments and short stays across cities in India. Travellers can explore published homes, compare property details and date-specific prices, and request a stay directly from the host. Available locations depend on the current approved listings.',href:'/about',label:'Learn about Gomzo'},

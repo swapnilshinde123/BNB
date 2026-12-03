@@ -10,4 +10,7 @@ export function liveHomes(homes:Property[]){return homes.filter(p=>p.managed&&p.
 export async function seoHomes(){const ids=(config().SEO_VERIFIED_PROPERTY_IDS||'').split(',').map(s=>s.trim()).filter(Boolean);const all=await allProperties();return ids.length?verifiedHomes(all,ids):liveHomes(all)}
 export function propertySlug(p:Property){return p.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+p.id}
 export {areaPages};
-export function matchingHomes(homes:Property[],slug:string){const group=areaPages[slug];return group?homes.filter(p=>(!group.area||p.area.toLowerCase()===group.area.toLowerCase())&&(!group.type||p.type===group.type)&&(!group.category||p.category===group.category)):[]}
+export function matchingHomes(homes:Property[],slug:string){const group=areaPages[slug];return group?homes.filter(p=>(p.city||'Pune').trim().toLowerCase()==='pune'&&(!group.area||p.area.toLowerCase()===group.area.toLowerCase())&&(!group.type||p.type===group.type)&&(!group.category||p.category===group.category)):[]}
+
+// Resolve renamed homes by their immutable ID, without reviving hidden listings.
+export function resolvePropertySlug(homes:Property[],slug:string){return homes.find(p=>propertySlug(p)===slug)||homes.find(p=>slug.endsWith('-'+p.id))}
