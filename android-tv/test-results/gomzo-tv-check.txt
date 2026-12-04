@@ -1,4 +1,4 @@
-===== gomzo-tv.apk (205006 bytes)
+===== gomzo-tv.apk (210357 bytes)
 Verifies
 Verified using v1 scheme (JAR signing): true
 Verified using v2 scheme (APK Signature Scheme v2): true
@@ -9,18 +9,18 @@ Verified using v4 scheme (APK Signature Scheme v4): false
 Verified for SourceStamp: false
 Number of signers: 1
 V2 Signer: certificate DN: C=US, O=Android, CN=Android Debug
-V2 Signer: certificate SHA-256 digest: 47b89c96f94f1aa3dec31d1b0966a502c9b65ef1782bf9573ae0e19f0889dcd7
-V2 Signer: certificate SHA-1 digest: cb7c6b301f6292ae3ba1c79a246cba6853dcba5d
-V2 Signer: certificate MD5 digest: 9668dc9ba7864ec458083b881ed5a89e
+V2 Signer: certificate SHA-256 digest: db755d42c4f6aac895ab7abcd08774fa5ae6cd9cc2364651c8a199b5ceacd5f0
+V2 Signer: certificate SHA-1 digest: dd716869ab8ca91afbc7098cc68612c8273cd9be
+V2 Signer: certificate MD5 digest: f1e6090e9f1e277d64fe4adcf079d430
 V2 Signer: key algorithm: RSA
 V2 Signer: key size (bits): 2048
-V2 Signer: public key SHA-256 digest: 05c8f916b99b17c297207b78bf47a7f394e1313aa799195fb70a2cbe46a17c47
-V2 Signer: public key SHA-1 digest: 314f0a0cc15771d38e2d7e8ee0269bfac68bad4f
-V2 Signer: public key MD5 digest: 3e2ef547fa75eef1cd7774d9fa560966
+V2 Signer: public key SHA-256 digest: cc3b6aae8898e4dcd6c4aad9e469e9c854b3ae94d0949086d3600e66e424baea
+V2 Signer: public key SHA-1 digest: 5262296a3fdb534185dfc18d091d4ae5d3f6a260
+V2 Signer: public key MD5 digest: 9832c2894732b30ebb44ea0c9a7f20dc
 WARNING: META-INF/com/android/build/gradle/app-metadata.properties not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
 WARNING: META-INF/version-control-info.textproto not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
 zipalign: OK
-package: name='co.gomzo.tv' versionCode='14' versionName='1.0.14' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
+package: name='co.gomzo.tv' versionCode='15' versionName='1.0.15' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
 targetSdkVersion:'34'
 uses-permission: name='android.permission.INTERNET'
 uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
