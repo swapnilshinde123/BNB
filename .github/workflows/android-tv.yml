@@ -59,6 +59,7 @@ jobs:
           target: android-tv
           arch: x86
           ram-size: 512M
+          profile: tv_1080p
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: |
@@ -73,6 +74,8 @@ jobs:
             adb logcat -c
             adb shell am start -W -n co.gomzo.tv/.MainActivity > results/start-time.txt
             sleep 20
+            adb exec-out screencap -p > results/0-first-run-screensaver-prompt.png
+            adb shell input keyevent KEYCODE_BACK; sleep 2
             adb exec-out screencap -p > results/1-pairing.png
             adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 1; adb exec-out screencap -p > results/2-pairing-focus.png
             adb shell dumpsys meminfo co.gomzo.tv > results/meminfo-pairing.txt
@@ -85,7 +88,7 @@ jobs:
             adb shell pidof co.gomzo.tv > results/after-back-pid.txt || echo "exited" > results/after-back-pid.txt
             adb install -r apks/gomzo-tv.apk
             adb shell am start -W -n co.gomzo.tv/.MainActivity > results/start-standard.txt
-            sleep 20
+            sleep 25
             adb exec-out screencap -p > results/4-standard-build-without-webview.png
             adb logcat -d -v brief GomzoTV:V AndroidRuntime:E ActivityManager:W *:S > results/logcat.txt
             adb shell dumpsys package co.gomzo.tv | grep -E "versionName|versionCode|minSdk|targetSdk" > results/package.txt || true
@@ -110,6 +113,7 @@ jobs:
           cp apks/gomzo-tv-aosp.apk public/downloads/gomzo-tv-aosp.apk
           echo "{\"version\":\"1.0.${{ github.run_number }}\",\"built\":\"$(date -u +%Y-%m-%dT%H:%MZ)\"}" > public/downloads/gomzo-tv.json
           git config user.name "gomzo-bot"; git config user.email "customer@gomzo.co"
+          git rm -rq --cached android-tv/test-results 2>/dev/null || true
           git add public/downloads android-tv/test-results
           git commit -m "Gomzo TV app 1.0.${{ github.run_number }}" || exit 0
           git pull --rebase origin main && git push origin HEAD:main
