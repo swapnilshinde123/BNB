@@ -32,12 +32,16 @@ jobs:
         env:
           KEYSTORE_PASSWORD: '${{ secrets.ANDROID_KEYSTORE_PASSWORD }}'
           VERSION_CODE: '${{ github.run_number }}'
-        run: gradle -p android-tv assembleStandardRelease assembleAospRelease --no-daemon
+        run: gradle -p android-tv assembleStandardRelease assembleAospRelease bundleStandardRelease bundleAospRelease --no-daemon
       - name: Collect APKs
         run: |
           mkdir -p out
           cp android-tv/app/build/outputs/apk/standard/release/app-standard-release.apk out/gomzo-tv.apk
           cp android-tv/app/build/outputs/apk/aosp/release/app-aosp-release.apk out/gomzo-tv-aosp.apk
+          # Android App Bundles (same signing key) for app-store distribution.
+          cp android-tv/app/build/outputs/bundle/standardRelease/app-standard-release.aab out/gomzo-tv.aab
+          cp android-tv/app/build/outputs/bundle/aospRelease/app-aosp-release.aab out/gomzo-tv-aosp.aab
+          if [ -n "$KEYSTORE_FILE" ]; then echo "permanent release key" > out/signing.txt; else echo "TEMPORARY per-build debug key: add ANDROID_KEYSTORE_B64 + ANDROID_KEYSTORE_PASSWORD secrets" > out/signing.txt; fi
           ls -la out
       - name: Check the APKs (signature, manifest, alignment)
         run: |
@@ -160,7 +164,33 @@ jobs:
             adb shell dumpsys dreams > results/screensaver-after-key.txt
             adb exec-out screencap -p > results/7-after-remote-key.png
             grep -q "mCurrentDreamName=ComponentInfo{co.gomzo.tv.aosp" results/screensaver-after-key.txt && { echo "Screensaver did not stop on a key press"; exit 1; } || true
-            # 8. "Test screensaver now" path (SystemUI Somnambulator) on this firmware.
+            # 8. Idle detection (Mode C, for firmware that never starts screensavers by itself): host authorises it once,
+            #    then Gomzo TV opens after the set time on the home screen, never over another app.
+            adb shell settings put system screen_off_timeout 1800000
+            adb shell settings put secure enabled_accessibility_services co.gomzo.tv.aosp/co.gomzo.tv.IdleWatchService
+            adb shell settings put secure accessibility_enabled 1
+            adb shell am start -W -n co.gomzo.tv.aosp/co.gomzo.tv.ScreensaverSetupActivity --es ss_mode IDLE --ei ss_idle_min 1 > /dev/null
+            sleep 6
+            adb exec-out screencap -p > results/8-settings-compatibility.png
+            adb shell input keyevent KEYCODE_DPAD_UP; sleep 2; adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 2
+            adb shell input keyevent KEYCODE_HOME
+            sleep 95
+            adb shell dumpsys activity activities | grep -E "mResumedActivity" > results/idle-detection.txt
+            adb exec-out screencap -p > results/9-idle-detection-screensaver.png
+            adb shell dumpsys meminfo co.gomzo.tv.aosp > results/meminfo-idle-detection.txt
+            grep -q "co.gomzo.tv.ScreensaverActivity" results/idle-detection.txt || { echo "Idle detection did not open the screensaver"; cat results/idle-detection.txt; adb logcat -d -s GomzoTV:V | tail -30; exit 1; }
+            adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 4
+            adb shell dumpsys activity activities | grep -E "mResumedActivity" > results/idle-detection-after-key.txt
+            grep -q "co.gomzo.tv.ScreensaverActivity" results/idle-detection-after-key.txt && { echo "Screensaver did not close on a key press"; exit 1; } || true
+            # Another app in front (TV settings here, like a film or HDMI input): must NOT be covered.
+            adb shell am start -W -a android.settings.SETTINGS > /dev/null
+            sleep 95
+            adb shell dumpsys activity activities | grep -E "mResumedActivity" > results/idle-detection-other-app.txt
+            grep -q "co.gomzo.tv.ScreensaverActivity" results/idle-detection-other-app.txt && { echo "Idle detection covered another app"; exit 1; } || true
+            adb shell input keyevent KEYCODE_HOME
+            adb shell am start -W -n co.gomzo.tv.aosp/co.gomzo.tv.ScreensaverSetupActivity --es ss_mode AUTO --ei ss_idle_min 10 > /dev/null
+            sleep 2; adb shell input keyevent KEYCODE_BACK
+            # 9. "Test screensaver now" path (SystemUI Somnambulator) on this firmware.
             adb shell am start -n com.android.systemui/.Somnambulator > results/test-now.txt 2>&1 || true
             sleep 6
             adb shell dumpsys dreams | grep mCurrentDreamName >> results/test-now.txt || true
@@ -187,6 +217,8 @@ jobs:
           mkdir -p public/downloads
           cp apks/gomzo-tv.apk public/downloads/gomzo-tv.apk
           cp apks/gomzo-tv-aosp.apk public/downloads/gomzo-tv-aosp.apk
+          cp apks/gomzo-tv.aab public/downloads/gomzo-tv.aab; cp apks/gomzo-tv-aosp.aab public/downloads/gomzo-tv-aosp.aab
+          cp apks/signing.txt android-tv/test-results/ || true
           echo "{\"version\":\"1.0.${{ github.run_number }}\",\"built\":\"$(date -u +%Y-%m-%dT%H:%MZ)\"}" > public/downloads/gomzo-tv.json
           git config user.name "gomzo-bot"; git config user.email "customer@gomzo.co"
           git rm -rq --cached android-tv/test-results 2>/dev/null || true

@@ -1,6 +1,7 @@
 package co.gomzo.tv;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
@@ -21,21 +22,24 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /**
- * "Set as default screensaver": shows what this TV's firmware allows, sets Gomzo TV as the system screensaver
- * (TV's own picker, or silently where permitted), sets the idle time, tests it, and lists the exact ADB commands
- * for firmware without a screensaver menu. Plain views on a 1920x1080 canvas, remote-control friendly, no WebView.
+ * Screensaver settings, in the Gomzo TV design, for every kind of Android TV. Left: the settings (remote friendly).
+ * Right: details for the focused setting, the device compatibility report, troubleshooting and ADB commands with this
+ * build's real package and service names. Nothing here changes a system setting without the host pressing a button,
+ * and permissions are only ever granted by the host in the TV's own settings (or by them over ADB).
  */
 public class ScreensaverSetupActivity extends Activity {
     private static final int W = 1920, H = 1080;
     private static final int BG = 0xFF1C2B23, CARD = 0x14FFFFFF, TEXT = 0xFFF6F2E9, MUTED = 0xFFB9C4B4, ACCENT = 0xFFE98A62, OK = 0xFF7FD69A, BAD = 0xFFF2B56B;
-    private static final int[] TIMEOUTS = {5, 10, 15, 30};
     private Typeface regular, semibold, bold;
-    private LinearLayout checks;
-    private TextView message, setButton, testButton, timeoutButton, details;
+    private DeviceInfo d;
+    private LinearLayout list, detail;
+    private TextView message;
+    private String focusKey = "compat";
 
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON | WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        applyExtras(getIntent());
         fonts();
         FrameLayout scaler = new FrameLayout(this) {
             @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
@@ -50,7 +54,18 @@ public class ScreensaverSetupActivity extends Activity {
         scaler.setBackgroundColor(BG);
         scaler.addView(build(), new FrameLayout.LayoutParams(W, H));
         setContentView(scaler);
-        setButton.requestFocus();
+    }
+
+    /**
+     * Set-up over ADB for many TVs at once, e.g.
+     * adb shell am start -n <package>/co.gomzo.tv.ScreensaverSetupActivity --es ss_mode IDLE --ei ss_idle_min 10 --ez ss_autostart false
+     */
+    private void applyExtras(Intent in) {
+        if (in == null) return;
+        if (in.hasExtra("ss_mode")) { try { SaverSettings.setMode(this, SaverSettings.Mode.valueOf(in.getStringExtra("ss_mode"))); } catch (Exception ignored) { } }
+        if (in.hasExtra("ss_idle_min")) { int m = in.getIntExtra("ss_idle_min", 10); for (int t : SaverSettings.TIMEOUTS) if (t == m) SaverSettings.setIdleMinutes(this, m); }
+        if (in.hasExtra("ss_autostart")) SaverSettings.setAutoStart(this, in.getBooleanExtra("ss_autostart", false));
+        if (in.hasExtra("ss_enabled")) SaverSettings.setEnabled(this, in.getBooleanExtra("ss_enabled", true));
     }
 
     @Override protected void onResume() { super.onResume(); render(); }
@@ -58,138 +73,200 @@ public class ScreensaverSetupActivity extends Activity {
     private View build() {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.HORIZONTAL);
-        root.setPadding(110, 70, 110, 60);
+        root.setPadding(100, 64, 100, 56);
         root.setBackgroundColor(BG);
 
         LinearLayout left = column();
+        LinearLayout head = row(); head.setGravity(Gravity.CENTER_VERTICAL);
         ImageView logo = new ImageView(this);
-        logo.setImageResource(R.drawable.gomzo_wordmark); logo.setAdjustViewBounds(true);
-        logo.setPadding(22, 12, 22, 12);
-        GradientDrawable lb = new GradientDrawable(); lb.setColor(TEXT); lb.setCornerRadius(16); logo.setBackground(lb);
-        left.addView(logo, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, 58));
-        left.addView(text("Gomzo TV as the TV’s screensaver", 48, TEXT, bold), margin(28));
-        left.addView(text("When the TV is idle, Android shows the guest welcome screen by itself, even with this app closed. Set it once here.", 23, MUTED, regular), margin(10));
+        logo.setImageResource(R.drawable.gomzo_wordmark); logo.setAdjustViewBounds(true); logo.setPadding(18, 10, 18, 10);
+        logo.setBackground(round(TEXT, 14));
+        head.addView(logo, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, 54));
+        LinearLayout.LayoutParams tp = wrap(); tp.leftMargin = 24;
+        head.addView(text("Screensaver settings", 44, TEXT, bold), tp);
+        left.addView(head);
+        left.addView(text("Show the guest welcome screen whenever the TV is idle. Gomzo TV picks the best way for this TV.", 22, MUTED, regular), margin(14));
+        list = column();
+        left.addView(list, fill(26));
+        message = text("", 21, ACCENT, semibold);
+        left.addView(message, fill(16));
 
-        // Actions first, so the remote lands on "Set as default screensaver".
-        LinearLayout row1 = row(), row2 = row();
-        setButton = button("Set as default screensaver", v -> setDefault());
-        testButton = button("Test screensaver now", v -> test());
-        timeoutButton = button("", v -> cycleTimeout());
-        TextView done = button("Done", v -> finish());
-        row1.addView(setButton); row1.addView(testButton, gap());
-        row2.addView(timeoutButton); row2.addView(done, gap());
-        left.addView(row1, margin(30));
-        left.addView(row2, margin(16));
-        message = text("", 22, ACCENT, semibold);
-        left.addView(message, fill(18));
-        checks = column();
-        left.addView(checks, fill(22));
+        detail = column();
+        detail.setPadding(40, 34, 40, 34);
+        GradientDrawable cb = round(CARD, 28); cb.setStroke(2, 0x26FFFFFF); detail.setBackground(cb);
 
-        LinearLayout right = column();
-        right.setPadding(40, 36, 40, 36);
-        GradientDrawable cb = new GradientDrawable(); cb.setColor(CARD); cb.setCornerRadius(28); cb.setStroke(2, 0x26FFFFFF); right.setBackground(cb);
-        right.addView(text("Set up from a computer (ADB)", 32, TEXT, semibold));
-        right.addView(text("Only needed if this TV has no screensaver menu. On the TV turn on Developer options → USB / network debugging, then run once:", 21, MUTED, regular), margin(12));
-        TextView cmds = text(Screensaver.adbCommands(this), 17, TEXT, Typeface.MONOSPACE);
-        cmds.setLineSpacing(8, 1f);
-        cmds.setPadding(22, 18, 22, 18);
-        GradientDrawable kb = new GradientDrawable(); kb.setColor(0x33000000); kb.setCornerRadius(14); cmds.setBackground(kb);
-        right.addView(cmds, margin(20));
-        details = text("", 18, MUTED, regular);
-        details.setLineSpacing(6, 1f);
-        right.addView(details, margin(22));
-
-        root.addView(left, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1.1f));
-        LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 0.9f); rp.leftMargin = 70;
-        root.addView(right, rp);
+        root.addView(left, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+        LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f); rp.leftMargin = 64;
+        root.addView(detail, rp);
         return root;
     }
 
-    /** Re-reads the TV's settings and shows each requirement as passed or not, with what to do. */
+    /** Re-reads the TV and rebuilds both columns, keeping the focused row. */
     private void render() {
-        Screensaver.Report r = Screensaver.check(this);
-        checks.removeAllViews();
-        check(r.dreamsSupported, "This TV’s firmware allows screensavers", r.dreamsSupported ? null : "The firmware switches screensavers off, so no app can replace the TV’s own. Keep Gomzo TV open instead.");
-        check(r.listed, "Gomzo TV is listed as a screensaver", r.listed ? null : "The firmware hides third-party screensavers.");
-        check(r.selected, "Gomzo TV is the selected screensaver", r.selected ? null : "Now: " + nice(r.current));
-        check(r.enabled && r.onSleep, "Screensaver starts when the TV is idle", r.enabled && r.onSleep ? null : "Turn it on with “Set as default screensaver”.");
-        boolean idle = r.timeoutMs > 0 && r.timeoutMs <= 60 * 60 * 1000;
-        check(idle, idle ? "TV goes idle after " + minutes(r.timeoutMs) : "TV is set to never go idle", idle ? null : "Choose a time below, or the screensaver can never start.");
-        check(r.hasMenu, r.hasMenu ? "Screensaver menu found in TV settings" : "No screensaver menu in this TV’s settings", r.hasMenu ? null : "Use the ADB commands on the right once.");
-        setButton.setText(r.selected ? "Screensaver settings" : "Set as default screensaver");
-        timeoutButton.setText("Start after: " + (idle ? minutes(r.timeoutMs) : "never"));
-        if (r.ready()) message.setText("All set. Close the app: the welcome screen appears whenever the TV is idle for " + minutes(r.timeoutMs) + ".");
-        StringBuilder d = new StringBuilder();
-        d.append("Android ").append(Build.VERSION.RELEASE).append(" (API ").append(Build.VERSION.SDK_INT).append(") · ").append(Build.MANUFACTURER).append(' ').append(Build.MODEL);
-        d.append("\nFirmware: ").append(Build.DISPLAY);
-        d.append("\nScreensaver service: ").append(Screensaver.component(this).flattenToShortString());
-        if (r.defaultDream != null && r.defaultDream.length() > 0) d.append("\nTV default screensaver: ").append(r.defaultDream);
-        if (!r.others.isEmpty()) d.append("\nOther screensavers: ").append(android.text.TextUtils.join(", ", r.others));
-        if (r.sleepAfterMs > 0) d.append("\nTV switches off after the screensaver has run ").append(minutes(r.sleepAfterMs));
-        details.setText(d);
+        d = DeviceInfo.read(this);
+        SaverSettings.Mode mode = SaverSettings.mode(this), rec = d.recommended(this), eff = SaverSettings.effective(this, d);
+        list.removeAllViews();
+        item("enabled", "Enable screensaver", SaverSettings.enabled(this) ? "On" : "Off", () -> { SaverSettings.setEnabled(this, !SaverSettings.enabled(this)); say(SaverSettings.enabled(this) ? "Screensaver on." : "Screensaver off. Gomzo TV won’t open by itself."); });
+        item("mode", "Activation mode", mode == SaverSettings.Mode.AUTO ? "Recommended (" + rec.label + ")" : mode.label, this::cycleMode);
+        item("default", "Set as default screensaver", d.dreamSelected ? "Selected ✓" : "Not selected", this::setDefault);
+        item("idle", "Idle detection permission", d.idleServiceEnabled ? "Allowed ✓" : "Not allowed", this::idlePermission);
+        item("timeout", "Inactivity timeout", SaverSettings.idleMinutes(this) + " min", this::cycleTimeout);
+        item("boot", "Auto start on boot", SaverSettings.autoStart(this) ? "On" : "Off", () -> { SaverSettings.setAutoStart(this, !SaverSettings.autoStart(this)); say(SaverSettings.autoStart(this) ? "Gomzo TV opens when the TV is switched on." : "Gomzo TV won’t open at power-on."); });
+        item("preview", "Preview screensaver", "", () -> startActivity(new Intent(this, ScreensaverActivity.class)));
+        item("compat", "Device compatibility", eff.label, () -> { focusKey = "compat"; showDetail(); });
+        item("help", "Troubleshooting", "", () -> { focusKey = "help"; showDetail(); });
+        item("reset", "Restore default settings", "", () -> { SaverSettings.restoreDefaults(this); say("Defaults restored: Recommended mode, 10 minutes, auto start off."); });
+        item("done", "Done", "", this::finish);
+        View f = list.findViewWithTag(focusKey);
+        if (f == null) f = list.getChildAt(0);
+        f.requestFocus();
+        showDetail();
+    }
+
+    // ---------- actions ----------
+    private void cycleMode() {
+        SaverSettings.Mode[] all = SaverSettings.Mode.values();
+        SaverSettings.Mode next = all[(SaverSettings.mode(this).ordinal() + 1) % all.length];
+        SaverSettings.setMode(this, next);
+        if (next == SaverSettings.Mode.IDLE && !IdleWatchService.isEnabled(this)) say("Idle detection needs your permission: choose “Idle detection permission”.");
+        else if (next == SaverSettings.Mode.SYSTEM && !Screensaver.isActive(this)) say("Now choose “Set as default screensaver”.");
+        else say("Activation mode: " + next.label + ".");
     }
 
     private void setDefault() {
-        if (Screensaver.trySetAutomatically(this)) { message.setText("Done. Gomzo TV is now the TV’s screensaver."); render(); return; }
+        if (Screensaver.trySetAutomatically(this)) { say("Done. Gomzo TV is the TV’s screensaver."); return; }
         Intent i = Screensaver.settingsIntent(this);
-        if (i != null) {
-            try { startActivity(i); message.setText("Choose “Gomzo TV” in the list, then press Back to come here."); return; } catch (Exception ignored) { }
-        }
-        message.setText("This TV has no screensaver menu. Run the ADB commands on the right once; nothing else is needed after that.");
+        if (i != null) { try { startActivity(i); say("Choose “Gomzo TV” in the list, then press Back."); return; } catch (Exception ignored) { } }
+        focusKey = "help";
+        say("This TV has no screensaver menu. See Troubleshooting for the one-time ADB commands.");
     }
 
-    private void test() {
-        if (!Screensaver.isActive(this)) { message.setText("Set Gomzo TV as the screensaver first."); return; }
-        if (!Screensaver.startNow(this)) message.setText("This TV can’t start a screensaver on request. Leave the TV idle for the time below to see it.");
+    /** Prominent disclosure first; the permission itself is only ever granted by the host in the TV's settings. */
+    private void idlePermission() {
+        if (IdleWatchService.isEnabled(this)) {
+            openAccessibility("To turn idle detection off, switch off “Gomzo TV idle detection” here.");
+            return;
+        }
+        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle("Allow idle detection?")
+            .setMessage("Gomzo TV will open the guest welcome screen after the TV has sat on its home screen for "
+                + SaverSettings.idleMinutes(this) + " minutes.\n\nTo do this it uses Android’s Accessibility service only to notice THAT a remote button was pressed and WHICH app is on screen. "
+                + "It never records which buttons are pressed, never reads what is on screen, sends nothing anywhere, and never opens over a film, a stream, a game or an HDMI input.\n\n"
+                + "Next: switch on “Gomzo TV idle detection” in Accessibility. You can switch it off there any time.")
+            .setPositiveButton("Open Accessibility", (dlg, w) -> openAccessibility("Switch on “Gomzo TV idle detection”, then press Back."))
+            .setNegativeButton("Not now", null)
+            .show();
+    }
+
+    private void openAccessibility(String hint) {
+        try { startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); say(hint); }
+        catch (Exception e) { focusKey = "help"; say("This TV hides Accessibility settings. See Troubleshooting for the one-time ADB command."); }
     }
 
     private void cycleTimeout() {
-        int now = Screensaver.idleTimeout(this) / 60000, next = TIMEOUTS[0];
-        for (int t : TIMEOUTS) if (t > now) { next = t; break; }
-        if (Screensaver.canWriteTimeout(this)) {
-            if (Screensaver.setIdleTimeout(this, next * 60000)) message.setText("The screensaver now starts after " + next + " minutes of no use.");
-            render();
-            return;
-        }
-        if (Build.VERSION.SDK_INT >= 23) {
+        int now = SaverSettings.idleMinutes(this), next = SaverSettings.TIMEOUTS[0];
+        for (int t : SaverSettings.TIMEOUTS) if (t > now) { next = t; break; }
+        SaverSettings.setIdleMinutes(this, next);
+        // Keep Android's own screensaver timer in step where the host has allowed it.
+        boolean sys = Screensaver.canWriteTimeout(this) && Screensaver.setIdleTimeout(this, next * 60000);
+        if (!sys && Build.VERSION.SDK_INT >= 23 && SaverSettings.effective(this, d) == SaverSettings.Mode.SYSTEM) {
             Intent i = new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:" + getPackageName()));
-            if (getPackageManager().resolveActivity(i, 0) != null) {
-                try { startActivity(i); message.setText("Allow “Modify system settings” for Gomzo TV, press Back, then choose the time again."); return; } catch (Exception ignored) { }
-            }
+            if (getPackageManager().resolveActivity(i, 0) != null) { try { startActivity(i); say("Allow “Modify system settings” for Gomzo TV so the system screensaver uses " + next + " min too, then press Back."); return; } catch (Exception ignored) { } }
         }
-        message.setText("Set the time in the TV’s Display / Screen saver settings, or with: adb shell settings put system screen_off_timeout " + (next * 60000));
+        say("Screensaver starts after " + next + (next == 1 ? " minute" : " minutes") + " of no use" + (sys ? "." : " (idle detection)."));
     }
 
-    // ---------- small view helpers ----------
+    private void say(String s) { message.setText(s); render(); }
+
+    // ---------- right-hand panel ----------
+    private void showDetail() {
+        detail.removeAllViews();
+        SaverSettings.Mode rec = d.recommended(this), eff = SaverSettings.effective(this, d);
+        boolean sysAuto = d.adapter.systemScreensaverStartsByItself() && !SaverSettings.systemAutoFailed(this);
+        switch (focusKey) {
+            case "mode":
+                title("Activation mode");
+                para("Recommended for this TV: " + rec.label + ". Now using: " + eff.label + ".");
+                bullet("System screensaver", "Android’s own screensaver starts Gomzo TV when the TV is idle. Best where the firmware supports it.");
+                bullet("Idle detection", "For TVs that never start screensavers by themselves. Opens Gomzo TV after the TV sits on its home screen.");
+                bullet("Manual only", "Nothing starts by itself. Open Gomzo TV, or use Preview.");
+                break;
+            case "idle":
+                title("Idle detection");
+                para("Uses an Accessibility service only to know that a remote button was pressed and which app is in front. No key logging, no screen reading, nothing sent anywhere. Never opens over video, streaming, games or HDMI inputs.");
+                check(d.accessibilityMenu, "Accessibility settings on this TV", d.accessibilityMenu ? null : "Hidden by the firmware: use the ADB command in Troubleshooting.");
+                check(d.idleServiceEnabled, "Gomzo TV idle detection allowed", null);
+                break;
+            case "help":
+                title("Troubleshooting");
+                if (d.adapter.notes().length() > 0) para(d.adapter.notes());
+                bullet("Screensaver never appears", "Check Inactivity timeout, leave the TV on its home screen, and make sure no music or video is playing.");
+                bullet("TV turns off instead", "The TV’s own sleep / energy timer is shorter than the screensaver time. Make it longer in the TV’s settings.");
+                bullet("Shows an old screen", "Check the TV’s internet. The screensaver shows the last saved screen until it can update.");
+                para("One-time setup from a computer (USB / network debugging on):");
+                code(Screensaver.adbCommands(this)
+                    + "\n# Idle detection (check the list first, keep any other services in it):\nadb shell settings get secure enabled_accessibility_services\nadb shell settings put secure enabled_accessibility_services " + IdleWatchService.component(this)
+                    + "\nadb shell settings put secure accessibility_enabled 1");
+                break;
+            default:
+                title("Device compatibility");
+                para(d.report(this));
+                check(d.dreamsSupported, "Firmware allows screensavers (DreamService)", null);
+                check(d.dreamListed, "Gomzo TV listed as a screensaver", null);
+                check(d.dreamSelected, "Gomzo TV selected as the screensaver", null);
+                check(sysAuto, "Android starts screensavers by itself", sysAuto ? null : "Not on this firmware: idle detection is used instead.");
+                check(d.dreamMenu, "Screensaver menu in TV settings", null);
+                check(d.idleServiceEnabled, "Idle detection allowed", d.accessibilityMenu ? null : "Accessibility menu hidden by the firmware.");
+                check(!d.backgroundRestricted, "No background restrictions on Gomzo TV", null);
+                para("Recommended: " + rec.label + " · Using: " + eff.label);
+        }
+    }
+
+    // ---------- views ----------
+    private void item(final String key, String label, String value, final Runnable action) {
+        final LinearLayout r = row();
+        r.setTag(key);
+        r.setGravity(Gravity.CENTER_VERTICAL);
+        r.setPadding(28, 0, 28, 0);
+        r.setFocusable(true); r.setFocusableInTouchMode(true); r.setClickable(true);
+        final TextView l = text(label, 25, TEXT, semibold), v = text(value, 23, ACCENT, semibold);
+        r.addView(l, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        r.addView(v, wrap());
+        final GradientDrawable bg = new GradientDrawable(); bg.setCornerRadius(14);
+        r.setBackground(bg);
+        View.OnFocusChangeListener f = (x, has) -> {
+            bg.setColor(has ? ACCENT : Color.TRANSPARENT);
+            l.setTextColor(has ? 0xFF16223A : TEXT); v.setTextColor(has ? 0xFF16223A : ACCENT);
+            if (has && !key.equals(focusKey)) { focusKey = key; if (d != null) showDetail(); }
+        };
+        r.setOnFocusChangeListener(f); f.onFocusChange(r, false);
+        r.setOnClickListener(x -> action.run());
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 62); lp.topMargin = 4;
+        list.addView(r, lp);
+    }
+
+    private void title(String s) { detail.addView(text(s, 32, TEXT, semibold)); }
+    private void para(String s) { TextView t = text(s, 21, MUTED, regular); t.setLineSpacing(5, 1f); detail.addView(t, fill(14)); }
+    private void bullet(String head, String body) {
+        LinearLayout c = column();
+        c.addView(text(head, 23, TEXT, semibold));
+        c.addView(text(body, 20, MUTED, regular), margin(2));
+        detail.addView(c, fill(14));
+    }
+    private void code(String s) {
+        TextView t = text(s, 16, TEXT, Typeface.MONOSPACE);
+        t.setLineSpacing(6, 1f); t.setPadding(20, 16, 20, 16); t.setBackground(round(0x33000000, 12));
+        detail.addView(t, fill(12));
+    }
     private void check(boolean ok, String label, String hint) {
         LinearLayout r = row();
-        r.setGravity(Gravity.TOP);
-        TextView mark = text(ok ? "✓" : "✕", 25, ok ? OK : BAD, bold);
-        mark.setGravity(Gravity.CENTER);
-        r.addView(mark, new LinearLayout.LayoutParams(46, ViewGroup.LayoutParams.WRAP_CONTENT));
-        LinearLayout col = column();
-        col.addView(text(label, 24, TEXT, semibold));
-        if (hint != null) col.addView(text(hint, 19, MUTED, regular), margin(2));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f); lp.leftMargin = 10;
-        r.addView(col, lp);
-        checks.addView(r, fill(checks.getChildCount() == 0 ? 0 : 10));
-    }
-
-    private TextView button(String label, View.OnClickListener click) {
-        final TextView b = text(label, 23, TEXT, semibold);
-        b.setFocusable(true); b.setFocusableInTouchMode(true); b.setClickable(true);
-        b.setPadding(30, 15, 30, 15);
-        final GradientDrawable bg = new GradientDrawable(); bg.setCornerRadius(16);
-        View.OnFocusChangeListener f = (v, has) -> {
-            bg.setColor(has ? ACCENT : 0x14FFFFFF);
-            bg.setStroke(3, has ? Color.WHITE : 0x40FFFFFF);
-            b.setTextColor(has ? 0xFF16223A : TEXT);
-            b.setScaleX(has ? 1.05f : 1f); b.setScaleY(has ? 1.05f : 1f);
-        };
-        b.setOnFocusChangeListener(f); f.onFocusChange(b, false);
-        b.setBackground(bg);
-        b.setOnClickListener(click);
-        return b;
+        TextView mark = text(ok ? "✓" : "✕", 23, ok ? OK : BAD, bold);
+        r.addView(mark, new LinearLayout.LayoutParams(38, ViewGroup.LayoutParams.WRAP_CONTENT));
+        LinearLayout c = column();
+        c.addView(text(label, 22, TEXT, semibold));
+        if (hint != null) c.addView(text(hint, 19, MUTED, regular));
+        r.addView(c, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        detail.addView(r, fill(10));
     }
 
     private TextView text(String s, int px, int color, Typeface tf) {
@@ -197,18 +274,12 @@ public class ScreensaverSetupActivity extends Activity {
         t.setText(s); t.setTextColor(color); t.setTypeface(tf); t.setTextSize(TypedValue.COMPLEX_UNIT_PX, px);
         return t;
     }
-
+    private static GradientDrawable round(int color, int r) { GradientDrawable g = new GradientDrawable(); g.setColor(color); g.setCornerRadius(r); return g; }
     private LinearLayout column() { LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); return l; }
     private LinearLayout row() { LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.HORIZONTAL); return l; }
-    private static LinearLayout.LayoutParams margin(int top) { LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT); p.topMargin = top; return p; }
+    private static LinearLayout.LayoutParams wrap() { return new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT); }
+    private static LinearLayout.LayoutParams margin(int top) { LinearLayout.LayoutParams p = wrap(); p.topMargin = top; return p; }
     private static LinearLayout.LayoutParams fill(int top) { LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT); p.topMargin = top; return p; }
-    private static LinearLayout.LayoutParams gap() { LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT); p.leftMargin = 22; return p; }
-    private static String minutes(int ms) { int m = Math.round(ms / 60000f); return m >= 60 && m % 60 == 0 ? (m / 60) + (m == 60 ? " hour" : " hours") : m + (m == 1 ? " minute" : " minutes"); }
-    private String nice(String component) {
-        if (component == null || component.length() == 0) return "none";
-        String c = component.split(",")[0];
-        return c.contains("/") ? c.substring(0, c.indexOf('/')) : c;
-    }
 
     private void fonts() {
         Typeface base = null;

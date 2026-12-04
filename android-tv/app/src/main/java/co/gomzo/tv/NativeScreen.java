@@ -73,6 +73,8 @@ final class NativeScreen extends FrameLayout {
         prefs = Native.prefs(c);
         setBackgroundColor(Color.BLACK);
         setKeepScreenOn(true);
+        lowRam = lowMemory(c);
+        if (dream) ui.postDelayed(shiftTask, 60000);
         loadFonts(c);
         // Everything below comes from this app's own storage, so the screensaver starts the same way after a
         // restart or a power cut, without MainActivity having run and without internet.
@@ -146,9 +148,19 @@ final class NativeScreen extends FrameLayout {
         float s = Math.min((r - l) / (float) W, (b - t) / (float) H);
         canvas.setPivotX(0); canvas.setPivotY(0);
         canvas.setScaleX(s); canvas.setScaleY(s);
-        canvas.setTranslationX(((r - l) - cw * s) / 2f);
-        canvas.setTranslationY(((b - t) - ch * s) / 2f);
+        canvas.setTranslationX(((r - l) - cw * s) / 2f + shiftX);
+        canvas.setTranslationY(((b - t) - ch * s) / 2f + shiftY);
     }
+
+    // Screensaver only: move the picture a few pixels every minute so nothing stays in one place (OLED / burn-in care).
+    private int shiftX, shiftY, shiftStep;
+    private static final int[][] SHIFT = {{0, 0}, {4, 2}, {6, -3}, {2, -6}, {-4, -4}, {-6, 2}, {-2, 5}};
+    private final Runnable shiftTask = new Runnable() { @Override public void run() {
+        if (destroyed) return;
+        shiftStep = (shiftStep + 1) % SHIFT.length; shiftX = SHIFT[shiftStep][0]; shiftY = SHIFT[shiftStep][1];
+        requestLayout();
+        ui.postDelayed(this, 60000);
+    } };
 
     private void setCanvas(View v) {
         removeAllViews();
@@ -345,7 +357,7 @@ final class NativeScreen extends FrameLayout {
             BitmapFactory.decodeByteArray(data, 0, data.length, o);
             int sample = 1;
             // Full photo needs the whole screen, Mirror ~45% of it, Showcase a 540px strip (half size is plenty there).
-            int tw = "photo".equals(photoLayout) ? 1600 : "mirror".equals(photoLayout) ? 845 : 270, th = "photo".equals(photoLayout) ? 900 : 540;
+            int tw = "photo".equals(photoLayout) ? (lowRam ? 1280 : 1920) : "mirror".equals(photoLayout) ? 845 : 270, th = "photo".equals(photoLayout) ? (lowRam ? 720 : 1080) : 540;
             while (o.outHeight / (sample * 2) >= th && o.outWidth / (sample * 2) >= tw) sample *= 2;
             BitmapFactory.Options d = new BitmapFactory.Options();
             d.inSampleSize = sample;
@@ -366,6 +378,15 @@ final class NativeScreen extends FrameLayout {
     }
 
     private String photoLayout = "showcase";
+    private boolean lowRam;
+
+    /** 512 MB-class TVs get smaller photos; bigger TVs get sharper ones. */
+    private static boolean lowMemory(Context c) {
+        android.app.ActivityManager am = (android.app.ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
+        if (am == null) return true;
+        android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo(); am.getMemoryInfo(mi);
+        return am.isLowRamDevice() || mi.totalMem < 1100L * 1024 * 1024;
+    }
 
     private void showScreen(JSONObject s) {
         current = s;

@@ -1,1 +1,5 @@
-<resources><string name="app_name">Gomzo TV</string></resources>
+<resources>
+    <string name="app_name">Gomzo TV</string>
+    <string name="idle_watch_summary">Shows the Gomzo welcome screen when the TV sits idle on its home screen.</string>
+    <string name="idle_watch_description">Gomzo TV idle detection opens the guest welcome screen after the TV has been left on its home screen for the time you chose, on TVs that do not start screensavers by themselves.\n\nIt only notices that a remote button was pressed (to reset the timer) and which app is on screen. It never records which buttons you press, never reads what is on screen, and never opens over a film, a stream, a game or an HDMI input.\n\nTurn it off here at any time.</string>
+</resources>

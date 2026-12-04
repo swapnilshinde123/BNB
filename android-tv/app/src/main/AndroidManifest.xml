@@ -12,6 +12,14 @@
     <!-- Works on Android TV, Google TV, Fire TV and also phones/tablets/TV boxes without leanback. -->
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <!-- Android 11+: lets the app see which launcher is the TV's home screen. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
+    </queries>
+
     <application
         android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
@@ -31,6 +39,32 @@
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- Full-screen screensaver page: opened by idle detection (TVs that never start screensavers by
+             themselves) and by "Preview screensaver". Own task, not in recents, any key closes it. -->
+        <activity
+            android:name=".ScreensaverActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="co.gomzo.tv.saver"
+            android:screenOrientation="landscape"
+            android:theme="@style/Fullscreen"
+            android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode" />
+
+        <!-- Optional idle detection. Off until the host switches it on in Settings > Accessibility.
+             Sees only that a key was pressed and which app is in front (see res/xml/idle_watch.xml). -->
+        <service
+            android:name=".IdleWatchService"
+            android:exported="true"
+            android:label="Gomzo TV idle detection"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/idle_watch" />
+        </service>
+
         <!-- "Set as default screensaver": status, TV picker, idle time, ADB commands. Also opened from the
              "Settings" item next to Gomzo TV in the TV's own screensaver menu (see res/xml/dream.xml). -->
         <activity
