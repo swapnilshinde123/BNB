@@ -1,4 +1,4 @@
-.install-card{position:fixed;z-index:120;left:24px;bottom:24px;width:min(380px,calc(100vw - 32px));background:#fff;border:1px solid #e1e6da;border-radius:22px;box-shadow:0 18px 50px rgba(28,43,35,.22);padding:20px 20px 16px;color:#263f33;font:inherit;animation:install-in .35s ease-out}
+.install-card{position:fixed;z-index:120;top:16px;left:50%;transform:translateX(-50%);width:min(420px,calc(100vw - 32px));background:#fff;border:1px solid #e1e6da;border-radius:22px;box-shadow:0 18px 50px rgba(28,43,35,.22);padding:20px 20px 16px;color:#263f33;font:inherit;animation:install-in .35s ease-out}
 .install-x{position:absolute;top:12px;right:12px;width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:#7a8476;display:grid;place-items:center;cursor:pointer}.install-x:hover{background:#f2f5ed}
 .install-top{display:flex;gap:14px;align-items:flex-start;padding-right:28px}.install-top img{border-radius:14px;flex-shrink:0;box-shadow:0 4px 12px rgba(36,76,61,.18)}
 .install-top h2{margin:2px 0 0;font-size:18px;font-weight:700;letter-spacing:-.2px}.install-top p{margin:6px 0 0;font-size:13.5px;line-height:1.5;color:#5f6b5c}
@@ -8,6 +8,8 @@
 .install-later{border:1px solid #d9dfd2;background:#fff;color:#4c5d4f}.install-later:hover{background:#f2f5ed}
 .install-go{border:0;background:#244c3d;color:#fff;min-width:110px}.install-go:hover{background:#1c3d31}
 .install-card button:focus-visible{outline:2px solid #b17b50;outline-offset:2px}
-@keyframes install-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-@media(max-width:600px){.install-card{left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom));width:auto;border-radius:20px;padding:18px 16px 14px}.install-actions button{flex:1}}
+@keyframes install-in{from{opacity:0;transform:translate(-50%,-24px)}to{opacity:1;transform:translate(-50%,0)}}
+@media(max-width:600px){.install-card{top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;transform:none;width:auto;border-radius:20px;padding:18px 16px 14px}.install-actions button{flex:1}}
 @media(prefers-reduced-motion:reduce){.install-card{animation:none}}
+
+@media(max-width:600px){@keyframes install-in-m{from{opacity:0;transform:translateY(-24px)}to{opacity:1;transform:none}}.install-card{animation-name:install-in-m}}

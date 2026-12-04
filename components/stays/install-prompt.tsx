@@ -5,12 +5,15 @@ import {Share,SquarePlus,X} from 'lucide-react';
 import './install-prompt.css';
 
 // "Install Gomzo" card for the guest site: Gomzo on the home screen like an app (no app store).
-// Shown on each visit until it is installed; "Not now" hides it for a day. Never shown inside the installed app.
+// Shown up to 5 times a day until it is installed; "Not now" hides it for 3 hours. Never shown inside the installed app.
 type InstallEvent=Event&{prompt:()=>Promise<void>;userChoice:Promise<{outcome:'accepted'|'dismissed'}>};
-const DISMISS_KEY='gomzo-install-dismissed-at',INSTALLED_KEY='gomzo-installed',DAY=86400000;
+const DISMISS_KEY='gomzo-install-dismissed-at',INSTALLED_KEY='gomzo-installed',COUNT_KEY='gomzo-install-shown',GAP=3*3600000,PER_DAY=5;
+const today=()=>new Date().toDateString();
+function shownToday(){try{const v=JSON.parse(localStorage.getItem(COUNT_KEY)||'{}');return v.day===today()?Number(v.n)||0:0}catch{return 0}}
+function countShow(){try{localStorage.setItem(COUNT_KEY,JSON.stringify({day:today(),n:shownToday()+1}))}catch{}}
 
 function standalone(){return typeof window!=='undefined'&&(matchMedia('(display-mode: standalone)').matches||(navigator as any).standalone===true)}
-function snoozed(){try{if(localStorage.getItem(INSTALLED_KEY)==='1')return true;return Date.now()-Number(localStorage.getItem(DISMISS_KEY)||0)<DAY}catch{return false}}
+function snoozed(){try{if(localStorage.getItem(INSTALLED_KEY)==='1')return true;return Date.now()-Number(localStorage.getItem(DISMISS_KEY)||0)<GAP||shownToday()>=PER_DAY}catch{return false}}
 // iPhone / iPad Safari can't install from a button: show the two Share-menu steps instead.
 function iosSafari(){if(typeof navigator==='undefined')return false;const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);return ios&&/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua)}
 
@@ -33,7 +36,7 @@ export function InstallPrompt(){
  useEffect(()=>{
   if(!mode||show)return;
   const start=Date.now();
-  const t=setInterval(()=>{if(Date.now()-start>=5000&&!document.querySelector('.home-offer-backdrop')){clearInterval(t);setShow(true)}},700);
+  const t=setInterval(()=>{if(Date.now()-start>=5000&&!document.querySelector('.home-offer-backdrop')){clearInterval(t);if(snoozed())return;countShow();setShow(true)}},700);
   return()=>clearInterval(t);
  },[mode,show]);
 
