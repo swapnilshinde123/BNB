@@ -13,6 +13,8 @@ export async function ensureTenancy(){if(ready)return;const db=database();await 
  db.prepare('CREATE TABLE IF NOT EXISTS property_links(property_id TEXT PRIMARY KEY,airbnb_url TEXT NOT NULL DEFAULT \'\',updated_at INTEGER NOT NULL)'),
  db.prepare('CREATE TABLE IF NOT EXISTS host_contacts(company_id TEXT PRIMARY KEY,whatsapp TEXT NOT NULL,updated_at INTEGER NOT NULL)'),
  db.prepare('CREATE TABLE IF NOT EXISTS booking_payments(booking_id TEXT PRIMARY KEY,utr TEXT NOT NULL,submitted_at INTEGER NOT NULL,submitted_by TEXT NOT NULL)'),
+ db.prepare('CREATE TABLE IF NOT EXISTS booking_quotes(booking_id TEXT PRIMARY KEY,quote TEXT NOT NULL,created_at INTEGER NOT NULL)'),
+ db.prepare('CREATE TABLE IF NOT EXISTS booking_holds(booking_id TEXT PRIMARY KEY,expires_at INTEGER NOT NULL,created_at INTEGER NOT NULL)'),
  db.prepare('CREATE TABLE IF NOT EXISTS property_locations(property_id TEXT PRIMARY KEY,city TEXT NOT NULL,state TEXT NOT NULL,updated_at INTEGER NOT NULL)'),
  db.prepare('CREATE TABLE IF NOT EXISTS property_deletions(property_id TEXT PRIMARY KEY,deleted_by TEXT NOT NULL,deleted_at INTEGER NOT NULL)'),
  db.prepare('CREATE TABLE IF NOT EXISTS property_hosts(property_id TEXT NOT NULL,email TEXT NOT NULL,active INTEGER NOT NULL DEFAULT 1,added_at INTEGER NOT NULL,added_by TEXT NOT NULL,PRIMARY KEY(property_id,email))'),

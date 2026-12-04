@@ -4,6 +4,7 @@ import {purgeGuestIds} from "../lib/guest-id";
 import {syncDueChannels} from "../lib/channels";
 import {drainPlatformEmails} from "../lib/email/platform";
 import {drainEmails} from '../lib/email/service';
+import {expireHolds} from '../lib/payment-hold';
 import handler from "vinext/server/fetch-handler";
 import { runWithConnectorBinding } from "../lib/connector-context";
 import type { ConnectorBinding } from "../lib/connector-contract.mjs";
@@ -13,9 +14,9 @@ import {rejectCrossSiteWrite,protectResponse} from '../lib/security';
 
 const worker = {
   async scheduled(controller:ScheduledController) {
-    if(controller?.cron==='2-59/5 * * * *'){await queueHostSetupReminders();await queueFirstBookingOffer().catch(e=>console.error('Offer queue failed',e));await drainPlatformEmails();return}
+    if(controller?.cron==='2-59/5 * * * *'){await expireHolds().catch(e=>console.error('Payment hold expiry failed',e));await queueHostSetupReminders();await queueFirstBookingOffer().catch(e=>console.error('Offer queue failed',e));await drainPlatformEmails();return}
     // Cloudflare invokes this even when nobody has the website open.
-    const results=await Promise.allSettled([drainEmails(),drainPlatformEmails(),purgeGuestIds(),syncDueChannels(),queueHostSetupReminders()]);
+    const results=await Promise.allSettled([expireHolds(),drainEmails(),drainPlatformEmails(),purgeGuestIds(),syncDueChannels(),queueHostSetupReminders()]);
     const failure=results.find(r=>r.status==='rejected');if(failure?.status==='rejected')throw failure.reason;
   },
   fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext<{ CONNECTORS?: ConnectorBinding }>) {

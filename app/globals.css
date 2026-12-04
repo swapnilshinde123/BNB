@@ -269,3 +269,4 @@ html,body{overflow-x:clip}
    container and breaks position:sticky (the host sidebar jumped away). Lock scrolling on <html> instead. */
 html:has(body[data-scroll-locked]){overflow:hidden}
 body[data-scroll-locked]{overflow:visible!important}
+.pay-resume{align-self:center;justify-self:stretch;min-height:50px;font-size:13px;border-radius:12px;gap:9px;animation:pf-throb 1.6s ease-in-out infinite}@keyframes pf-throb{50%{transform:scale(1.03)}}

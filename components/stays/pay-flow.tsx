@@ -1,0 +1,166 @@
+'use client';
+import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
+import {Dialog} from 'radix-ui';
+import {QRCodeSVG} from 'qrcode.react';
+import {ArrowLeft,ArrowRight,CalendarDays,Check,ChevronRight,Clock3,Copy,LockKeyhole,MessageCircle,QrCode,RotateCcw,ShieldCheck,Smartphone,TimerOff,Users,X} from 'lucide-react';
+import {money,photo} from '@/lib/properties';
+import {countLabel} from '@/lib/count-label';
+import './pay-flow.css';
+
+export type PayFlowData={bookingId:string;amount:number;upiId:string;payee:string;expiresAt:number;skew:number;hostWhatsapp:string;home:{name:string;area:string;image:string};checkIn:string;checkOut:string;guests:number;guestName:string;app?:AppKey|null;step?:Step};
+type Step='choose'|'waiting'|'review'|'expired';
+type AppKey='phonepe'|'gpay'|'paytm'|'other';
+type Platform='android'|'ios'|'desktop';
+const STORE='gomzo-pay-flow';
+const HOLD_SECONDS=180;
+
+// Official app logos can be dropped into /public/payments/<key>.svg (from each brand's press kit);
+// until then each app shows a tile in its brand colour.
+const APPS:Record<AppKey,{name:string;short:string;tint:string;ink:string;scheme:Record<'android'|'ios',string>}>={
+ phonepe:{name:'PhonePe',short:'Pe',tint:'#5f259f',ink:'#fff',scheme:{android:'phonepe://pay?',ios:'phonepe://pay?'}},
+ gpay:{name:'Google Pay',short:'GPay',tint:'#1a73e8',ink:'#fff',scheme:{android:'tez://upi/pay?',ios:'gpay://upi/pay?'}},
+ paytm:{name:'Paytm',short:'P',tint:'#00baf2',ink:'#fff',scheme:{android:'paytmmp://pay?',ios:'paytmmp://pay?'}},
+ other:{name:'Other UPI app',short:'UPI',tint:'#eef1e8',ink:'#263f33',scheme:{android:'upi://pay?',ios:'upi://pay?'}},
+};
+
+export function savedPayFlow():PayFlowData|null{
+ try{const d=JSON.parse(sessionStorage.getItem(STORE)||'null') as PayFlowData|null;if(!d?.bookingId)return null;if(d.step==='review'||d.step==='expired'||Date.now()+d.skew>d.expiresAt+60_000){sessionStorage.removeItem(STORE);return null}return d}catch{return null}
+}
+const remember=(d:PayFlowData|null)=>{try{d?sessionStorage.setItem(STORE,JSON.stringify(d)):sessionStorage.removeItem(STORE)}catch{}};
+
+function detectPlatform():Platform{
+ if(typeof navigator==='undefined')return 'desktop';
+ const ua=navigator.userAgent;
+ if(/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))return 'ios';
+ if(/Android/i.test(ua))return 'android';
+ return 'desktop';
+}
+const day=(v:string)=>new Date(v+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+const clock=(s:number)=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+
+function AppMark({app,size=44}:{app:AppKey;size?:number}){
+ const [logo,setLogo]=useState(app!=='other');const a=APPS[app];
+ return <span className={'pf-mark pf-mark-'+app} style={{width:size,height:size,background:logo?'#fff':a.tint,color:a.ink}} aria-hidden="true">
+  {logo?<img src={`/payments/${app}.svg`} alt="" onError={()=>setLogo(false)}/>:app==='other'?<Smartphone size={size*.45}/>:<b style={{fontSize:size*(a.short.length>1?.34:.44)}}>{a.short}</b>}
+ </span>;
+}
+
+function TimerRing({left,children}:{left:number;children?:React.ReactNode}){
+ const r=54,c=2*Math.PI*r,frac=Math.max(0,Math.min(1,left/HOLD_SECONDS));
+ return <div className={'pf-ring'+(left<=60?' pf-ring-late':'')} role="timer" aria-label={`${clock(left)} left to pay`}>
+  <svg viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r={r} className="pf-ring-track"/><circle cx="64" cy="64" r={r} className="pf-ring-bar" strokeDasharray={c} strokeDashoffset={c*(1-frac)}/></svg>
+  <div className="pf-ring-inner">{children}<b>{clock(left)}</b><small>left to pay</small></div>
+ </div>;
+}
+
+export function PayFlow({data,onClose,onBookings,onChange}:{data:PayFlowData;onClose:()=>void;onBookings:()=>void;onChange?:()=>void}){
+ const [step,setStep]=useState<Step>(data.step||'choose');
+ const [app,setApp]=useState<AppKey|null>(data.app||null);
+ const [platform,setPlatform]=useState<Platform>('desktop');
+ const [showQr,setShowQr]=useState(false);
+ const [now,setNow]=useState(()=>Date.now());
+ const [busy,setBusy]=useState<''|'paid'|'cancel'>('');
+ const [error,setError]=useState('');
+ const [copied,setCopied]=useState(false);
+ const [back,setBack]=useState(false);
+ const expiring=useRef(false);
+ useEffect(()=>{setPlatform(detectPlatform())},[]);
+ const left=Math.max(0,Math.ceil((data.expiresAt-(now+data.skew))/1000));
+ const live=step==='choose'||step==='waiting';
+ useEffect(()=>{if(!live)return;const t=setInterval(()=>setNow(Date.now()),250);return()=>clearInterval(t)},[live]);
+ useEffect(()=>{remember({...data,step,app})},[data,step,app]);
+ // Coming back from the UPI app: nudge the "Yes, I've paid" button.
+ useEffect(()=>{const seen=()=>{if(document.visibilityState==='visible'&&step==='waiting'){setNow(Date.now());setBack(true)}};document.addEventListener('visibilitychange',seen);window.addEventListener('pageshow',seen);return()=>{document.removeEventListener('visibilitychange',seen);window.removeEventListener('pageshow',seen)}},[step]);
+ const post=useCallback(async(body:Record<string,unknown>)=>{const r=await fetch('/api/bookings/payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:data.bookingId,...body})});const d:any=await r.json().catch(()=>({}));return {ok:r.ok,status:r.status,d}},[data.bookingId]);
+ useEffect(()=>{if(!live||left>0||expiring.current||busy)return;expiring.current=true;setStep('expired');void post({action:'expire'}).finally(()=>onChange?.())},[left,live,busy,post,onChange]);
+
+ const params=useMemo(()=>new URLSearchParams({pa:data.upiId,pn:data.payee||'Gomzo',am:data.amount.toFixed(2),cu:'INR',tn:`Gomzo ${data.bookingId}`}).toString(),[data]);
+ const upi='upi://pay?'+params;
+ const apps:AppKey[]=platform==='ios'?['phonepe','gpay','paytm']:['phonepe','gpay','paytm','other'];
+ const nights=Math.max(1,Math.round((Date.parse(data.checkOut)-Date.parse(data.checkIn))/86400000));
+ const whatsapp=useMemo(()=>{const text=`Hi! 👋 I’m ${data.guestName}. I just booked and paid for my stay on Gomzo.\n\n🏠 *${data.home.name}*\n📍 ${data.home.area}\n📅 ${day(data.checkIn)} – ${day(data.checkOut)} (${countLabel(nights,'night')})\n👥 ${countLabel(data.guests,'guest')}\n💰 ${money(data.amount)} paid by UPI\n🧾 Booking ref: ${data.bookingId}\n\nPlease check my payment and ID. Thank you!`;return 'https://wa.me/'+data.hostWhatsapp.replace(/\D/g,'')+'?text='+encodeURIComponent(text)},[data,nights]);
+
+ function open(key:AppKey){setApp(key);setError('');setBack(false);setStep('waiting');if(platform!=='desktop')window.location.href=APPS[key].scheme[platform==='ios'?'ios':'android']+params}
+ async function paid(){if(busy)return;setBusy('paid');setError('');try{const {ok,status,d}=await post({paid:true});if(ok){setStep('review');remember(null);onChange?.();return}if(status===410||(status===409&&/cancel|Time ran out/i.test(d.error||''))){setStep('expired');onChange?.();return}setError(d.error||'Could not reach Gomzo. Check your internet and tap again.')}catch{setError('Could not reach Gomzo. Check your internet and tap again.')}finally{setBusy('')}}
+ async function cancel(){if(busy)return;setBusy('cancel');try{await post({action:'cancel'})}catch{}remember(null);onChange?.();setBusy('');onClose()}
+ function close(){if(step==='review'||step==='expired')remember(null);onClose()}
+ async function copy(){try{await navigator.clipboard.writeText(data.upiId);setCopied(true);setTimeout(()=>setCopied(false),1600)}catch{}}
+
+ const desktop=platform==='desktop';
+ const summary=<aside className="pf-summary">
+  <div className="pf-home"><img src={photo(data.home.image,400)} alt=""/><div><b>{data.home.name}</b><small>{data.home.area}</small></div></div>
+  <dl>
+   <div><dt><CalendarDays size={15}/>Dates</dt><dd>{day(data.checkIn)} → {day(data.checkOut)}<small>{countLabel(nights,'night')} · check-in 12 PM</small></dd></div>
+   <div><dt><Users size={15}/>Guests</dt><dd>{countLabel(data.guests,'guest')}</dd></div>
+   <div className="pf-total"><dt>Total to pay</dt><dd>{money(data.amount)}</dd></div>
+  </dl>
+  <p className="pf-ref">Booking ref · {data.bookingId}</p>
+ </aside>;
+
+ const header=<div className="pf-head">
+  {step==='waiting'&&!desktop?<button type="button" className="pf-icon-btn" onClick={()=>{setStep('choose');setBack(false)}} aria-label="Choose another app"><ArrowLeft size={18}/></button>:<span className="pf-lock"><LockKeyhole size={15}/></span>}
+  <div><span className="eyebrow">UPI PAYMENT</span><b>{money(data.amount)}</b></div>
+  {live&&<span className={'pf-pill'+(left<=60?' pf-pill-late':'')}><Clock3 size={13}/>Dates held · {clock(left)}</span>}
+  <Dialog.Close className="pf-icon-btn pf-close" aria-label="Close payment" onClick={close}><X size={18}/></Dialog.Close>
+ </div>;
+
+ const qr=<div className="pf-qr-card">
+  <div className="pf-qr"><QRCodeSVG value={upi} size={desktop?208:176} level="M" marginSize={1} title={`Pay ${money(data.amount)} to ${data.payee}`}/><i className="pf-scan" aria-hidden="true"/><span className="pf-corner tl"/><span className="pf-corner tr"/><span className="pf-corner bl"/><span className="pf-corner br"/></div>
+  <p>Scan with any UPI app. The amount <b>{money(data.amount)}</b> fills in by itself.</p>
+  <div className="pf-qr-apps">{(['phonepe','gpay','paytm'] as AppKey[]).map(k=><AppMark key={k} app={k} size={30}/>)}<span>+ any UPI app</span></div>
+  <button type="button" className="pf-upi-id" onClick={copy}><span>Pay to {data.payee}<b>{data.upiId}</b></span><em>{copied?<><Check size={15}/>Copied</>:<><Copy size={15}/>Copy</>}</em></button>
+ </div>;
+
+ const paidButton=<button type="button" className={'primary pf-paid'+(back?' pf-nudge':'')} disabled={!!busy} onClick={paid}>{busy==='paid'?<><span className="pf-spin" aria-hidden="true"/>Checking…</>:<><Check size={18}/>Yes, I’ve paid</>}</button>;
+
+ let body:React.ReactNode;
+ if(step==='choose'&&!desktop)body=<div className="pf-step" key="choose">
+  <h2>Pay with</h2>
+  <p className="pf-lead">Pick your UPI app. It opens with {money(data.amount)} already filled in.</p>
+  <div className="pf-apps">{apps.map((k,i)=><button type="button" key={k} className="pf-app" style={{'--i':i} as React.CSSProperties} onClick={()=>open(k)}><AppMark app={k}/><span><b>{APPS[k].name}</b><small>{k==='other'?'BHIM, CRED, bank apps…':'Opens the app'}</small></span><ChevronRight size={18}/></button>)}</div>
+  <button type="button" className={'pf-app pf-app-qr'+(showQr?' open':'')} style={{'--i':apps.length} as React.CSSProperties} onClick={()=>setShowQr(v=>!v)} aria-expanded={showQr}><span className="pf-mark pf-mark-qr"><QrCode size={20}/></span><span><b>Show QR code</b><small>Pay from another phone</small></span><ChevronRight size={18}/></button>
+  {showQr&&<div className="pf-qr-wrap">{qr}{paidButton}</div>}
+  <p className="pf-hint"><ShieldCheck size={15}/><span>After paying, tap <b>Done</b> in your app to come back here.</span></p>
+  <button type="button" className="text-button pf-cancel" disabled={!!busy} onClick={cancel}>{busy==='cancel'?'Cancelling…':'Cancel booking'}</button>
+ </div>;
+ else if(live&&desktop)body=<div className="pf-step" key="desktop">
+  <h2>Scan to pay</h2>
+  <p className="pf-lead">Open any UPI app on your phone and scan. When it shows payment successful, come back and tap the button.</p>
+  {qr}
+  {error&&<p className="error" role="alert">{error}</p>}
+  {paidButton}
+  <button type="button" className="text-button pf-cancel" disabled={!!busy} onClick={cancel}>{busy==='cancel'?'Cancelling…':'Cancel booking'}</button>
+ </div>;
+ else if(step==='waiting')body=<div className="pf-step pf-wait" key="wait">
+  <TimerRing left={left}>{app&&<span className="pf-ring-app"><AppMark app={app} size={40}/></span>}</TimerRing>
+  <h2>{back?'Did your payment go through?':`Finish paying in ${app?APPS[app].name:'your UPI app'}`}</h2>
+  <p className="pf-lead">Pay <b>{money(data.amount)}</b>, then tap <b>Done</b> in the app. Back here, tap the button below before the timer ends.</p>
+  <ol className="pf-guide"><li className="done"><Check size={13}/>App opened</li><li className={back?'done':'now'}>{back?<Check size={13}/>:<span className="pf-dots"><i/><i/><i/></span>}Pay &amp; tap Done</li><li className={back?'now':''}><span className="pf-num">3</span>Tap “Yes, I’ve paid”</li></ol>
+  {error&&<p className="error" role="alert">{error}</p>}
+  {paidButton}
+  <div className="pf-row">{app&&<button type="button" className="outline" disabled={!!busy} onClick={()=>open(app)}><RotateCcw size={15}/>Open {APPS[app].name} again</button>}<button type="button" className="outline" disabled={!!busy} onClick={()=>{setStep('choose');setBack(false)}}>Another app</button></div>
+ </div>;
+ else if(step==='review')body=<div className="pf-step pf-result" key="review">
+  <div className="pf-badge pf-badge-review"><span><Clock3 size={30}/></span></div>
+  <h2>Payment sent for review</h2>
+  <p className="pf-lead">Your host will check the {money(data.amount)} payment and your ID. We’ll message you as soon as they approve the booking.</p>
+  <ol className="pf-progress"><li className="done"><span><Check size={13}/></span>Paid by UPI</li><li className="now"><span/>Host checks payment &amp; ID</li><li><span/>Booking confirmed</li></ol>
+  <div className="pf-actions"><button type="button" className="primary" onClick={()=>{remember(null);onBookings()}}>OK<ArrowRight size={17}/></button><a className="outline pf-wa" href={whatsapp} target="_blank" rel="noreferrer"><MessageCircle size={17}/>Contact host on WhatsApp</a></div>
+ </div>;
+ else body=<div className="pf-step pf-result" key="expired">
+  <div className="pf-badge pf-badge-late"><span><TimerOff size={30}/></span></div>
+  <h2>Time’s up</h2>
+  <p className="pf-lead">We didn’t get a payment confirmation in 3 minutes, so this booking was cancelled and the dates are free again.</p>
+  <p className="pf-note">Paid but ran out of time? Message the host with your UPI reference and they’ll sort it out.</p>
+  <div className="pf-actions"><button type="button" className="primary" onClick={()=>{remember(null);onClose()}}>Book again<ArrowRight size={17}/></button><a className="outline pf-wa" href={whatsapp} target="_blank" rel="noreferrer"><MessageCircle size={17}/>Contact host on WhatsApp</a></div>
+ </div>;
+
+ return <Dialog.Root open onOpenChange={o=>{if(!o&&!busy)close()}}><Dialog.Portal><Dialog.Overlay className="pf-overlay"/>
+  <Dialog.Content className={'pf-sheet'+(desktop?' pf-desktop':' pf-mobile')} onPointerDownOutside={e=>{if(live)e.preventDefault()}} onEscapeKeyDown={e=>{e.stopPropagation();if(busy)e.preventDefault()}} aria-describedby={undefined}>
+   <Dialog.Title className="pf-sr">Pay {money(data.amount)} for {data.home.name}</Dialog.Title>
+   {!desktop&&<span className="pf-grip" aria-hidden="true"/>}
+   {header}
+   <div className="pf-body">{desktop&&summary}<div className="pf-main">{!desktop&&step==='choose'&&<div className="pf-mini"><img src={photo(data.home.image,200)} alt=""/><span><b>{data.home.name}</b><small>{day(data.checkIn)} → {day(data.checkOut)} · {countLabel(data.guests,'guest')}</small></span></div>}{body}</div></div>
+  </Dialog.Content>
+ </Dialog.Portal></Dialog.Root>;
+}

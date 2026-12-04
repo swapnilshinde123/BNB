@@ -29,3 +29,6 @@
 .booking-review-pricing dd{font-size:14px;white-space:nowrap}
 .booking-review-pricing .booking-review-total dt{font-weight:650;color:#263f33}
 .booking-review-pricing .booking-review-total dd{font-size:24px}
+
+.booking-review-dialog .booking-review-pay-note{display:flex;gap:10px;align-items:flex-start;line-height:1.55;color:#4f5f4c}.booking-review-pay-note svg{flex-shrink:0;margin-top:2px;color:#3f6b4f}.booking-review-pay-note b{color:#263f33}
+.booking-review-spin{width:16px;height:16px;border-radius:50%;border:2.5px solid #ffffff55;border-top-color:#fff;animation:pf-rot .7s linear infinite}@keyframes pf-rot{to{transform:rotate(360deg)}}

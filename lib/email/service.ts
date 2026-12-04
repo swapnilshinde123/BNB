@@ -2,6 +2,7 @@ import {env} from 'cloudflare:workers';
 import {bookingEmail,type BookingMail,type MailKind} from './templates';
 import {sendGmail} from './gmail-relay';
 import {deliveryPolicy,canDeliver} from './policy';
+import {invoiceAttachment} from '../invoice';
 const settings=()=>env as unknown as Record<string,string>;
 export function emailPolicy(){return deliveryPolicy(settings())}
 export function emailReady(){return emailPolicy().configured}
@@ -21,11 +22,13 @@ export async function drainEmails(){
   if(!job)return;
   if(!canDeliver(c,job.kind,job.recipient)){await db.prepare('UPDATE booking_emails SET attempts=attempts-1,lease_until=0 WHERE id=? AND lease=?').bind(job.id,lease).run();return}
   try{
-   if(job.kind==='guest-request'){const current=await db.prepare('SELECT status FROM bookings WHERE id=?').bind(job.id.split(':')[0]).first<{status:string}>();if(current&&current.status!=='pending'){await db.prepare("UPDATE booking_emails SET provider_id='suppressed:request-reviewed',last_error=NULL,lease_until=0 WHERE id=? AND lease=?").bind(job.id,lease).run();return}}
+   if(job.kind==='guest-request'){const current=await db.prepare('SELECT status FROM bookings WHERE id=?').bind(job.id.split(':')[0]).first<{status:string}>(),queued=(JSON.parse(job.payload).status||'pending');if(current&&current.status!==queued){await db.prepare("UPDATE booking_emails SET provider_id='suppressed:request-reviewed',last_error=NULL,lease_until=0 WHERE id=? AND lease=?").bind(job.id,lease).run();return}}
    const message=bookingEmail(JSON.parse(job.payload),job.kind);
+   // The confirmation carries the PDF invoice; if it can't be built the email still goes, with the download link.
+   const attachment=job.kind==='confirmed'?await invoiceAttachment(job.id.split(':')[0]):null;
    let providerId:string;
-   if(policy.gmailReady&&!['admin-request','payment-submitted'].includes(job.kind)){providerId=await sendGmail(c,job.id,job.recipient,message)}else{
-   const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${c.RESEND_API_KEY}`,'Content-Type':'application/json','Idempotency-Key':job.id},body:JSON.stringify({from:c.EMAIL_FROM.replace(/^Aangan(?: Stays?)?(?=\s*<)/i,'Gomzo'),to:[job.recipient],reply_to:c.CONTACT_EMAIL||c.ADMIN_EMAIL,...message}),signal:AbortSignal.timeout(10000)});
+   if(policy.gmailReady&&!['admin-request','payment-submitted'].includes(job.kind)){providerId=await sendGmail(c,job.id,job.recipient,{...message,...(attachment?{attachment}:{})})}else{
+   const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${c.RESEND_API_KEY}`,'Content-Type':'application/json','Idempotency-Key':job.id},body:JSON.stringify({from:c.EMAIL_FROM.replace(/^Aangan(?: Stays?)?(?=\s*<)/i,'Gomzo'),to:[job.recipient],reply_to:c.CONTACT_EMAIL||c.ADMIN_EMAIL,...message,...(attachment?{attachments:[attachment]}:{})}),signal:AbortSignal.timeout(10000)});
    if(!r.ok)throw new Error(`Email provider returned ${r.status}`);
    const result=await r.json() as {id?:string};if(!result.id)throw new Error('Email provider did not acknowledge message');
    providerId=result.id;}

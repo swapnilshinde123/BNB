@@ -18,7 +18,7 @@ test('a submitted UTR is described as awaiting verification, not verified paymen
  const m=bookingEmail(b,'payment-submitted');
  assert.ok(m.text.includes('verification pending'));
  assert.ok(!m.html.includes('A guest has paid.'));
- assert.ok(bookingEmail(b,'confirmed').text.includes('confirmed the stay'));
+ assert.ok(bookingEmail(b,'confirmed').text.includes('your stay at'));assert.ok(bookingEmail(b,'confirmed').text.includes('invoice'));
 });
 test('message text and action URLs cannot inject executable HTML',()=>{
  const m=emailHtml({eyebrow:'<img src=x>',title:'<script>alert(1)</script>',intro:'<b>Not markup</b>',rows:[['Name','<img onerror=alert(1)>']],buttons:[{label:'<svg onload=alert(1)>',url:'javascript:alert(1)'}]});

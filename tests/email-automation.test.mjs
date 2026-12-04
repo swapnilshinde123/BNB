@@ -15,6 +15,7 @@ test('scheduled delivery runs without a website request and reports failures',as
   if(line.includes('lib/channels'))return 'const syncDueChannels=async()=>{};';
   if(line.includes('host-setup'))return 'const queueHostSetupReminders=async()=>{};';
   if(line.includes('lib/marketing'))return 'const queueFirstBookingOffer=async()=>{};';
+  if(line.includes('payment-hold'))return 'const expireHolds=async()=>0;';
   return '';
  });
  const {default:worker}=await import(encode(source));
@@ -25,6 +26,6 @@ test('queue skips a job claimed elsewhere and records the remaining delivery',as
  const state={sent:[],updates:[]};globalThis.__drainTest=state;
  const db={prepare(sql){return {bind(...args){return {async all(){assert.match(sql,/LIMIT 2$/);return {results:[{id:'a'},{id:'b'}]}},async first(){if(args[2]==='a')return null;return {id:'b',kind:'confirmed',recipient:'guest@example.com',payload:'{}',attempts:1}},async run(){state.updates.push(args)}}}}}};
  globalThis.__drainEnv={DB:db};
- let source=compile('../lib/email/service.ts').replace("import { env } from 'cloudflare:workers';",'const env=globalThis.__drainEnv;').replace(/import .* from '\.\/templates';/,'const bookingEmail=()=>({subject:"Booking",text:"test",html:"test"});').replace(/import .* from '\.\/policy';/,'const deliveryPolicy=()=>({configured:true,gmailReady:true,adminOnly:false});const canDeliver=()=>true;').replace(/import .* from '\.\/gmail-relay';/,'const sendGmail=async(c,id)=>{globalThis.__drainTest.sent.push(id);return "gmail:"+id};');
+ let source=compile('../lib/email/service.ts').replace("import { env } from 'cloudflare:workers';",'const env=globalThis.__drainEnv;').replace(/import .* from '\.\/templates';/,'const bookingEmail=()=>({subject:"Booking",text:"test",html:"test"});').replace(/import .* from '\.\/policy';/,'const deliveryPolicy=()=>({configured:true,gmailReady:true,adminOnly:false});const canDeliver=()=>true;').replace(/import .* from '\.\.\/invoice';/,'const invoiceAttachment=async()=>null;').replace(/import .* from '\.\/gmail-relay';/,'const sendGmail=async(c,id)=>{globalThis.__drainTest.sent.push(id);return "gmail:"+id};');
  const {drainEmails}=await import(encode(source));await drainEmails();assert.deepEqual(state.sent,['b']);assert.equal(state.updates.length,1);assert.equal(state.updates[0][1],'gmail:b');
 });
