@@ -11,6 +11,8 @@ export type ScreenPayload={
 export type Weather={now:{temp:number;symbol:string};days:{date:string;min:number;max:number;symbol:string}[]};
 export const TZ='Asia/Kolkata';
 export const COLOR_SETS=[
+ {id:'navy',name:'Navy & gold',bg:'#0b1730',panel:'#13244a',text:'#f4f6fb',muted:'#a9b7d3',accent:'#f3c06b'},
+ {id:'sapphire',name:'Sapphire',bg:'#0a1a3a',panel:'#132a57',text:'#eef4ff',muted:'#9fb5dc',accent:'#6fb6ff'},
  {id:'gomzo',name:'Gomzo green',bg:'#1c2b23',panel:'#26392e',text:'#f6f2e9',muted:'#b9c4b4',accent:'#e98a62'},
  {id:'maroon',name:'Maroon & gold',bg:'#2a0d14',panel:'#3d1520',text:'#fbf3e4',muted:'#d8bfa6',accent:'#e0b354'},
  {id:'midnight',name:'Midnight',bg:'#0b1020',panel:'#151c33',text:'#eef1fb',muted:'#9aa6c8',accent:'#7aa2ff'},
@@ -28,5 +30,5 @@ export const LAYOUTS=[
  {id:'photo',name:'Full photo',hint:'Edge-to-edge photo with glass panels'},
  {id:'minimal',name:'Minimal',hint:'Name, dates and Wi-Fi only'},
 ];
-export const DEFAULT_SETTINGS:TvSettings={tagline:'',wifiSsid:'',wifiPassword:'',wifiSecurity:'WPA',hostName:'',hostWhatsapp:'',quietHours:'10 PM – 7 AM',houseRules:['No smoking inside the home','No parties or loud music','Please switch off the AC and lights when you go out'],checkoutSteps:['Switch off the AC, lights and geyser','Leave used towels in the bathroom','Put rubbish in the kitchen bin','Lock the door and return the key as agreed'],checkInTime:'12:00',checkOutTime:'10:00',colorSet:'maroon',layout:'showcase',showWeather:true};
+export const DEFAULT_SETTINGS:TvSettings={tagline:'',wifiSsid:'',wifiPassword:'',wifiSecurity:'WPA',hostName:'',hostWhatsapp:'',quietHours:'10 PM – 7 AM',houseRules:['No smoking inside the home','No parties or loud music','Please switch off the AC and lights when you go out'],checkoutSteps:['Switch off the AC, lights and geyser','Leave used towels in the bathroom','Put rubbish in the kitchen bin','Lock the door and return the key as agreed'],checkInTime:'12:00',checkOutTime:'10:00',colorSet:'navy',layout:'showcase',showWeather:true};
 

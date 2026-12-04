@@ -28,7 +28,7 @@ export function normalizeSettings(input:any):TvSettings{const s=input||{};return
  tagline:clean(s.tagline,120),wifiSsid:clean(s.wifiSsid,64),wifiPassword:typeof s.wifiPassword==='string'?s.wifiPassword.slice(0,64):'',wifiSecurity:['WPA','WEP','nopass'].includes(s.wifiSecurity)?s.wifiSecurity:'WPA',
  hostName:clean(s.hostName,60),hostWhatsapp:clean(s.hostWhatsapp,20),quietHours:clean(s.quietHours,40),houseRules:list(s.houseRules,8),checkoutSteps:list(s.checkoutSteps,8),
  checkInTime:hhmm(s.checkInTime,DEFAULT_SETTINGS.checkInTime),checkOutTime:hhmm(s.checkOutTime,DEFAULT_SETTINGS.checkOutTime),
- colorSet:COLOR_SETS.some(c=>c.id===s.colorSet)?s.colorSet:'maroon',layout:LAYOUTS.some(l=>l.id===s.layout)?s.layout:'showcase',showWeather:s.showWeather!==false}}
+ colorSet:COLOR_SETS.some(c=>c.id===s.colorSet)?s.colorSet:'navy',layout:LAYOUTS.some(l=>l.id===s.layout)?s.layout:'showcase',showWeather:s.showWeather!==false}}
 export async function tvSettings(propertyId:string):Promise<TvSettings>{await ensureTv();const r=await database().prepare('SELECT settings_json FROM tv_settings WHERE property_id=?').bind(propertyId).first<{settings_json:string}>();if(!r)return {...DEFAULT_SETTINGS};try{return normalizeSettings(JSON.parse(r.settings_json))}catch{return {...DEFAULT_SETTINGS}}}
 
 function esc(v:string){return v.replace(/([\\;,:"])/g,'\\$1')}

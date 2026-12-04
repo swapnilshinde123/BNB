@@ -202,9 +202,9 @@ export function TvWelcome({ data, embedded = false }: { data: ScreenPayload; emb
     const dayTime = (iso: string, t: string) => `${fmt(iso)}, ${to12h(t)}`;
     const label = { fontSize: 22, letterSpacing: 4, textTransform: "uppercase" as const, color: "var(--muted)" };
     body = (
-      <div style={{ display: "grid", gridTemplateColumns: "460px minmax(0, 1fr)", height: "100%" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "460px minmax(0, 1fr)", height: "100%", background: "radial-gradient(120% 90% at 85% 0%, color-mix(in srgb, var(--panel) 85%, #ffffff 6%) 0%, var(--bg) 55%), var(--bg)" }}>
         <div style={{ position: "relative", background: photo ? `center/cover url("${photo}")` : "linear-gradient(160deg, var(--panel), var(--accent))" }}>
-          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg, rgba(0,0,0,.05) 0%, rgba(0,0,0,.15) 70%, var(--bg) 100%)" }} />
+          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg, rgba(0,0,0,.0) 0%, color-mix(in srgb, var(--bg) 25%, transparent) 60%, var(--bg) 100%)" }} />
         </div>
         <div style={{ padding: "72px 64px 52px 56px", display: "grid", gridTemplateColumns: "minmax(0, 1fr) 430px", gridTemplateRows: "auto 1fr auto", columnGap: 48, rowGap: 0, minHeight: 0, minWidth: 0 }}>
           <div style={{ gridColumn: 1, gridRow: "1 / 3", display: "flex", flexDirection: "column", minHeight: 0 }}>
