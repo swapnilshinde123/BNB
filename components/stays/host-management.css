@@ -191,3 +191,10 @@
 @media(max-width:600px){.host-layout .property-request-heading{align-items:stretch;flex-direction:column;gap:18px}.property-request-filter{width:100%}}
 
 .host-layout .managed-property-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:auto;width:100%}.host-layout .managed-property-actions>.outline{width:100%;min-width:0;min-height:44px;margin:0;padding:10px 8px;font-size:13px;line-height:1.35;border-radius:12px;justify-content:center;gap:6px;white-space:nowrap}.host-layout .managed-property-actions>.property-delete{color:#9a594d;border-color:#ead8d2}.host-layout .managed-property-actions svg{width:14px;height:14px;flex-shrink:0}
+.invite-kind{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 14px}
+.invite-kind button{display:grid;grid-template-columns:auto 1fr;column-gap:10px;row-gap:2px;align-items:center;text-align:left;border:1.5px solid #e1e7d9;background:#fff;border-radius:14px;padding:12px 14px;cursor:pointer;font:inherit;color:#263f33}
+.invite-kind button svg{grid-row:span 2;color:#6d8054}
+.invite-kind button b{font-size:13.5px}.invite-kind button small{font-size:11.5px;color:#8a907f}
+.invite-kind button[aria-checked=true]{border-color:#dd643f;background:#fdf4ef}.invite-kind button[aria-checked=true] svg{color:#dd643f}
+.invite-current{display:block;margin-top:6px;font-size:12px;color:#7f877a;font-weight:400}
+@media(max-width:520px){.invite-kind{grid-template-columns:1fr}}

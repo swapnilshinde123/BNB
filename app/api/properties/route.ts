@@ -1,5 +1,5 @@
-import {hostAccess,ensureTenancy,canManageProperty,sameOrigin,publicHosts,waNumber,airbnbUrl,airbnbLinks,type PublicHost} from '@/lib/tenancy';
-import {platformJob,platformMessage,companyRecipients} from '@/lib/email/platform';
+import {hostAccess,ensureTenancy,canManageProperty,hostsProperty,sameOrigin,publicHosts,waNumber,airbnbUrl,airbnbLinks,type PublicHost} from '@/lib/tenancy';
+import {platformJob,platformMessage,companyRecipients,propertyRecipients} from '@/lib/email/platform';
 import {config} from '@/lib/server';
 import {identity,isAdmin,database,json} from '@/lib/server';
 import {Property} from '@/lib/properties';
@@ -52,7 +52,7 @@ export async function GET(req:Request){
  const pastHomes=user?await database().prepare('SELECT DISTINCT property_id FROM bookings WHERE user_id=? OR lower(email)=lower(?)').bind(user.userId,user.email).all<{property_id:string}>():null;
  const bookedIds=new Set(pastHomes?.results.map(row=>row.property_id)||[]);
  if(!admin&&bookedIds.size){const allWithArchived=await allProperties(true,true);const known=new Set(all.map(p=>p.id));for(const p of allWithArchived)if(bookedIds.has(p.id)&&!known.has(p.id))all.push(p)}
- const visible=admin?(access.role==='super_admin'?all:all.filter(p=>p.companyId===access.companyId)):all.filter(p=>p.active!==false||bookedIds.has(p.id));
+ const visible=admin?(access.role==='super_admin'?all:all.filter(p=>hostsProperty(access,p))):all.filter(p=>p.active!==false||bookedIds.has(p.id));
  const hosts=admin?{}:await publicHosts().catch(()=>({} as Record<string,PublicHost>));
  const summaries=admin?{}:await reviewSummaries().catch(()=>({} as Record<string,{count:number;average:number}>));
  const contacts:Record<string,string>={};if(admin){const rows=await database().prepare('SELECT property_id,whatsapp FROM property_contacts').all<{property_id:string;whatsapp:string}>().catch(()=>({results:[]as {property_id:string;whatsapp:string}[]}));for(const r of rows.results)contacts[r.property_id]=r.whatsapp}
@@ -65,6 +65,7 @@ export async function GET(req:Request){
 
 export async function POST(req:Request){
  const user=await identity();if(!user)return json({error:'Sign in required.'},401);const access=await hostAccess();if(access.role==='guest')return json({error:'Host access required.'},403);if(!sameOrigin(req))return json({error:'Open the host dashboard.'},403);await ensureTenancy();
+ if(access.role!=='super_admin'&&!access.companyId)return json({error:'You co-host specific homes. Ask the home’s owner or Gomzo to add a new home.'},403);
  let input:PropertyInput;try{input=await req.json() as PropertyInput}catch{return json({error:'Invalid property details.'},400)}
  const issue=validate(input);if(issue)return json({error:issue},400);
  const id='home-'+crypto.randomUUID().slice(0,12),data=normalize(input,id);
@@ -86,6 +87,7 @@ export async function DELETE(req:Request){
  let input:{id?:unknown};try{input=await req.json() as {id?:unknown}}catch{return json({error:'Choose a property to remove.'},400)}
  if(typeof input.id!=='string'||input.id.length>100)return json({error:'Choose a valid property.'},400);
  if(!await canManageProperty(input.id,access))return json({error:'Property not found or already removed.'},404);
+ if(access.role!=='super_admin'&&!(await database().prepare('SELECT 1 FROM property_governance WHERE property_id=? AND company_id=?').bind(input.id,access.companyId).first()))return json({error:'Only the home’s owner can remove it. Co-hosts can edit it.'},403);
  const db=database(),hasBookings=!!await db.prepare('SELECT 1 FROM bookings WHERE property_id=? LIMIT 1').bind(input.id).first();
  await db.batch([
   db.prepare('INSERT OR IGNORE INTO property_deletions(property_id,deleted_by,deleted_at) VALUES(?,?,?)').bind(input.id,access.email,Date.now()),
@@ -97,4 +99,4 @@ export async function DELETE(req:Request){
  return json({ok:true,hasBookingHistory:hasBookings});
 }
 
-async function submission(data:ReturnType<typeof normalize>,access:Awaited<ReturnType<typeof hostAccess>>){if(access.role==='super_admin')return [];const requested=data.active;data.active=0;const db=database();const row=await db.prepare('SELECT version FROM property_governance WHERE property_id=?').bind(data.id).first<{version:number}>();const version=(row?.version||0)+1;const detail={Home:data.name,Company:access.companyName||'',Area:data.area};const recipients=await companyRecipients(access.companyId!);return [db.prepare("INSERT INTO property_governance(property_id,company_id,status,requested_active,reason,version,submitted_at) VALUES(?,?,'pending',?,'',?,?) ON CONFLICT(property_id) DO UPDATE SET status='pending',requested_active=excluded.requested_active,reason='',version=property_governance.version+1,submitted_at=excluded.submitted_at,reviewed_at=NULL,reviewed_by=NULL").bind(data.id,access.companyId,requested,version,Date.now()),platformJob((config().CONTACT_EMAIL||config().ADMIN_EMAIL),platformMessage('Property approval requested','A partner submitted a home for your review. It remains hidden until approved.',detail,'/host?section=requests')),...recipients.map(email=>platformJob(email,platformMessage('Property submitted for review','Your property is waiting for super-admin approval. We’ll email you when it is reviewed.',detail,'/host?section=properties')))]}
+async function submission(data:ReturnType<typeof normalize>,access:Awaited<ReturnType<typeof hostAccess>>){if(access.role==='super_admin')return [];const requested=data.active;data.active=0;const db=database();const row=await db.prepare('SELECT version,company_id FROM property_governance WHERE property_id=?').bind(data.id).first<{version:number;company_id:string}>();const company=row?.company_id||access.companyId;if(!company)throw new Error('no-company');const version=(row?.version||0)+1;const detail={Home:data.name,Company:access.companyName||'',Area:data.area};const recipients=await propertyRecipients(data.id,company);return [db.prepare("INSERT INTO property_governance(property_id,company_id,status,requested_active,reason,version,submitted_at) VALUES(?,?,'pending',?,'',?,?) ON CONFLICT(property_id) DO UPDATE SET status='pending',requested_active=excluded.requested_active,reason='',version=property_governance.version+1,submitted_at=excluded.submitted_at,reviewed_at=NULL,reviewed_by=NULL").bind(data.id,company,requested,version,Date.now()),platformJob((config().CONTACT_EMAIL||config().ADMIN_EMAIL),platformMessage('Property approval requested','A partner submitted a home for your review. It remains hidden until approved.',detail,'/host?section=requests')),...recipients.map(email=>platformJob(email,platformMessage('Property submitted for review','Your property is waiting for super-admin approval. We’ll email you when it is reviewed.',detail,'/host?section=properties')))]}

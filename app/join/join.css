@@ -39,3 +39,21 @@
  .join-action{align-items:stretch}
  .join-switch{align-self:center}
 }
+.join-home{display:flex;align-items:center;gap:14px;margin:4px 0 16px;padding:10px;border:1px solid #e6e2d8;border-radius:18px;background:#fff}
+.join-home img{width:84px;height:64px;border-radius:12px;object-fit:cover}
+.join-home b{display:block;font-size:15px;color:#1f2b25}.join-home small{display:flex;align-items:center;gap:4px;color:#7a837c;font-size:12.5px;margin-top:3px}
+.join-celebrate-backdrop{position:fixed;inset:0;z-index:80;background:#1d24208c;display:grid;place-items:center;padding:20px;animation:jcFade .25s ease}
+@keyframes jcFade{from{opacity:0}}
+.join-celebrate{position:relative;width:min(440px,100%);background:#fff;border-radius:28px;padding:22px 24px 20px;text-align:center;overflow:hidden;box-shadow:0 40px 90px -30px #0000007a;animation:jcIn .5s cubic-bezier(.2,1.3,.3,1)}
+@keyframes jcIn{from{opacity:0;transform:translateY(26px) scale(.94)}}
+.join-confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.join-confetti i{position:absolute;top:-14px;width:8px;height:12px;border-radius:2px;opacity:.9;animation:jcFall 2.6s ease-in forwards}
+@keyframes jcFall{to{transform:translateY(520px) rotate(540deg);opacity:0}}
+.join-celebrate-photo{position:relative;margin:0 auto 16px;width:100%;}
+.join-celebrate-photo img{width:100%;height:190px;object-fit:cover;border-radius:20px;display:block}
+.join-celebrate-photo span{position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);width:52px;height:52px;border-radius:50%;background:#DD643F;color:#fff;display:grid;place-items:center;box-shadow:0 0 0 5px #fff}
+.join-celebrate h2{margin:30px 0 8px;font-size:26px;letter-spacing:-.5px;color:#1f2b25}
+.join-celebrate p{margin:0 0 18px;color:#6d736e;font-size:15px;line-height:1.55}.join-celebrate p b{color:#1f2b25}
+.join-celebrate .join-primary{width:100%;justify-content:center}
+.join-later{margin-top:10px;border:0;background:none;color:#7a837c;font:inherit;font-size:13.5px;cursor:pointer;text-decoration:underline}
+@media(prefers-reduced-motion:reduce){.join-celebrate,.join-confetti i{animation:none}.join-confetti{display:none}}

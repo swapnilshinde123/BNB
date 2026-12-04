@@ -1,7 +1,7 @@
 import {database,json,identity,config} from '@/lib/server';
 import {canManageBooking,ensureTenancy,sameOrigin} from '@/lib/tenancy';
 import {cleanUtr,validUtr} from '@/lib/payments';
-import {platformJob,platformMessage,companyRecipients} from '@/lib/email/platform';
+import {platformJob,platformMessage,propertyRecipients} from '@/lib/email/platform';
 import {findProperty} from '@/lib/property-data';
 // Guest: "Mark as paid" with the UPI transaction reference (UTR). The booking stays payment_pending
 // until the host checks their UPI app and marks it paid; the host is emailed the UTR.
@@ -17,7 +17,7 @@ export async function POST(req:Request){
  const home=await findProperty(row.property_id,true),now=Date.now();
  const booking={...row,property_name:home?.name||row.property_id,utr};
  const admin=(config().CONTACT_EMAIL||config().ADMIN_EMAIL||'').trim();
- const hostEmails=home?.companyId?await companyRecipients(home.companyId):[];
+ const hostEmails=home?await propertyRecipients(home.id,home.companyId):[];
  const result=await db.batch([
   db.prepare('INSERT INTO booking_payments(booking_id,utr,submitted_at,submitted_by) VALUES(?,?,?,?) ON CONFLICT(booking_id) DO UPDATE SET utr=excluded.utr,submitted_at=excluded.submitted_at,submitted_by=excluded.submitted_by').bind(row.id,utr,now,u.email),
   ...(admin?[mailJobOnce(db,booking,admin,now)]:[]),
