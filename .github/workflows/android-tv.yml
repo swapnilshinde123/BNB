@@ -139,6 +139,7 @@ jobs:
             # Welcome screen on power-on and on wake (both off by default; switched on here like a host would).
             adb shell am start -W -n co.gomzo.tv.aosp/co.gomzo.tv.ScreensaverSetupActivity --ez ss_poweron true --ez ss_wake true > /dev/null
             sleep 3; adb shell input keyevent KEYCODE_BACK; sleep 1
+            { adb shell dumpsys activity services co.gomzo.tv.aosp | grep -E "ServiceRecord|isForeground"; adb logcat -d -s GomzoTV:V | tail -20; } > results/wake-service-before-reboot.txt || true
             # 5. Close the app completely, restart the TV, cut the internet.
             # Close it like a person does (Home, then the process is killed) — not "Force stop", after which Android
             # withholds start-up broadcasts until the app is opened again.
@@ -154,7 +155,7 @@ jobs:
             adb shell dumpsys activity activities | grep -E "mResumedActivity" > results/power-on-welcome.txt
             adb exec-out screencap -p > results/5b-welcome-on-power-on.png
             adb shell dumpsys activity services co.gomzo.tv.aosp | grep -E "ServiceRecord|isForeground" > results/wake-service.txt || true
-            adb logcat -d -v brief | grep -iE "gomzo|BOOT_COMPLETED|ForegroundService|Background activity start|not allowed" | tail -80 > results/boot-log.txt || true
+            adb logcat -d -v brief | grep -iE "gomzo|BOOT_COMPLETED|ForegroundService|Background activity start" | grep -v DROPBOX | tail -80 > results/boot-log.txt || true
             { adb shell dumpsys power | grep -E "mWakefulness=|Display Power"; adb shell dumpsys package co.gomzo.tv.aosp | grep -E "stopped=|enabled="; } > results/boot-state.txt || true
             grep -q "co.gomzo.tv.GomzoWelcomeActivity" results/power-on-welcome.txt && echo "power-on welcome: PASS" >> results/summary.txt || echo "power-on welcome: FAIL" >> results/summary.txt
             adb shell input keyevent KEYCODE_DPAD_CENTER; sleep 2

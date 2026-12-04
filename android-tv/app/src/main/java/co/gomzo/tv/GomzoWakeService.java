@@ -34,6 +34,7 @@ public class GomzoWakeService extends Service {
     /** Starts or stops the service to match the host's settings. Safe to call any time. */
     static void sync(Context c) {
         Intent i = new Intent(c, GomzoWakeService.class);
+        Log.i(Native.TAG, "welcome service " + (wanted(c) ? "on" : "off"));
         if (wanted(c)) {
             try { if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i); else c.startService(i); }
             catch (Exception e) { Log.w(Native.TAG, "wake service not started", e); }
@@ -63,6 +64,7 @@ public class GomzoWakeService extends Service {
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         if (!wanted(this)) { stopSelf(); return START_NOT_STICKY; }
         boolean boot = intent != null && intent.getBooleanExtra(EXTRA_BOOT, false);
+        Log.i(Native.TAG, "welcome service running (boot=" + boot + ")");
         if (boot && PersistentSettingsManager.welcomeOnPowerOn(this) && PersistentSettingsManager.firstTimeThisBoot(this, "welcome")) {
             h.postDelayed(() -> open("power-on"), BOOT_DELAY_MS);   // once per boot, after the launcher has settled
         }

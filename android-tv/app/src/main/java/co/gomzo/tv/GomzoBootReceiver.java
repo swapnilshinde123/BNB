@@ -18,6 +18,8 @@ public class GomzoBootReceiver extends BroadcastReceiver {
         String a = intent.getAction();
         boolean boot = Intent.ACTION_BOOT_COMPLETED.equals(a) || "android.intent.action.QUICKBOOT_POWERON".equals(a);
         if (!boot && !Intent.ACTION_MY_PACKAGE_REPLACED.equals(a)) return;
+        Log.i(Native.TAG, "start-up event " + a + ": welcome power-on=" + PersistentSettingsManager.welcomeOnPowerOn(context)
+            + " wake=" + PersistentSettingsManager.welcomeOnWake(context) + " auto-start=" + PersistentSettingsManager.autoStart(context));
         try {
             if (GomzoWakeService.wanted(context)) {
                 Intent s = new Intent(context, GomzoWakeService.class).putExtra(GomzoWakeService.EXTRA_BOOT, boot);
