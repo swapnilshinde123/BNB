@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AOSP build has its own package (co.gomzo.tv.aosp). -->
+<dream xmlns:android="http://schemas.android.com/apk/res/android"
+    android:settingsActivity="co.gomzo.tv.aosp/co.gomzo.tv.ScreensaverSetupActivity" />

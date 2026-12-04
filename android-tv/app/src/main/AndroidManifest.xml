@@ -31,6 +31,14 @@
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- "Set as default screensaver": status, TV picker, idle time, ADB commands. Also opened from the
+             "Settings" item next to Gomzo TV in the TV's own screensaver menu (see res/xml/dream.xml). -->
+        <activity
+            android:name=".ScreensaverSetupActivity"
+            android:exported="true"
+            android:label="Gomzo TV screensaver"
+            android:screenOrientation="landscape"
+            android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode" />
         <!-- Screensaver: Settings > Device Preferences > Screen saver > Gomzo TV -->
         <service
             android:name=".GomzoDream"

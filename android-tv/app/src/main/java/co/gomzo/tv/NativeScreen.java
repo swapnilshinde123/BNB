@@ -74,11 +74,41 @@ final class NativeScreen extends FrameLayout {
         setBackgroundColor(Color.BLACK);
         setKeepScreenOn(true);
         loadFonts(c);
+        // Everything below comes from this app's own storage, so the screensaver starts the same way after a
+        // restart or a power cut, without MainActivity having run and without internet.
+        if (prefs.getBoolean("demo", false)) { showDemo(); return; }
         String cached = prefs.getString("screen", null);
         if (token() != null && cached != null) {
             try { showScreen(new JSONObject(cached)); } catch (Exception e) { Log.w(Native.TAG, "bad cache", e); }
+            io.execute(this::loadSavedPhoto);
         }
         if (token() != null) refresh(); else startPairing();
+    }
+
+    // ---------- saved photo (survives restarts and power cuts) ----------
+    private java.io.File photoFile() { return new java.io.File(getContext().getFilesDir(), "screen-photo.bin"); }
+
+    /** Decodes the saved photo from disk; called off the UI thread. */
+    private void loadSavedPhoto() {
+        String url = prefs.getString("photo_url", null);
+        java.io.File f = photoFile();
+        if (url == null || !f.isFile() || url.equals(photoUrl)) return;
+        try {
+            byte[] data = new byte[(int) Math.min(f.length(), 6 * 1024 * 1024)];
+            java.io.DataInputStream in = new java.io.DataInputStream(new java.io.FileInputStream(f));
+            try { in.readFully(data); } finally { in.close(); }
+            showPhoto(data, url);
+        } catch (Exception e) { Log.w(Native.TAG, "saved photo unreadable", e); }
+    }
+
+    /** Writes the photo next to the screen data; a temp file + rename means a power cut never leaves half a photo. */
+    private void savePhoto(byte[] data, String url) {
+        try {
+            java.io.File tmp = new java.io.File(getContext().getFilesDir(), "screen-photo.tmp");
+            java.io.FileOutputStream out = new java.io.FileOutputStream(tmp);
+            try { out.write(data); out.getFD().sync(); } finally { out.close(); }
+            if (tmp.renameTo(photoFile())) prefs.edit().putString("photo_url", url).commit();
+        } catch (Exception e) { Log.w(Native.TAG, "photo not saved", e); }
     }
 
     // ---------- lifecycle ----------
@@ -90,6 +120,11 @@ final class NativeScreen extends FrameLayout {
     }
 
     private String token() { return prefs.getString("device_token", null); }
+
+    private void openSetup() {
+        if (dream) return;
+        try { getContext().startActivity(new android.content.Intent(getContext(), ScreensaverSetupActivity.class)); } catch (Exception e) { Log.w(Native.TAG, "setup", e); }
+    }
 
     /** Canvas size in design pixels: 1920x1080 on a 16:9 TV, wider or taller on other screens so there are no black bars. */
     private int cw = W, ch = H;
@@ -125,6 +160,7 @@ final class NativeScreen extends FrameLayout {
     // ---------- remote control ----------
     /** OK on the welcome screen refreshes it; Back is left to the activity (exits) or the screensaver (wakes). */
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        if (!dream && e.getAction() == KeyEvent.ACTION_UP && (e.getKeyCode() == KeyEvent.KEYCODE_MENU || e.getKeyCode() == KeyEvent.KEYCODE_SETTINGS)) { openSetup(); return true; }
         if (!dream && e.getAction() == KeyEvent.ACTION_UP && (e.getKeyCode() == KeyEvent.KEYCODE_DPAD_CENTER || e.getKeyCode() == KeyEvent.KEYCODE_ENTER)
                 && token() != null && findFocus() == null) { refresh(); return true; }
         return super.dispatchKeyEvent(e);
@@ -155,7 +191,7 @@ final class NativeScreen extends FrameLayout {
                 JSONObject r = Native.http("GET", "/api/tv/pair/status", pollToken);
                 String status = r.optString("status");
                 if ("paired".equals(status)) {
-                    prefs.edit().putString("device_token", r.getString("deviceToken")).apply();
+                    prefs.edit().putString("device_token", r.getString("deviceToken")).commit();
                     ui.post(this::refresh);
                 } else if ("expired".equals(status)) ui.post(this::startPairing);
                 else ui.postDelayed(this::poll, POLL_MS);
@@ -192,6 +228,12 @@ final class NativeScreen extends FrameLayout {
         retry.setVisibility(dream ? GONE : VISIBLE);
         styleButton(retry, accent);
         retry.setOnClickListener(x -> { ui.removeCallbacksAndMessages(null); pollToken = null; startPairing(); });
+        TextView ss = v.findViewById(R.id.pair_screensaver);
+        ss.setTypeface(semibold);
+        ss.setVisibility(dream ? GONE : VISIBLE);
+        styleButton(ss, accent);
+        ss.setText(Screensaver.isActive(getContext()) ? "Screensaver settings" : "Set as screensaver");
+        ss.setOnClickListener(x -> openSetup());
         setCanvas(v);
         if (!dream) retry.requestFocus();
     }
@@ -227,7 +269,7 @@ final class NativeScreen extends FrameLayout {
                 }
                 if (status != 200) throw new Exception("HTTP " + status);
                 r.remove("_status");
-                prefs.edit().putString("screen", r.toString()).apply();
+                prefs.edit().putString("screen", r.toString()).commit();
                 loadPhoto(r);
                 ui.post(() -> { if (!destroyed) { offline = false; showScreen(r); } });
             } catch (Throwable e) {
@@ -244,9 +286,18 @@ final class NativeScreen extends FrameLayout {
         JSONArray photos = s.optJSONObject("property") == null ? null : s.optJSONObject("property").optJSONArray("photoUrls");
         String url = photos != null && photos.length() > 0 ? photos.optString(0) : null;
         if (url == null || url.equals(photoUrl)) return;
+        if (url.equals(prefs.getString("photo_url", null)) && photoFile().isFile()) { loadSavedPhoto(); return; }
         try {
             byte[] data = Native.bytes(url, 6 * 1024 * 1024);
             if (data == null) return;
+            savePhoto(data, url);
+            showPhoto(data, url);
+        } catch (Exception e) { Log.w(Native.TAG, "photo failed", e); }
+    }
+
+    /** Decodes at reduced size for the 540px photo strip, in RGB_565 to halve memory (512 MB TVs). */
+    private void showPhoto(byte[] data, final String url) {
+        try {
             BitmapFactory.Options o = new BitmapFactory.Options();
             o.inJustDecodeBounds = true;
             BitmapFactory.decodeByteArray(data, 0, data.length, o);
@@ -407,6 +458,11 @@ final class NativeScreen extends FrameLayout {
         View dot = v.findViewById(R.id.offline_dot);
         GradientDrawable d = new GradientDrawable(); d.setShape(GradientDrawable.OVAL); d.setColor(0xCCF59F00); dot.setBackground(d);
         dot.setVisibility(offline ? VISIBLE : GONE);
+        TextView ssb = v.findViewById(R.id.screensaver_button);
+        if (!dream && !demo && !Screensaver.isActive(getContext())) {
+            ssb.setVisibility(VISIBLE); ssb.setTypeface(semibold); styleButton(ssb, accent);
+            ssb.setOnClickListener(x -> openSetup());
+        }
         setCanvas(v);
     }
 

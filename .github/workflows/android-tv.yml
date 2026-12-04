@@ -92,13 +92,19 @@ jobs:
             adb shell pm list packages | grep gomzo > results/installed-packages.txt
             adb install -r apks/gomzo-tv.apk > results/install-2-standard-over-previous.txt 2>&1 || true
             adb logcat -c
+            # 1. First run: the app opens its screensaver setup by itself, and "Set as default screensaver" opens the TV's picker.
             adb shell am start -W -n co.gomzo.tv.aosp/co.gomzo.tv.MainActivity > results/start-time.txt
-            sleep 20
-            adb exec-out screencap -p > results/0-first-run-screensaver-prompt.png
-            adb shell input keyevent KEYCODE_BACK; sleep 2
+            sleep 14
+            adb exec-out screencap -p > results/0-first-run-setup.png
+            adb shell input keyevent KEYCODE_DPAD_CENTER; sleep 6
+            adb exec-out screencap -p > results/0b-tv-screensaver-menu.png
+            adb shell dumpsys activity activities | grep -E "mResumedActivity|mFocusedActivity" > results/set-default-opened.txt || true
+            adb shell input keyevent KEYCODE_BACK; sleep 3
+            adb shell input keyevent KEYCODE_BACK; sleep 3
             adb exec-out screencap -p > results/1-pairing.png
             adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 1; adb exec-out screencap -p > results/2-pairing-focus.png
             adb shell dumpsys meminfo co.gomzo.tv.aosp > results/meminfo-pairing.txt
+            # 2. Saved demo guest (no network needed later), shown by the app.
             adb shell am force-stop co.gomzo.tv.aosp
             adb shell am start -W -n co.gomzo.tv.aosp/co.gomzo.tv.MainActivity --ez demo true > results/start-demo.txt
             sleep 25
@@ -106,28 +112,58 @@ jobs:
             adb shell dumpsys meminfo co.gomzo.tv.aosp > results/meminfo-welcome.txt
             adb shell input keyevent KEYCODE_BACK; sleep 2
             adb shell dumpsys activity activities | grep -c co.gomzo.tv.aosp > results/after-back-activities.txt || true
-            # Screensaver: the app makes itself the TV's screensaver, the TV is left idle, and Android must start Gomzo TV.
-            adb shell pm grant co.gomzo.tv.aosp android.permission.WRITE_SECURE_SETTINGS
-            adb shell am start -W -n co.gomzo.tv.aosp/co.gomzo.tv.MainActivity > /dev/null
-            sleep 10
-            { echo -n "components="; adb shell settings get secure screensaver_components; echo -n "enabled="; adb shell settings get secure screensaver_enabled; echo -n "on_sleep="; adb shell settings get secure screensaver_activate_on_sleep; } > results/screensaver-settings.txt
-            adb shell input keyevent KEYCODE_HOME; sleep 2
-            adb shell svc power stayon false
-            adb shell settings put system screen_off_timeout 15000
-            sleep 40
-            adb shell dumpsys dreams > results/screensaver-dreams.txt
-            adb exec-out screencap -p > results/5-screensaver-after-idle.png
-            adb shell dumpsys meminfo co.gomzo.tv.aosp > results/meminfo-screensaver.txt
-            grep -q "co.gomzo.tv.aosp/co.gomzo.tv.GomzoDream" results/screensaver-settings.txt || { echo "Screensaver was not set"; cat results/screensaver-settings.txt; exit 1; }
-            grep -qi "gomzo" results/screensaver-dreams.txt || { echo "Gomzo TV screensaver did not start"; cat results/screensaver-dreams.txt; exit 1; }
-            adb shell input keyevent KEYCODE_WAKEUP; adb shell settings put system screen_off_timeout 1800000; sleep 2
+            # 3. Standard build still works on a TV without WebView.
             adb uninstall co.gomzo.tv > /dev/null 2>&1 || true
             adb install -r apks/gomzo-tv.apk > results/install-3-standard-clean.txt 2>&1
             adb shell am start -W -n co.gomzo.tv/.MainActivity > results/start-standard.txt
             sleep 25
             adb exec-out screencap -p > results/4-standard-build-without-webview.png
-            adb logcat -d -v brief GomzoTV:V AndroidRuntime:E ActivityManager:W *:S > results/logcat.txt
-            adb shell dumpsys package co.gomzo.tv.aosp | grep -E "versionName|versionCode|minSdk|targetSdk|pkgFlags" > results/package.txt || true
+            adb shell am force-stop co.gomzo.tv
+            adb uninstall co.gomzo.tv > /dev/null 2>&1 || true
+            # 4. ADB set-up exactly as shown in the app (for firmware without a screensaver menu).
+            adb shell pm grant co.gomzo.tv.aosp android.permission.WRITE_SECURE_SETTINGS
+            adb shell settings put secure screensaver_components co.gomzo.tv.aosp/co.gomzo.tv.GomzoDream
+            adb shell settings put secure screensaver_enabled 1
+            adb shell settings put secure screensaver_activate_on_sleep 1
+            adb shell settings put system screen_off_timeout 600000
+            adb shell am start -W -n co.gomzo.tv.aosp/co.gomzo.tv.ScreensaverSetupActivity > /dev/null
+            sleep 6
+            adb exec-out screencap -p > results/5-setup-all-set.png
+            # 5. Close the app completely, restart the TV, cut the internet.
+            adb shell am force-stop co.gomzo.tv.aosp
+            adb reboot
+            adb wait-for-device
+            timeout 300 sh -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = "1" ]; do sleep 3; done'
+            sleep 20
+            adb root || true
+            sleep 3
+            adb shell settings put global airplane_mode_on 1; adb shell am broadcast -a android.intent.action.AIRPLANE_MODE --ez state true > /dev/null 2>&1 || true
+            adb shell svc wifi disable || true; adb shell svc data disable || true
+            sleep 3
+            { echo "after reboot:"; echo -n "uptime: "; adb shell uptime; echo -n "app process: "; adb shell pidof co.gomzo.tv.aosp || echo "not running"; echo -n "internet: "; adb shell ping -c 1 -W 3 8.8.8.8 > /dev/null 2>&1 && echo "on" || echo "off"; echo -n "screensaver: "; adb shell settings get secure screensaver_components; echo -n "enabled: "; adb shell settings get secure screensaver_enabled; echo -n "on idle: "; adb shell settings get secure screensaver_activate_on_sleep; } > results/screensaver-settings.txt
+            # 6. Leave the TV idle (15 s here instead of 10 min): Android must start Gomzo TV's screensaver by itself.
+            adb shell input keyevent KEYCODE_HOME; sleep 2
+            adb shell svc power stayon false
+            adb shell settings put system screen_off_timeout 15000
+            sleep 45
+            adb shell dumpsys dreams > results/screensaver-dreams.txt
+            adb exec-out screencap -p > results/6-screensaver-after-restart-offline.png
+            adb shell dumpsys meminfo co.gomzo.tv.aosp > results/meminfo-screensaver.txt
+            grep -q "co.gomzo.tv.aosp/co.gomzo.tv.GomzoDream" results/screensaver-settings.txt || { echo "Screensaver setting lost"; cat results/screensaver-settings.txt; exit 1; }
+            grep -q "mCurrentDreamName=ComponentInfo{co.gomzo.tv.aosp/co.gomzo.tv.GomzoDream}" results/screensaver-dreams.txt || { echo "Gomzo TV screensaver did not start"; cat results/screensaver-dreams.txt; exit 1; }
+            # 7. Any remote button ends the screensaver.
+            adb shell settings put system screen_off_timeout 1800000
+            adb shell input keyevent KEYCODE_DPAD_UP; sleep 4
+            adb shell dumpsys dreams > results/screensaver-after-key.txt
+            adb exec-out screencap -p > results/7-after-remote-key.png
+            grep -q "mCurrentDreamName=ComponentInfo{co.gomzo.tv.aosp" results/screensaver-after-key.txt && { echo "Screensaver did not stop on a key press"; exit 1; } || true
+            # 8. "Test screensaver now" path (SystemUI Somnambulator) on this firmware.
+            adb shell am start -n com.android.systemui/.Somnambulator > results/test-now.txt 2>&1 || true
+            sleep 6
+            adb shell dumpsys dreams | grep mCurrentDreamName >> results/test-now.txt || true
+            adb shell input keyevent KEYCODE_DPAD_UP
+            adb logcat -d -v brief GomzoTV:V AndroidRuntime:E ActivityManager:W DreamController:V DreamManagerService:V *:S > results/logcat.txt
+            adb shell dumpsys package co.gomzo.tv.aosp | grep -E "versionName|versionCode|minSdk|targetSdk|pkgFlags|stopped=" > results/package.txt || true
             for f in results/*.txt; do echo "===== $f"; cat "$f"; done
       - uses: actions/upload-artifact@v4
         if: always()

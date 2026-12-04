@@ -1,2 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<dream xmlns:android="http://schemas.android.com/apk/res/android" />
+<!-- "Settings" next to Gomzo TV in the TV's screensaver menu opens the app's screensaver setup. -->
+<dream xmlns:android="http://schemas.android.com/apk/res/android"
+    android:settingsActivity="co.gomzo.tv/co.gomzo.tv.ScreensaverSetupActivity" />

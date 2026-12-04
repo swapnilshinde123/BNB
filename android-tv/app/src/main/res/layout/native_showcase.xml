@@ -61,6 +61,12 @@
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>
+    <!-- Shown in the app (never in the screensaver) until Gomzo TV is the TV's screensaver. -->
+    <TextView android:id="@+id/screensaver_button" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_gravity="left|bottom" android:layout_marginLeft="36px" android:layout_marginBottom="36px"
+        android:focusable="true" android:focusableInTouchMode="false" android:visibility="gone"
+        android:paddingLeft="26px" android:paddingRight="26px" android:paddingTop="12px" android:paddingBottom="12px"
+        android:text="Set as screensaver" android:textColor="#F6F2E9" android:textSize="21px" />
     <View android:id="@+id/offline_dot" android:layout_width="16px" android:layout_height="16px" android:layout_gravity="right|bottom"
         android:layout_marginRight="18px" android:layout_marginBottom="18px" android:visibility="gone" />
 </FrameLayout>

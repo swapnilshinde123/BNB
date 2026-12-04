@@ -20,16 +20,23 @@ public class MainActivity extends Activity {
         super.onCreate(saved);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON | WindowManager.LayoutParams.FLAG_FULLSCREEN);
         if (getIntent().getBooleanExtra("force_native", false)) Native.prefs(this).edit().putBoolean("force_native", true).apply();
+        // Demo mode (sample guest, no internet needed) is saved, so the screensaver shows it too: --ez demo true / false.
+        if (getIntent().hasExtra("demo")) Native.prefs(this).edit().putBoolean("demo", getIntent().getBooleanExtra("demo", false)).commit();
         if (BuildConfig.NATIVE_ONLY || Native.needsNative(this)) {
             nativeScreen = new NativeScreen(this, false);
             setContentView(nativeScreen);
-            if (getIntent().getBooleanExtra("demo", false)) nativeScreen.showDemo();
         } else {
             web = Screen.create(this);
             setContentView(web);
         }
         immersive();
         getWindow().getDecorView().postDelayed(() -> { if (!isFinishing()) Screensaver.ensure(this); }, 4000);
+    }
+
+    /** Remote MENU / SETTINGS opens the screensaver setup (the native screen handles it itself). */
+    @Override public boolean onKeyUp(int code, android.view.KeyEvent e) {
+        if (web != null && (code == android.view.KeyEvent.KEYCODE_MENU || code == android.view.KeyEvent.KEYCODE_SETTINGS)) { ScreensaverSetupActivity.open(this); return true; }
+        return super.onKeyUp(code, e);
     }
 
     @Override public void onWindowFocusChanged(boolean focus) { super.onWindowFocusChanged(focus); if (focus) immersive(); }
