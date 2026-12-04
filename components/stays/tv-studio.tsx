@@ -5,6 +5,7 @@ import {FancySelect} from './controls';
 import {QRCodeSVG} from 'qrcode.react';
 import {FluidPreview} from './tv-welcome';
 import {COLOR_SETS,LAYOUTS,type ScreenPayload,type TvSettings} from '@/lib/tv-themes';
+import {TV_BRANDS,TV_GUIDES,APP_URL,SHORT_APP,MIN_ANDROID} from '@/lib/tv-guides';
 import './tv-studio.css';
 
 type Device={id:string;name:string;last_seen_at:number|null;created_at:number};
@@ -17,6 +18,8 @@ const lines=(v:string)=>v.split('\n').map(x=>x.trim()).filter(Boolean);
 export function TvStudio({homes}:{homes:{id:string;name:string;area:string}[]}){
  const [property,setProperty]=useState(homes[0]?.id||''),[settings,setSettings]=useState<TvSettings|null>(null),[preview,setPreview]=useState<ScreenPayload|null>(null),[devices,setDevices]=useState<Device[]>([]),[stays,setStays]=useState<Stay[]>([]);
  const [rules,setRules]=useState(''),[steps,setSteps]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[code,setCode]=useState(''),[tvName,setTvName]=useState('Living room TV'),[names,setNames]=useState<Record<string,string>>({});
+ const [brand,setBrand]=useState(''),[model,setModel]=useState('');const brandInfo=TV_BRANDS.find(b=>b.id===brand),modelInfo=brandInfo?.models.find(m=>m.id===model),guide=modelInfo?TV_GUIDES[modelInfo.platform]:null;
+ useEffect(()=>{if(modelInfo)setTvName(brandInfo!.name.split(' /')[0]+' TV')},[model]);
  useEffect(()=>{if(!property&&homes[0])setProperty(homes[0].id)},[homes,property]);
  async function load(id:string){setError('');setNotice('');setSettings(null);try{const r=await fetch('/api/tv?property='+encodeURIComponent(id),{cache:'no-store'}),d:any=await r.json();if(!r.ok)throw Error(d.error);setSettings(d.settings);setRules(d.settings.houseRules.join('\n'));setSteps(d.settings.checkoutSteps.join('\n'));setPreview(d.preview);setDevices(d.devices);setStays(d.stays);setNames({})}catch(e){setError(e instanceof Error?e.message:'Could not load the TV screen.')}}
  useEffect(()=>{if(property)void load(property)},[property]);
@@ -52,7 +55,13 @@ export function TvStudio({homes}:{homes:{id:string;name:string;area:string}[]}){
     <button className="primary" disabled={busy} onClick={save}><Save size={17}/>{busy?'Saving…':'Save TV screen'}</button>
    </section>
    <div className="tv-side">
-    <section className="panel tv-app"><h3><Download size={18}/>Gomzo TV app</h3><p className="muted">Install once on any Android TV, Google TV, Fire TV or TV box. It opens the welcome screen and also works as the TV’s screensaver.</p><div className="tv-app-row"><QRCodeSVG value="https://www.gomzo.co/downloads/gomzo-tv.apk" size={96} level="M"/><ol className="tv-steps"><li>On the TV, allow <b>Unknown sources</b> in Settings → Security</li><li>Open <b>gomzo.co/downloads/gomzo-tv.apk</b> in the TV browser or the Downloader app, or scan this code</li><li>Install and open <b>Gomzo TV</b></li><li>For screensaver: Settings → Screen saver → <b>Gomzo TV</b></li></ol></div><a className="outline tv-download" href="https://www.gomzo.co/downloads/gomzo-tv.apk" download><Download size={16}/>Download APK</a></section>
+    <section className="panel tv-app"><h3><Download size={18}/>Set up the TV in this home</h3><p className="muted">Choose the TV brand and model. We show the exact steps for that TV, and the app download if it can run apps.</p>
+     <div className="tv-row"><label>TV brand<FancySelect aria-label="TV brand" menuClassName="host-admin-select-menu" value={brand} onChange={e=>{setBrand(e.target.value);const b=TV_BRANDS.find(x=>x.id===e.target.value);setModel(b?.models[0]?.id||'')}}><option value="">Choose brand</option>{TV_BRANDS.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</FancySelect></label>{brandInfo&&<label>Model / type<FancySelect aria-label="TV model" menuClassName="host-admin-select-menu" value={model} onChange={e=>setModel(e.target.value)}>{brandInfo.models.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</FancySelect></label>}</div>
+     {guide&&modelInfo&&<div className="tv-guide"><div className={'tv-guide-badge '+(guide.app?'app':'web')}>{guide.app?'Gomzo TV app works on this TV · '+MIN_ANDROID:'Browser only: this TV cannot install Android apps'}</div><h4>{guide.title}</h4>
+      {guide.app&&<div className="tv-app-row"><QRCodeSVG value={APP_URL} size={96} level="M"/><div><b>Download address for the TV</b><code>{SHORT_APP}</code><a className="primary tv-download" href={APP_URL} download onClick={()=>setTvName(brandInfo!.name+' TV')}><Download size={16}/>Download Gomzo TV app</a><small>Or copy the APK to a pen drive and open it on the TV.</small></div></div>}
+      <ol className="tv-steps">{guide.steps.map(x=><li key={x}>{x}</li>)}</ol>
+      <h4>Screensaver</h4><ul className="tv-steps">{guide.screensaver.map(x=><li key={x}>{x}</li>)}</ul>{guide.note&&<p className="muted tv-tip">{guide.note}</p>}</div>}
+    </section>
     <section className="panel"><h3><Tv size={18}/>Connect a TV</h3><ol className="tv-steps"><li>Open the <b>Gomzo TV</b> app, or go to <b>www.gomzo.co/tv</b> in the TV browser</li><li>A 6-letter code appears on the TV</li><li>Type it here and press Connect</li></ol>
      <div className="tv-row"><label>Code on the TV<input value={code} maxLength={7} placeholder="ABC234" className="tv-code" onChange={e=>setCode(e.target.value.toUpperCase())}/></label><label>TV name<input value={tvName} maxLength={40} onChange={e=>setTvName(e.target.value)}/></label></div>
      <button className="primary" disabled={busy||code.replace(/\W/g,'').length!==6} onClick={pair}><Plus size={17}/>Connect TV</button>

@@ -18,6 +18,11 @@ final class Screen {
     static final String URL = "https://www.gomzo.co/tv?app=1";
     private Screen() {}
 
+    static int chromeVersion(String ua) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("Chrome/(\\d+)").matcher(ua == null ? "" : ua);
+        return m.find() ? Integer.parseInt(m.group(1)) : 999;
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     static WebView create(Context context) {
         final WebView web = new WebView(context);
@@ -44,6 +49,11 @@ final class Screen {
             }
             @Override public void onReceivedSslError(WebView v, SslErrorHandler h, SslError e) { h.cancel(); }
         });
+        if (chromeVersion(s.getUserAgentString()) < 87) {
+            // Old Android TVs (5.x/6.x) often ship a WebView that is years out of date and cannot run the page.
+            web.loadDataWithBaseURL(null, "<html><body style='margin:0;background:#1c2b23;color:#f6f2e9;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;text-align:center'><div><h1 style='font-size:5vw;margin:0 0 2vh'>Update needed</h1><p style='font-size:2.4vw;color:#b9c4b4;max-width:70vw'>Open the Play Store on this TV, search for <b style='color:#fff'>Android System WebView</b> and press Update. Then open Gomzo TV again.</p></div></body></html>", "text/html", "utf-8", null);
+            return web;
+        }
         web.loadUrl(URL);
         return web;
     }
