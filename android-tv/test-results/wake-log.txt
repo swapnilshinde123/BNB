@@ -1,0 +1,26 @@
+W/PackageParser( 1915): Unknown element under <manifest>: queries at /data/app/co.gomzo.tv.aosp-vGX3tuR84J2fDCMbJunw-A==/base.apk Binary XML file line #36
+W/PackageParser( 1915): Unknown element under <service>: property at /data/app/co.gomzo.tv.aosp-vGX3tuR84J2fDCMbJunw-A==/base.apk Binary XML file line #129
+D/AccessibilityManagerService( 1915): Ignoring non-encryption-aware service ComponentInfo{co.gomzo.tv.aosp/co.gomzo.tv.IdleWatchService}
+I/BackupManagerService( 1915): Package co.gomzo.tv not installed; dropping from full backup
+D/PackageUpdatesReceiver( 2300): Checking if to send INITIALIZE_PROGRAMS intent for co.gomzo.tv.aosp
+D/PackageUpdatesReceiver( 2300): Already sent INITIALIZE_PROGRAMS intent forco.gomzo.tv.aosp
+I/ActivityManager( 1915): Start proc 2925:co.gomzo.tv.aosp/u0a52 for broadcast co.gomzo.tv.aosp/co.gomzo.tv.GomzoBootReceiver
+W/o.gomzo.tv.aos( 2925): Unexpected CPU variant for X86 using defaults: x86
+W/o.gomzo.tv.aos( 2925): Receiving file descriptor from ADB failed (socket 31): Success
+E/o.gomzo.tv.aos( 2925): Something went wrong getting fds from adb. Retry!: Success
+I/DreamController( 1915): Starting dream: name=ComponentInfo{co.gomzo.tv.aosp/co.gomzo.tv.GomzoDream}, isTest=false, canDoze=false, userId=0
+I/o.gomzo.tv.aos( 2925): Explicit concurrent copying GC freed 2123(193KB) AllocSpace objects, 6(448KB) LOS objects, 55% free, 1240KB/2MB, paused 378us total 3.747ms
+I/DreamController( 1915): Stopping dream: name=ComponentInfo{co.gomzo.tv.aosp/co.gomzo.tv.GomzoDream}, isTest=false, canDoze=false, userId=0
+I/ActivityManager( 1915): START u0 {flg=0x10000000 cmp=co.gomzo.tv.aosp/co.gomzo.tv.ScreensaverSetupActivity (has extras)} from uid 0
+I/ActivityManager( 1915): Displayed co.gomzo.tv.aosp/co.gomzo.tv.ScreensaverSetupActivity: +197ms
+W/SurfaceFlinger( 1875): Attempting to set client state on removed layer: Splash Screen co.gomzo.tv.aosp#0
+W/SurfaceFlinger( 1875): Attempting to destroy on removed layer: Splash Screen co.gomzo.tv.aosp#0
+I/ActivityManager( 1915): START u0 {flg=0x10010000 cmp=co.gomzo.tv.aosp/co.gomzo.tv.GomzoWelcomeActivity} from uid 10052
+I/ActivityManager( 1915): Displayed co.gomzo.tv.aosp/co.gomzo.tv.GomzoWelcomeActivity: +145ms
+W/SurfaceFlinger( 1875): Attempting to set client state on removed layer: Splash Screen co.gomzo.tv.aosp#0
+W/SurfaceFlinger( 1875): Attempting to destroy on removed layer: Splash Screen co.gomzo.tv.aosp#0
+I/o.gomzo.tv.aos( 2925): Explicit concurrent copying GC freed 3441(264KB) AllocSpace objects, 1(188KB) LOS objects, 51% free, 1467KB/2MB, paused 426us total 4.241ms
+W/ActivityManager( 1915): Duplicate finish request for ActivityRecord{3abdd68 u0 co.gomzo.tv.aosp/co.gomzo.tv.GomzoWelcomeActivity t16 f}
+W/SurfaceFlinger( 1875): Attempting to destroy on removed layer: AppWindowToken{45a7626 token=Token{4132581 ActivityRecord{3abdd68 u0 co.gomzo.tv.aosp/co.gomzo.tv.GomzoWelcomeActivity t16}}}#0
+I/ActivityManager( 1915): START u0 {flg=0x10000000 cmp=co.gomzo.tv.aosp/co.gomzo.tv.ScreensaverSetupActivity (has extras)} from uid 0
+W/SurfaceFlinger( 1875): Attempting to destroy on removed layer: AppWindowToken{cb956b3 token=Token{5882c22 ActivityRecord{c4645ed u0 co.gomzo.tv.aosp/co.gomzo.tv.ScreensaverSetupActivity t15}}}#0
