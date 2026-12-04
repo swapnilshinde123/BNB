@@ -4,7 +4,7 @@ import {createPortal} from 'react-dom';
 import {Share,SquarePlus,X} from 'lucide-react';
 import './install-prompt.css';
 
-// "Install Gomzo" card for the guest site: Gomzo on the home screen like an app (no app store).
+// "Install Gomzo" card for the guest site on phones: Gomzo on the home screen like an app (no app store).
 // Shown up to 5 times a day until it is installed; "Not now" hides it for 3 hours. Never shown inside the installed app.
 type InstallEvent=Event&{prompt:()=>Promise<void>;userChoice:Promise<{outcome:'accepted'|'dismissed'}>};
 const DISMISS_KEY='gomzo-install-dismissed-at',INSTALLED_KEY='gomzo-installed',COUNT_KEY='gomzo-install-shown',GAP=3*3600000,PER_DAY=5;
@@ -12,6 +12,8 @@ const today=()=>new Date().toDateString();
 function shownToday(){try{const v=JSON.parse(localStorage.getItem(COUNT_KEY)||'{}');return v.day===today()?Number(v.n)||0:0}catch{return 0}}
 function countShow(){try{localStorage.setItem(COUNT_KEY,JSON.stringify({day:today(),n:shownToday()+1}))}catch{}}
 
+// Phones and tablets only: no install card on desktop / laptop browsers.
+function mobileDevice(){if(typeof navigator==='undefined')return false;const ua=navigator.userAgent;return /Android|iPhone|iPad|iPod|Mobile/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}
 function standalone(){return typeof window!=='undefined'&&(matchMedia('(display-mode: standalone)').matches||(navigator as any).standalone===true)}
 function snoozed(){try{if(localStorage.getItem(INSTALLED_KEY)==='1')return true;return Date.now()-Number(localStorage.getItem(DISMISS_KEY)||0)<GAP||shownToday()>=PER_DAY}catch{return false}}
 // iPhone / iPad Safari can't install from a button: show the two Share-menu steps instead.
@@ -23,7 +25,7 @@ export function InstallPrompt(){
  const deferred=useRef<InstallEvent|null>(null);
 
  useEffect(()=>{
-  if(standalone())return;
+  if(standalone()||!mobileDevice())return;
   const onPrompt=(e:Event)=>{e.preventDefault();deferred.current=e as InstallEvent;if(!snoozed())setMode('button')};
   const onInstalled=()=>{try{localStorage.setItem(INSTALLED_KEY,'1')}catch{}deferred.current=null;setShow(false);setMode(null)};
   addEventListener('beforeinstallprompt',onPrompt);
