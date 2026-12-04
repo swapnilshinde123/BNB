@@ -1,6 +1,6 @@
 after reboot:
-uptime:  17:16:41 up 0 min,  0 users,  load average: 0.78, 0.24, 0.08
-app process: 2925
+uptime:  17:29:31 up 0 min,  0 users,  load average: 1.12, 0.33, 0.11
+app process: 2850
 internet: off
 screensaver: co.gomzo.tv.aosp/co.gomzo.tv.GomzoDream
 enabled: 1

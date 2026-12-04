@@ -1,1 +1,1 @@
-    mResumedActivity: ActivityRecord{e82ee21 u0 com.android.tv.settings/.MainSettings t17}
+    mResumedActivity: ActivityRecord{588df7a u0 com.android.tv.settings/.MainSettings t17}
