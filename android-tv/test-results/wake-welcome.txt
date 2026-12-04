@@ -1,1 +1,1 @@
-    mResumedActivity: ActivityRecord{3e38e6 u0 co.gomzo.tv.aosp/co.gomzo.tv.GomzoWelcomeActivity t20}
+    mResumedActivity: ActivityRecord{2e5c5d9 u0 co.gomzo.tv.aosp/co.gomzo.tv.GomzoWelcomeActivity t20}
