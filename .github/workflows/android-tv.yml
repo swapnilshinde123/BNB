@@ -140,7 +140,11 @@ jobs:
             adb shell am start -W -n co.gomzo.tv.aosp/co.gomzo.tv.ScreensaverSetupActivity --ez ss_poweron true --ez ss_wake true > /dev/null
             sleep 3; adb shell input keyevent KEYCODE_BACK; sleep 1
             # 5. Close the app completely, restart the TV, cut the internet.
-            adb shell am force-stop co.gomzo.tv.aosp
+            # Close it like a person does (Home, then the process is killed) — not "Force stop", after which Android
+            # withholds start-up broadcasts until the app is opened again.
+            adb shell input keyevent KEYCODE_HOME; sleep 2
+            adb shell am kill co.gomzo.tv.aosp
+            adb shell pidof co.gomzo.tv.aosp > results/process-before-reboot.txt || echo "not running" > results/process-before-reboot.txt
             adb reboot
             adb wait-for-device
             timeout 300 sh -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = "1" ]; do sleep 3; done'
