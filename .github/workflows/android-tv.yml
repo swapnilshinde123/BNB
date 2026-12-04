@@ -137,7 +137,7 @@ jobs:
             sleep 6
             adb exec-out screencap -p > results/5-setup-all-set.png
             # Welcome screen on power-on and on wake (both off by default; switched on here like a host would).
-            adb shell am start -W -n co.gomzo.tv.aosp/co.gomzo.tv.ScreensaverSetupActivity --ez ss_poweron true --ez ss_wake true > /dev/null
+            adb shell am start -W --activity-clear-top -n co.gomzo.tv.aosp/co.gomzo.tv.ScreensaverSetupActivity --ez ss_poweron true --ez ss_wake true > /dev/null
             sleep 3; adb shell input keyevent KEYCODE_BACK; sleep 1
             { adb shell dumpsys activity services co.gomzo.tv.aosp | grep -E "ServiceRecord|isForeground"; adb logcat -d -s GomzoTV:V | tail -20; } > results/wake-service-before-reboot.txt || true
             # 5. Close the app completely, restart the TV, cut the internet.
@@ -184,7 +184,7 @@ jobs:
             adb shell settings put system screen_off_timeout 1800000
             adb shell settings put secure enabled_accessibility_services co.gomzo.tv.aosp/co.gomzo.tv.IdleWatchService
             adb shell settings put secure accessibility_enabled 1
-            adb shell am start -W -n co.gomzo.tv.aosp/co.gomzo.tv.ScreensaverSetupActivity --es ss_mode IDLE --ei ss_idle_min 1 > /dev/null
+            adb shell am start -W --activity-clear-top -n co.gomzo.tv.aosp/co.gomzo.tv.ScreensaverSetupActivity --es ss_mode IDLE --ei ss_idle_min 1 > /dev/null
             sleep 6
             adb exec-out screencap -p > results/8-settings-compatibility.png
             adb shell input keyevent KEYCODE_DPAD_UP; sleep 2; adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 2
@@ -203,7 +203,7 @@ jobs:
             adb shell dumpsys activity activities | grep -E "mResumedActivity" > results/idle-detection-other-app.txt
             grep -q "co.gomzo.tv.GomzoWelcomeActivity" results/idle-detection-other-app.txt && { echo "Idle detection covered another app"; exit 1; } || true
             adb shell input keyevent KEYCODE_HOME
-            adb shell am start -W -n co.gomzo.tv.aosp/co.gomzo.tv.ScreensaverSetupActivity --es ss_mode AUTO --ei ss_idle_min 10 > /dev/null
+            adb shell am start -W --activity-clear-top -n co.gomzo.tv.aosp/co.gomzo.tv.ScreensaverSetupActivity --es ss_mode AUTO --ei ss_idle_min 10 > /dev/null
             sleep 2; adb shell input keyevent KEYCODE_BACK
             # 10. Welcome screen when the TV wakes from standby.
             adb shell input keyevent KEYCODE_HOME; sleep 2
@@ -215,7 +215,7 @@ jobs:
             adb logcat -d -v brief | grep -iE "gomzo|SCREEN_ON|ForegroundService" | tail -40 > results/wake-log.txt || true
             adb shell input keyevent KEYCODE_DPAD_CENTER; sleep 2
             adb logcat -d -s GomzoTV:V | grep -E "welcome (opened|\()" > results/welcome-launches.txt || true
-            adb shell am start -W -n co.gomzo.tv.aosp/co.gomzo.tv.ScreensaverSetupActivity --ez ss_poweron false --ez ss_wake false > /dev/null
+            adb shell am start -W --activity-clear-top -n co.gomzo.tv.aosp/co.gomzo.tv.ScreensaverSetupActivity --ez ss_poweron false --ez ss_wake false > /dev/null
             sleep 3; adb shell dumpsys activity services co.gomzo.tv.aosp | grep -c "GomzoWakeService" > results/wake-service-after-off.txt || true
             adb exec-out screencap -p > results/11-settings.png
             adb shell input keyevent KEYCODE_BACK

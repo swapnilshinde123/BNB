@@ -59,7 +59,7 @@ adb shell settings get secure enabled_accessibility_services
 adb shell settings put secure enabled_accessibility_services co.gomzo.tv.aosp/co.gomzo.tv.IdleWatchService
 adb shell settings put secure accessibility_enabled 1
 # Gomzo settings in one go (many TVs):
-adb shell am start -n co.gomzo.tv.aosp/co.gomzo.tv.ScreensaverSetupActivity --es ss_mode IDLE --ei ss_idle_min 2 --ez ss_wake true
+adb shell am start --activity-clear-top -n co.gomzo.tv.aosp/co.gomzo.tv.ScreensaverSetupActivity --es ss_mode IDLE --ei ss_idle_min 2 --ez ss_wake true
 ```
 
 ## 3. Compatibility matrix

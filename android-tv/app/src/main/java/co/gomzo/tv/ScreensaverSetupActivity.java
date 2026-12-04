@@ -58,7 +58,7 @@ public class ScreensaverSetupActivity extends Activity {
 
     /**
      * Set-up over ADB for many TVs at once, e.g.
-     * adb shell am start -n <package>/co.gomzo.tv.ScreensaverSetupActivity --es ss_mode IDLE --ei ss_idle_min 10 --ez ss_autostart false
+     * adb shell am start --activity-clear-top -n <package>/co.gomzo.tv.ScreensaverSetupActivity --es ss_mode IDLE --ei ss_idle_min 10 --ez ss_autostart false
      */
     private void applyExtras(Intent in) {
         if (in == null) return;
@@ -72,6 +72,9 @@ public class ScreensaverSetupActivity extends Activity {
     }
 
     @Override protected void onResume() { super.onResume(); render(); }
+
+    /** ADB set-up sent while this screen is already open. */
+    @Override protected void onNewIntent(Intent intent) { super.onNewIntent(intent); setIntent(intent); applyExtras(intent); }
 
     private View build() {
         LinearLayout root = new LinearLayout(this);
