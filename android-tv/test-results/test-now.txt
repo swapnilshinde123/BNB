@@ -1,0 +1,2 @@
+Starting: Intent { cmp=com.android.systemui/.Somnambulator }
+mCurrentDreamName=ComponentInfo{co.gomzo.tv.aosp/co.gomzo.tv.GomzoDream}

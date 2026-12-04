@@ -1,3 +1,7 @@
-components=co.gomzo.tv.aosp/co.gomzo.tv.GomzoDream
-enabled=1
-on_sleep=1
+after reboot:
+uptime:  14:51:17 up 0 min,  0 users,  load average: 1.29, 0.35, 0.12
+app process: 2979
+internet: off
+screensaver: co.gomzo.tv.aosp/co.gomzo.tv.GomzoDream
+enabled: 1
+on idle: 1

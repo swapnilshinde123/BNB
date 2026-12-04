@@ -1,3 +1,4 @@
-    versionCode=12 minSdk=19 targetSdk=34
-    versionName=1.0.12-aosp
+    versionCode=13 minSdk=19 targetSdk=34
+    versionName=1.0.13-aosp
     pkgFlags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ALLOW_BACKUP ]
+    User 0: ceDataInode=-4294852056 installed=true hidden=false suspended=false stopped=false notLaunched=false enabled=0 instant=false virtual=false

@@ -1,0 +1,1 @@
+    mResumedActivity: ActivityRecord{c017663 u0 co.gomzo.tv.aosp/co.gomzo.tv.ScreensaverSetupActivity t5}
