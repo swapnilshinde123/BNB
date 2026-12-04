@@ -5,7 +5,9 @@ import { QRCodeSVG } from "qrcode.react";
 import { COLOR_SETS, LAYOUTS, type ScreenPayload } from "@/lib/tv-themes";
 import { AmenityIcon } from "./amenity-icon";
 const colorSet = (id: string) => COLOR_SETS.find((c) => c.id === id) ?? COLOR_SETS[0];
-const layoutId = (id: string) => LAYOUTS.find((l) => l.id === id)?.id ?? "classic";
+const layoutId = (id: string) => LAYOUTS.find((l) => l.id === id)?.id ?? "showcase";
+const AMENITY_NOTE: [RegExp, string][] = [[/wi-?fi/i, "Fast and free"], [/air ?con|\bac\b/i, "Stay cool"], [/\btv\b/i, "Apps & streaming"], [/kitchen|cooking/i, "Cook with ease"], [/washing|laundry/i, "Available"], [/parking/i, "Free on site"], [/workspace|desk/i, "Work in peace"], [/balcony/i, "Fresh air"], [/lift/i, "In the building"], [/gym/i, "In the building"], [/pool/i, "In the building"], [/hot water|geyser/i, "All day"], [/fridge/i, "Keep it chilled"]];
+const amenityNote = (a: string) => AMENITY_NOTE.find(([re]) => re.test(a))?.[1] ?? "Available";
 
 const W = 1920, H = 1080;
 
@@ -191,7 +193,56 @@ export function TvWelcome({ data, embedded = false }: { data: ScreenPayload; emb
   );
 
   let body: ReactNode;
-  if (layout === "spotlight") {
+  if (layout === "showcase") {
+    const subtitle = [p.type, p.tag].filter(Boolean).join(" · ");
+    const contactLine = p.hostWhatsapp ? `WhatsApp ${p.hostName || "your host"} on ${p.hostWhatsapp.replace(/^91(?=\d{10}$)/, "+91 ")}` : `Message ${p.hostName || "your host"} on the Gomzo app`;
+    const ruleIcons: [RegExp, string][] = [[/smok/i, "🚭"], [/part|loud|music/i, "🔇"], [/pet/i, "🐾"], [/guest/i, "👥"], [/quiet/i, "🌙"], [/ac|light|switch/i, "💡"], [/shoe/i, "👟"]];
+    const ruleIcon = (r: string) => ruleIcons.find(([re]) => re.test(r))?.[1] ?? "•";
+    const shortRules = [...p.houseRules, ...(p.maxGuests ? [`Max ${p.maxGuests} guests`] : []), ...(p.quietHours ? [`Quiet hours ${p.quietHours}`] : [])].slice(0, 6);
+    const dayTime = (iso: string, t: string) => `${fmt(iso)}, ${to12h(t)}`;
+    const label = { fontSize: 22, letterSpacing: 4, textTransform: "uppercase" as const, color: "var(--muted)" };
+    body = (
+      <div style={{ display: "grid", gridTemplateColumns: "460px minmax(0, 1fr)", height: "100%" }}>
+        <div style={{ position: "relative", background: photo ? `center/cover url("${photo}")` : "linear-gradient(160deg, var(--panel), var(--accent))" }}>
+          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg, rgba(0,0,0,.05) 0%, rgba(0,0,0,.15) 70%, var(--bg) 100%)" }} />
+        </div>
+        <div style={{ padding: "72px 64px 52px 56px", display: "grid", gridTemplateColumns: "minmax(0, 1fr) 430px", gridTemplateRows: "auto 1fr auto", columnGap: 48, rowGap: 0, minHeight: 0, minWidth: 0 }}>
+          <div style={{ gridColumn: 1, gridRow: "1 / 3", display: "flex", flexDirection: "column", minHeight: 0 }}>
+            <div style={{ fontSize: 52, fontWeight: 700, letterSpacing: -1 }}>{p.name}</div>
+            {subtitle && <div style={{ ...label, color: "var(--text)", fontSize: 22, marginTop: 12 }}>{subtitle}</div>}
+            {p.address && <div style={{ ...label, color: "var(--accent)", fontSize: 22, marginTop: 8 }}>{p.address}</div>}
+            <h1 style={{ fontSize: 92, lineHeight: 1.05, margin: "44px 0 0", fontWeight: 700, letterSpacing: -2 }}>{stay ? <>Welcome{guest ? ", " : ""}<span style={{ color: "var(--accent)" }}>{guest ? guest + "!" : "!"}</span></> : <>Welcome to <span style={{ color: "var(--accent)" }}>{p.name}</span></>}</h1>
+            <p style={{ fontSize: 30, lineHeight: 1.45, color: "var(--text)", opacity: .92, margin: "26px 0 0", maxWidth: 860 }}>{stay?.isCheckoutDay ? `We hope you loved your stay. Check-out is at ${to12h(p.checkOutTime)} today.` : p.tagline || `Make yourself at home. If you need anything, ${p.hostWhatsapp ? "message " + (p.hostName || "your host") + " on WhatsApp" : "message " + (p.hostName || "your host") + " on Gomzo"}.`}</p>
+            {stay && <div style={{ marginTop: 40, border: "2px solid color-mix(in srgb, var(--text) 16%, transparent)", background: "color-mix(in srgb, var(--text) 5%, transparent)", borderRadius: 28, padding: "26px 32px", display: "grid", gridTemplateColumns: "1.1fr 1fr", gap: 28, maxWidth: 900 }}>
+              <div><div style={label}>Your stay</div><div style={{ fontSize: 34, fontWeight: 600, marginTop: 8, whiteSpace: "nowrap" }}>{fmt(stay.checkIn)} → {fmt(stay.checkOut)}</div><div style={{ ...label, marginTop: 12 }}>{nightsBetween(stay.checkIn, stay.checkOut)} night{nightsBetween(stay.checkIn, stay.checkOut) === 1 ? "" : "s"}</div></div>
+              <div><div style={label}>{stay.isCheckoutDay ? "Checkout today" : "Checkout"}</div><div style={{ fontSize: 34, fontWeight: 600, marginTop: 8, whiteSpace: "nowrap" }}>{dayTime(stay.checkOut, p.checkOutTime)}</div></div>
+            </div>}
+            {!stay && data.nextStay && <div style={{ ...label, marginTop: 40 }}>Next guest arrives {fmt(data.nextStay.checkIn)}</div>}
+          </div>
+          <div style={{ gridColumn: 2, gridRow: 1, alignSelf: "start" }}>
+            {data.wifi ? <div style={{ border: "2px solid color-mix(in srgb, var(--text) 16%, transparent)", background: "color-mix(in srgb, var(--text) 6%, transparent)", borderRadius: 36, padding: "40px 32px", textAlign: "center" }}>
+              <div style={{ fontSize: 36, fontWeight: 600 }}>Connect to Wi-Fi</div>
+              <div style={{ ...label, fontSize: 21, marginTop: 12, lineHeight: 1.5 }}>Scan the QR code with your phone</div>
+              <div style={{ background: "#fff", borderRadius: 20, padding: 16, width: 260, height: 260, margin: "26px auto 0" }}><QRCodeSVG value={data.wifi.qr} size={228} level="M" /></div>
+              <div style={{ ...label, marginTop: 30 }}>Network</div><div style={{ fontSize: 32, fontWeight: 600, marginTop: 6, wordBreak: "break-all" }}>{data.wifi.ssid}</div>
+              {!!data.wifi.password && <><div style={{ ...label, marginTop: 22 }}>Password</div><div style={{ fontSize: 32, fontWeight: 600, marginTop: 6, wordBreak: "break-all" }}>{data.wifi.password}</div></>}
+            </div> : <div style={{ textAlign: "right" }}><div style={{ fontSize: 64, fontWeight: 700 }}>{clock.time}</div><div style={{ fontSize: 26, color: "var(--muted)" }}>{clock.date}</div>{data.weather && <div style={{ fontSize: 40, marginTop: 18 }}>{weatherIcon(data.weather.now.symbol)} {data.weather.now.temp}°</div>}</div>}
+          </div>
+          <div style={{ gridColumn: 1, gridRow: 3, display: "flex", flexDirection: "column", gap: 30 }}>
+            {stay?.isCheckoutDay && p.checkoutSteps.length ? <div><div style={{ ...label, color: "var(--accent)" }}>Before you leave</div><div style={{ display: "flex", flexWrap: "wrap", gap: "14px 40px", marginTop: 16, fontSize: 28 }}>{p.checkoutSteps.slice(0, 5).map((x, i) => <span key={x}><b style={{ color: "var(--accent)" }}>{i + 1}.</b> {x}</span>)}</div></div>
+            : p.amenities.length > 0 && <div style={{ display: "flex", gap: 36 }}>{p.amenities.slice(0, 5).map((a) => <div key={a} style={{ width: 170 }}>
+              <div style={{ width: 60, height: 60, borderRadius: 16, display: "grid", placeItems: "center", background: "color-mix(in srgb, var(--accent) 22%, var(--panel))", color: "var(--accent)" }}><AmenityIcon name={a} size={30} /></div>
+              <div style={{ fontSize: 25, fontWeight: 600, marginTop: 14, lineHeight: 1.2 }}>{a.replace(/^Air conditioning$/, "AC")}</div><div style={{ fontSize: 20, color: "var(--muted)", marginTop: 6 }}>{amenityNote(a)}</div></div>)}</div>}
+            {shortRules.length > 0 && <div style={{ display: "flex", flexWrap: "wrap", gap: "10px 30px", fontSize: 23, color: "var(--text)", opacity: .9 }}>{shortRules.map((r) => <span key={r}>{ruleIcon(r)} {r}</span>)}</div>}
+          </div>
+          <div style={{ gridColumn: 2, gridRow: 3, alignSelf: "end", borderLeft: "2px solid color-mix(in srgb, var(--text) 18%, transparent)", paddingLeft: 30 }}>
+            <div style={{ fontSize: 28, fontWeight: 600 }}>Need anything?</div>
+            <div style={{ fontSize: 22, color: "var(--muted)", marginTop: 8, lineHeight: 1.4 }}>{contactLine}</div>
+          </div>
+        </div>
+      </div>
+    );
+  } else if (layout === "spotlight") {
     body = (
       <div style={{ display: "flex", flexDirection: "column", height: "100%", padding: 72, gap: 40 }}>
         {TopBar}

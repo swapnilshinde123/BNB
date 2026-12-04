@@ -1,7 +1,7 @@
 // Shared (client-safe) types, colour sets and layouts for the Gomzo TV welcome screen.
 export type TvSettings={tagline:string;wifiSsid:string;wifiPassword:string;wifiSecurity:'WPA'|'WEP'|'nopass';hostName:string;hostWhatsapp:string;quietHours:string;houseRules:string[];checkoutSteps:string[];checkInTime:string;checkOutTime:string;colorSet:string;layout:string;showWeather:boolean};
 export type ScreenPayload={
- property:{id:string;name:string;tagline:string;address:string;checkInTime:string;checkOutTime:string;timezone:string;hostName:string;hostWhatsapp:string;maxGuests:number|null;quietHours:string;houseRules:string[];amenities:string[];checkoutSteps:string[];colorSet:string;layout:string;photoUrls:string[]};
+ property:{id:string;name:string;type?:string;tag?:string;tagline:string;address:string;checkInTime:string;checkOutTime:string;timezone:string;hostName:string;hostWhatsapp:string;maxGuests:number|null;quietHours:string;houseRules:string[];amenities:string[];checkoutSteps:string[];colorSet:string;layout:string;photoUrls:string[]};
  wifi:{ssid:string;password:string;qr:string}|null;
  stay:{guestName:string|null;checkIn:string;checkOut:string;isCheckoutDay:boolean;source:string}|null;
  nextStay:{checkIn:string}|null;
@@ -21,11 +21,12 @@ export const COLOR_SETS=[
  {id:'ocean',name:'Ocean',bg:'#06213d',panel:'#0c3157',text:'#e8f2fc',muted:'#9dbcdc',accent:'#5cc8ff'},
 ];
 export const LAYOUTS=[
+ {id:'showcase',name:'Showcase',hint:'Photo strip, big welcome, Wi-Fi card, amenities'},
  {id:'classic',name:'Classic',hint:'Greeting left, Wi-Fi & rules right'},
  {id:'spotlight',name:'Spotlight',hint:'Big centred greeting, info strip below'},
  {id:'mirror',name:'Mirror',hint:'Photo left, details right'},
  {id:'photo',name:'Full photo',hint:'Edge-to-edge photo with glass panels'},
  {id:'minimal',name:'Minimal',hint:'Name, dates and Wi-Fi only'},
 ];
-export const DEFAULT_SETTINGS:TvSettings={tagline:'',wifiSsid:'',wifiPassword:'',wifiSecurity:'WPA',hostName:'',hostWhatsapp:'',quietHours:'10 PM – 7 AM',houseRules:['No smoking inside the home','No parties or loud music','Please switch off the AC and lights when you go out'],checkoutSteps:['Switch off the AC, lights and geyser','Leave used towels in the bathroom','Put rubbish in the kitchen bin','Lock the door and return the key as agreed'],checkInTime:'12:00',checkOutTime:'10:00',colorSet:'gomzo',layout:'classic',showWeather:true};
+export const DEFAULT_SETTINGS:TvSettings={tagline:'',wifiSsid:'',wifiPassword:'',wifiSecurity:'WPA',hostName:'',hostWhatsapp:'',quietHours:'10 PM – 7 AM',houseRules:['No smoking inside the home','No parties or loud music','Please switch off the AC and lights when you go out'],checkoutSteps:['Switch off the AC, lights and geyser','Leave used towels in the bathroom','Put rubbish in the kitchen bin','Lock the door and return the key as agreed'],checkInTime:'12:00',checkOutTime:'10:00',colorSet:'maroon',layout:'showcase',showWeather:true};
 
