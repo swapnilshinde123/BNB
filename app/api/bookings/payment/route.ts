@@ -28,7 +28,7 @@ export async function POST(req:Request){
  if(hold&&!holdOpen(hold.expires_at))return json({error:'Time ran out for this payment. Please book again.'},410);
  const utr=cleanUtr(b.utr);
  if(!hold&&!utr){const done=await db.prepare('SELECT utr,submitted_at FROM booking_payments WHERE booking_id=?').bind(row.id).first<{utr:string;submitted_at:number}>();if(done)return json({ok:true,utr:done.utr,submittedAt:done.submitted_at})}
- if(utr?!validUtr(utr):!hold)return json({error:'Enter the UTR / UPI transaction ID from your payment app (6–35 letters or numbers).'},400);
+ if(!validUtr(utr))return json({error:'Enter the UTR / UPI transaction ID from your payment app (6–35 letters or numbers).'},400);
  const home=await findProperty(row.property_id,true),now=Date.now();
  const booking={...row,property_name:home?.name||row.property_id,utr};
  const quick=!!hold,details:Record<string,string>={Reference:row.id,Home:booking.property_name,Guest:row.name,...(utr?{'UTR / UPI reference':utr}:{}),Amount:'INR '+row.total,'Check-in':row.check_in,'Check-out':row.check_out};

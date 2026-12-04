@@ -63,6 +63,8 @@ export function PayFlow({data,onClose,onBookings,onChange}:{data:PayFlowData;onC
  const [error,setError]=useState('');
  const [copied,setCopied]=useState(false);
  const [back,setBack]=useState(false);
+ const [utr,setUtr]=useState('');
+ const utrClean=utr.replace(/[\s-]/g,'').toUpperCase(),utrOk=/^[A-Z0-9]{6,35}$/.test(utrClean);
  const expiring=useRef(false);
  useEffect(()=>{setPlatform(detectPlatform())},[]);
  const left=Math.max(0,Math.ceil((data.expiresAt-(now+data.skew))/1000));
@@ -81,7 +83,7 @@ export function PayFlow({data,onClose,onBookings,onChange}:{data:PayFlowData;onC
  const whatsapp=useMemo(()=>{const text=`Hi! 👋 I’m ${data.guestName}. I just booked and paid for my stay on Gomzo.\n\n🏠 *${data.home.name}*\n📍 ${data.home.area}\n📅 ${day(data.checkIn)} – ${day(data.checkOut)} (${countLabel(nights,'night')})\n👥 ${countLabel(data.guests,'guest')}\n💰 ${money(data.amount)} paid by UPI\n🧾 Booking ref: ${data.bookingId}\n\nPlease check my payment and ID. Thank you!`;return 'https://wa.me/'+data.hostWhatsapp.replace(/\D/g,'')+'?text='+encodeURIComponent(text)},[data,nights]);
 
  function open(key:AppKey){setApp(key);setError('');setBack(false);setStep('waiting');if(platform!=='desktop')window.location.href=APPS[key].scheme[platform==='ios'?'ios':'android']+params}
- async function paid(){if(busy)return;setBusy('paid');setError('');try{const {ok,status,d}=await post({paid:true});if(ok){setStep('review');remember(null);onChange?.();return}if(status===410||(status===409&&/cancel|Time ran out/i.test(d.error||''))){setStep('expired');onChange?.();return}setError(d.error||'Could not reach Gomzo. Check your internet and tap again.')}catch{setError('Could not reach Gomzo. Check your internet and tap again.')}finally{setBusy('')}}
+ async function paid(){if(busy)return;setBusy('paid');setError('');try{if(!utrOk){setError('Enter the UTR / UPI reference number from your payment app.');return}const {ok,status,d}=await post({paid:true,utr:utrClean});if(ok){setStep('review');remember(null);onChange?.();return}if(status===410||(status===409&&/cancel|Time ran out/i.test(d.error||''))){setStep('expired');onChange?.();return}setError(d.error||'Could not reach Gomzo. Check your internet and tap again.')}catch{setError('Could not reach Gomzo. Check your internet and tap again.')}finally{setBusy('')}}
  async function cancel(){if(busy)return;setBusy('cancel');try{await post({action:'cancel'})}catch{}remember(null);onChange?.();setBusy('');onClose()}
  function close(){if(step==='review'||step==='expired')remember(null);onClose()}
  async function copy(){try{await navigator.clipboard.writeText(data.upiId);setCopied(true);setTimeout(()=>setCopied(false),1600)}catch{}}
@@ -111,7 +113,12 @@ export function PayFlow({data,onClose,onBookings,onChange}:{data:PayFlowData;onC
   <button type="button" className="pf-upi-id" onClick={copy}><span>Pay to {data.payee}<b>{data.upiId}</b></span><em>{copied?<><Check size={15}/>Copied</>:<><Copy size={15}/>Copy</>}</em></button>
  </div>;
 
- const paidButton=<button type="button" className={'primary pf-paid'+(back?' pf-nudge':'')} disabled={!!busy} onClick={paid}>{busy==='paid'?<><span className="pf-spin" aria-hidden="true"/>Checking…</>:<><Check size={18}/>Yes, I’ve paid</>}</button>;
+ const utrBox=<div className={'pf-utr'+(utrOk?' ok':'')}>
+  <label htmlFor={'pf-utr-'+data.bookingId}>UTR / UPI reference number</label>
+  <div className="pf-utr-field"><input id={'pf-utr-'+data.bookingId} value={utr} onChange={e=>{setUtr(e.target.value.toUpperCase());setError('')}} onKeyDown={e=>{if(e.key==='Enter'&&utrOk)void paid()}} inputMode="text" autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} maxLength={40} placeholder="e.g. 412345678901"/>{utrOk&&<span className="pf-utr-tick" aria-hidden="true"><Check size={16}/></span>}</div>
+  <small>{utrOk?'Looks good. Tap the button below.':'Copy the 12-digit UTR / transaction ID from the payment-successful screen in your UPI app.'}</small>
+ </div>;
+ const paidButton=<button type="button" className={'primary pf-paid'+(back&&utrOk?' pf-nudge':'')+(utrOk?'':' pf-locked')} disabled={!!busy||!utrOk} onClick={paid}>{busy==='paid'?<><span className="pf-spin" aria-hidden="true"/>Checking…</>:<><Check size={18}/>Yes, I’ve paid</>}</button>;
 
  let body:React.ReactNode;
  if(step==='choose'&&!desktop)body=<div className="pf-step" key="choose">
@@ -119,14 +126,15 @@ export function PayFlow({data,onClose,onBookings,onChange}:{data:PayFlowData;onC
   <p className="pf-lead">Pick your UPI app. It opens with {money(data.amount)} already filled in.</p>
   <div className="pf-apps">{apps.map((k,i)=><button type="button" key={k} className="pf-app" style={{'--i':i} as React.CSSProperties} onClick={()=>open(k)}><AppMark app={k}/><span><b>{APPS[k].name}</b><small>{k==='other'?'BHIM, CRED, bank apps…':'Opens the app'}</small></span><ChevronRight size={18}/></button>)}</div>
   <button type="button" className={'pf-app pf-app-qr'+(showQr?' open':'')} style={{'--i':apps.length} as React.CSSProperties} onClick={()=>setShowQr(v=>!v)} aria-expanded={showQr}><span className="pf-mark pf-mark-qr"><QrCode size={20}/></span><span><b>Show QR code</b><small>Pay from another phone</small></span><ChevronRight size={18}/></button>
-  {showQr&&<div className="pf-qr-wrap">{qr}{paidButton}</div>}
+  {showQr&&<div className="pf-qr-wrap">{qr}{utrBox}{error&&<p className="error" role="alert">{error}</p>}{paidButton}</div>}
   <p className="pf-hint"><ShieldCheck size={15}/><span>After paying, tap <b>Done</b> in your app to come back here.</span></p>
   <button type="button" className="text-button pf-cancel" disabled={!!busy} onClick={cancel}>{busy==='cancel'?'Cancelling…':'Cancel booking'}</button>
  </div>;
  else if(live&&desktop)body=<div className="pf-step" key="desktop">
   <h2>Scan to pay</h2>
-  <p className="pf-lead">Open any UPI app on your phone and scan. When it shows payment successful, come back and tap the button.</p>
+  <p className="pf-lead">Open any UPI app on your phone and scan. When it shows payment successful, enter the UTR below and confirm.</p>
   {qr}
+  {utrBox}
   {error&&<p className="error" role="alert">{error}</p>}
   {paidButton}
   <button type="button" className="text-button pf-cancel" disabled={!!busy} onClick={cancel}>{busy==='cancel'?'Cancelling…':'Cancel booking'}</button>
@@ -134,8 +142,9 @@ export function PayFlow({data,onClose,onBookings,onChange}:{data:PayFlowData;onC
  else if(step==='waiting')body=<div className="pf-step pf-wait" key="wait">
   <TimerRing left={left}>{app&&<span className="pf-ring-app"><AppMark app={app} size={40}/></span>}</TimerRing>
   <h2>{back?'Did your payment go through?':`Finish paying in ${app?APPS[app].name:'your UPI app'}`}</h2>
-  <p className="pf-lead">Pay <b>{money(data.amount)}</b>, then tap <b>Done</b> in the app. Back here, tap the button below before the timer ends.</p>
-  <ol className="pf-guide"><li className="done"><Check size={13}/>App opened</li><li className={back?'done':'now'}>{back?<Check size={13}/>:<span className="pf-dots"><i/><i/><i/></span>}Pay &amp; tap Done</li><li className={back?'now':''}><span className="pf-num">3</span>Tap “Yes, I’ve paid”</li></ol>
+  <p className="pf-lead">Pay <b>{money(data.amount)}</b> and tap <b>Done</b> in the app. Back here, enter the UTR and confirm before the timer ends.</p>
+  <ol className="pf-guide"><li className="done"><Check size={13}/>App opened</li><li className={back?'done':'now'}>{back?<Check size={13}/>:<span className="pf-dots"><i/><i/><i/></span>}Pay &amp; tap Done</li><li className={back?'now':''}><span className="pf-num">3</span>Enter UTR &amp; confirm</li></ol>
+  {utrBox}
   {error&&<p className="error" role="alert">{error}</p>}
   {paidButton}
   <div className="pf-row">{app&&<button type="button" className="outline" disabled={!!busy} onClick={()=>open(app)}><RotateCcw size={15}/>Open {APPS[app].name} again</button>}<button type="button" className="outline" disabled={!!busy} onClick={()=>{setStep('choose');setBack(false)}}>Another app</button></div>
