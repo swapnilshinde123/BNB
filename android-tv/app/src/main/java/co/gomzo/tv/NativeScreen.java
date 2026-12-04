@@ -256,6 +256,9 @@ final class NativeScreen extends FrameLayout {
     private void refresh() {
         if (demo) return;
         ui.removeCallbacks(refreshTask);
+        lastAttempt = android.os.SystemClock.elapsedRealtime();
+        ui.removeCallbacks(watchdog);
+        ui.postDelayed(watchdog, WATCHDOG_MS);
         final String t = token();
         if (t == null) { startPairing(); return; }
         io.execute(() -> {
@@ -280,6 +283,45 @@ final class NativeScreen extends FrameLayout {
         });
     }
     private final Runnable refreshTask = this::refresh;
+
+    // ---------- staying up to date ----------
+    // The screen refreshes every minute. On a 512 MB TV the app can be paused, the TV can sleep or lose Wi-Fi,
+    // so it also refreshes straight away when it comes back, and a watchdog restarts the loop if it ever stalls.
+    private static final int WATCHDOG_MS = 5 * 60 * 1000;
+    private long lastAttempt;
+    private final Runnable watchdog = () -> {
+        if (destroyed) return;
+        if (android.os.SystemClock.elapsedRealtime() - lastAttempt > 2 * REFRESH_MS) wake();
+        else { ui.removeCallbacks(this.watchdog); ui.postDelayed(this.watchdog, WATCHDOG_MS); }
+    };
+
+    /** Refresh now (app resumed, TV woke up, internet came back). Ignored if a refresh ran in the last 10 seconds. */
+    void wake() {
+        if (destroyed || demo || token() == null) return;
+        if (android.os.SystemClock.elapsedRealtime() - lastAttempt < 10000) return;
+        refresh();
+    }
+
+    private final android.content.BroadcastReceiver wakeReceiver = new android.content.BroadcastReceiver() {
+        @Override public void onReceive(Context c, android.content.Intent i) {
+            if (android.net.ConnectivityManager.CONNECTIVITY_ACTION.equals(i.getAction()) && i.getBooleanExtra(android.net.ConnectivityManager.EXTRA_NO_CONNECTIVITY, false)) return;
+            ui.postDelayed(NativeScreen.this::wake, 3000);
+        }
+    };
+
+    @Override protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        android.content.IntentFilter f = new android.content.IntentFilter();
+        f.addAction(android.net.ConnectivityManager.CONNECTIVITY_ACTION);
+        f.addAction(android.content.Intent.ACTION_SCREEN_ON);
+        f.addAction(android.content.Intent.ACTION_USER_PRESENT);
+        try { getContext().registerReceiver(wakeReceiver, f); } catch (Exception ignored) { }
+    }
+
+    @Override protected void onDetachedFromWindow() {
+        try { getContext().unregisterReceiver(wakeReceiver); } catch (Exception ignored) { }
+        super.onDetachedFromWindow();
+    }
 
     /** Downloads and decodes the first photo once (it rarely changes), sized for a 540px strip, in RGB_565 to halve memory. */
     private void loadPhoto(JSONObject s) {

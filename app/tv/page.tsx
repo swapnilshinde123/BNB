@@ -53,7 +53,12 @@ export default function TvPage() {
     if (!token) return;
     refresh(token);
     const t = setInterval(() => refresh(token), REFRESH_MS);
-    return () => clearInterval(t);
+    // Catch up straight away when the TV wakes, the page comes back to the front, or the internet returns.
+    const now = () => { if (document.visibilityState !== "hidden") refresh(token); };
+    document.addEventListener("visibilitychange", now);
+    window.addEventListener("online", now);
+    window.addEventListener("focus", now);
+    return () => { clearInterval(t); document.removeEventListener("visibilitychange", now); window.removeEventListener("online", now); window.removeEventListener("focus", now); };
   }, [token, refresh]);
 
   const startPairing = useCallback(async () => {

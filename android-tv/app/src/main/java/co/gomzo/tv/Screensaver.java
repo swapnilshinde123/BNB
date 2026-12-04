@@ -94,6 +94,24 @@ final class Screensaver {
             Intent i = new Intent(action);
             if (pm.resolveActivity(i, 0) != null) return i;
         }
+        // Android TV Settings (and many TV makers' copies of it) has a screensaver screen without that shortcut:
+        // look for an exported "Daydream" / "Screensaver" screen inside the TV's own Settings apps.
+        List<String> settingsApps = new ArrayList<>();
+        settingsApps.add("com.android.tv.settings");
+        for (ResolveInfo ri : pm.queryIntentActivities(new Intent(Settings.ACTION_SETTINGS), 0)) if (ri.activityInfo != null && !settingsApps.contains(ri.activityInfo.packageName)) settingsApps.add(ri.activityInfo.packageName);
+        for (String pkg : settingsApps) {
+            try {
+                android.content.pm.ActivityInfo[] acts = pm.getPackageInfo(pkg, PackageManager.GET_ACTIVITIES).activities;
+                if (acts == null) continue;
+                android.content.pm.ActivityInfo best = null;
+                for (android.content.pm.ActivityInfo ai : acts) {
+                    if (!ai.exported || !ai.enabled) continue;
+                    String n = ai.name.toLowerCase(java.util.Locale.ROOT);
+                    if (n.contains("daydream") || n.contains("screensaver") || n.endsWith("dreamsettings") || n.contains("dreamactivity")) { if (best == null || n.length() < best.name.length()) best = ai; }
+                }
+                if (best != null) return new Intent().setClassName(best.packageName, best.name);
+            } catch (Exception ignored) { }
+        }
         return null;
     }
 

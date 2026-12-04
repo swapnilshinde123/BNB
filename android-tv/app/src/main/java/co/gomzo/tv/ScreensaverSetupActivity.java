@@ -58,7 +58,7 @@ public class ScreensaverSetupActivity extends Activity {
     private View build() {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.HORIZONTAL);
-        root.setPadding(110, 84, 110, 72);
+        root.setPadding(110, 70, 110, 60);
         root.setBackgroundColor(BG);
 
         LinearLayout left = column();
@@ -66,14 +66,11 @@ public class ScreensaverSetupActivity extends Activity {
         logo.setImageResource(R.drawable.gomzo_wordmark); logo.setAdjustViewBounds(true);
         logo.setPadding(22, 12, 22, 12);
         GradientDrawable lb = new GradientDrawable(); lb.setColor(TEXT); lb.setCornerRadius(16); logo.setBackground(lb);
-        left.addView(logo, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, 70));
-        left.addView(text("Gomzo TV as the TV’s screensaver", 54, TEXT, bold), margin(36));
-        left.addView(text("When the TV is idle, Android shows the guest welcome screen by itself, even when this app is closed. Set it once here.", 26, MUTED, regular), margin(14));
-        checks = column();
-        left.addView(checks, margin(34));
-        message = text("", 25, ACCENT, semibold);
-        left.addView(message, margin(22));
+        left.addView(logo, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, 58));
+        left.addView(text("Gomzo TV as the TV’s screensaver", 48, TEXT, bold), margin(28));
+        left.addView(text("When the TV is idle, Android shows the guest welcome screen by itself, even with this app closed. Set it once here.", 23, MUTED, regular), margin(10));
 
+        // Actions first, so the remote lands on "Set as default screensaver".
         LinearLayout row1 = row(), row2 = row();
         setButton = button("Set as default screensaver", v -> setDefault());
         testButton = button("Test screensaver now", v -> test());
@@ -82,14 +79,18 @@ public class ScreensaverSetupActivity extends Activity {
         row1.addView(setButton); row1.addView(testButton, gap());
         row2.addView(timeoutButton); row2.addView(done, gap());
         left.addView(row1, margin(30));
-        left.addView(row2, margin(18));
+        left.addView(row2, margin(16));
+        message = text("", 22, ACCENT, semibold);
+        left.addView(message, fill(18));
+        checks = column();
+        left.addView(checks, fill(22));
 
         LinearLayout right = column();
         right.setPadding(40, 36, 40, 36);
         GradientDrawable cb = new GradientDrawable(); cb.setColor(CARD); cb.setCornerRadius(28); cb.setStroke(2, 0x26FFFFFF); right.setBackground(cb);
         right.addView(text("Set up from a computer (ADB)", 32, TEXT, semibold));
         right.addView(text("Only needed if this TV has no screensaver menu. On the TV turn on Developer options → USB / network debugging, then run once:", 21, MUTED, regular), margin(12));
-        TextView cmds = text(Screensaver.adbCommands(this), 18, TEXT, Typeface.MONOSPACE);
+        TextView cmds = text(Screensaver.adbCommands(this), 17, TEXT, Typeface.MONOSPACE);
         cmds.setLineSpacing(8, 1f);
         cmds.setPadding(22, 18, 22, 18);
         GradientDrawable kb = new GradientDrawable(); kb.setColor(0x33000000); kb.setCornerRadius(14); cmds.setBackground(kb);
@@ -163,21 +164,21 @@ public class ScreensaverSetupActivity extends Activity {
     private void check(boolean ok, String label, String hint) {
         LinearLayout r = row();
         r.setGravity(Gravity.TOP);
-        TextView mark = text(ok ? "✓" : "✕", 28, ok ? OK : BAD, bold);
+        TextView mark = text(ok ? "✓" : "✕", 25, ok ? OK : BAD, bold);
         mark.setGravity(Gravity.CENTER);
         r.addView(mark, new LinearLayout.LayoutParams(46, ViewGroup.LayoutParams.WRAP_CONTENT));
         LinearLayout col = column();
-        col.addView(text(label, 27, TEXT, semibold));
-        if (hint != null) col.addView(text(hint, 21, MUTED, regular), margin(4));
+        col.addView(text(label, 24, TEXT, semibold));
+        if (hint != null) col.addView(text(hint, 19, MUTED, regular), margin(2));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f); lp.leftMargin = 10;
         r.addView(col, lp);
-        checks.addView(r, margin(checks.getChildCount() == 0 ? 0 : 14));
+        checks.addView(r, fill(checks.getChildCount() == 0 ? 0 : 10));
     }
 
     private TextView button(String label, View.OnClickListener click) {
-        final TextView b = text(label, 25, TEXT, semibold);
+        final TextView b = text(label, 23, TEXT, semibold);
         b.setFocusable(true); b.setFocusableInTouchMode(true); b.setClickable(true);
-        b.setPadding(36, 18, 36, 18);
+        b.setPadding(30, 15, 30, 15);
         final GradientDrawable bg = new GradientDrawable(); bg.setCornerRadius(16);
         View.OnFocusChangeListener f = (v, has) -> {
             bg.setColor(has ? ACCENT : 0x14FFFFFF);
@@ -200,6 +201,7 @@ public class ScreensaverSetupActivity extends Activity {
     private LinearLayout column() { LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); return l; }
     private LinearLayout row() { LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.HORIZONTAL); return l; }
     private static LinearLayout.LayoutParams margin(int top) { LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT); p.topMargin = top; return p; }
+    private static LinearLayout.LayoutParams fill(int top) { LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT); p.topMargin = top; return p; }
     private static LinearLayout.LayoutParams gap() { LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT); p.leftMargin = 22; return p; }
     private static String minutes(int ms) { int m = Math.round(ms / 60000f); return m >= 60 && m % 60 == 0 ? (m / 60) + (m == 60 ? " hour" : " hours") : m + (m == 1 ? " minute" : " minutes"); }
     private String nice(String component) {

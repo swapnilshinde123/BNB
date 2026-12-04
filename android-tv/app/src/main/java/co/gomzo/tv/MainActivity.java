@@ -48,7 +48,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    @Override protected void onResume() { super.onResume(); if (web != null) { web.onResume(); web.reload(); } }
+    @Override protected void onResume() { super.onResume(); if (web != null) { web.onResume(); web.reload(); } if (nativeScreen != null) nativeScreen.wake(); }
     @Override protected void onPause() {
         if (web != null) { web.onPause(); if (Build.VERSION.SDK_INT >= 21) android.webkit.CookieManager.getInstance().flush(); }
         super.onPause();
