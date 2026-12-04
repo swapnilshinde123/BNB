@@ -84,10 +84,11 @@ jobs:
             adb shell pm list packages | grep -i webview > results/webview-packages.txt || true
             for p in com.android.webview com.google.android.webview; do adb shell pm disable-user --user 0 $p || true; done
             adb shell pm list packages -d > results/disabled-packages.txt || true
-            # USB-style install: copy the APK to storage and install it from there, like a file manager does.
+            # USB-style install: copy the APK onto the TV and install the copy with the TV's own package manager.
+            # (Android 9 won't let pm read /sdcard directly, so the copy goes to /data/local/tmp like adb install does.)
             adb install -r public/downloads/gomzo-tv.apk > results/install-0-previous-build.txt 2>&1 || true
-            adb push apks/gomzo-tv-aosp.apk /sdcard/Download/gomzo-tv-aosp.apk
-            adb shell pm install -r /sdcard/Download/gomzo-tv-aosp.apk > results/install-1-aosp-from-storage.txt 2>&1
+            adb push apks/gomzo-tv-aosp.apk /data/local/tmp/gomzo-tv-aosp.apk
+            adb shell pm install -r /data/local/tmp/gomzo-tv-aosp.apk > results/install-1-aosp-from-storage.txt 2>&1 || { cat results/install-1-aosp-from-storage.txt; exit 1; }
             adb shell pm list packages | grep gomzo > results/installed-packages.txt
             adb install -r apks/gomzo-tv.apk > results/install-2-standard-over-previous.txt 2>&1 || true
             adb logcat -c
@@ -105,6 +106,21 @@ jobs:
             adb shell dumpsys meminfo co.gomzo.tv.aosp > results/meminfo-welcome.txt
             adb shell input keyevent KEYCODE_BACK; sleep 2
             adb shell dumpsys activity activities | grep -c co.gomzo.tv.aosp > results/after-back-activities.txt || true
+            # Screensaver: the app makes itself the TV's screensaver, the TV is left idle, and Android must start Gomzo TV.
+            adb shell pm grant co.gomzo.tv.aosp android.permission.WRITE_SECURE_SETTINGS
+            adb shell am start -W -n co.gomzo.tv.aosp/co.gomzo.tv.MainActivity > /dev/null
+            sleep 10
+            { echo -n "components="; adb shell settings get secure screensaver_components; echo -n "enabled="; adb shell settings get secure screensaver_enabled; echo -n "on_sleep="; adb shell settings get secure screensaver_activate_on_sleep; } > results/screensaver-settings.txt
+            adb shell input keyevent KEYCODE_HOME; sleep 2
+            adb shell svc power stayon false
+            adb shell settings put system screen_off_timeout 15000
+            sleep 40
+            adb shell dumpsys dreams > results/screensaver-dreams.txt
+            adb exec-out screencap -p > results/5-screensaver-after-idle.png
+            adb shell dumpsys meminfo co.gomzo.tv.aosp > results/meminfo-screensaver.txt
+            grep -q "co.gomzo.tv.aosp/co.gomzo.tv.GomzoDream" results/screensaver-settings.txt || { echo "Screensaver was not set"; cat results/screensaver-settings.txt; exit 1; }
+            grep -qi "gomzo" results/screensaver-dreams.txt || { echo "Gomzo TV screensaver did not start"; cat results/screensaver-dreams.txt; exit 1; }
+            adb shell input keyevent KEYCODE_WAKEUP; adb shell settings put system screen_off_timeout 1800000; sleep 2
             adb uninstall co.gomzo.tv > /dev/null 2>&1 || true
             adb install -r apks/gomzo-tv.apk > results/install-3-standard-clean.txt 2>&1
             adb shell am start -W -n co.gomzo.tv/.MainActivity > results/start-standard.txt
