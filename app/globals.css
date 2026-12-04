@@ -266,3 +266,7 @@ html,body{overflow-x:clip}
 .home-skeleton i{display:block;aspect-ratio:4/3;border-radius:16px;background:linear-gradient(90deg,#ece9e1 0%,#f6f4ef 50%,#ece9e1 100%) 0 0/200% 100%;animation:homeSk 1.3s linear infinite}
 .home-skeleton b{display:block;height:13px;width:70%;border-radius:6px;background:#ece9e1}.home-skeleton b+b{width:40%}
 @keyframes homeSk{to{background-position:-200% 0}}
+/* Radix dropdowns lock scrolling by setting overflow:hidden on <body>. That turns <body> into the scroll
+   container and breaks position:sticky (the host sidebar jumped away). Lock scrolling on <html> instead. */
+html:has(body[data-scroll-locked]){overflow:hidden}
+body[data-scroll-locked]{overflow:visible!important}
