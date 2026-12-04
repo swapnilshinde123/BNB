@@ -24,7 +24,7 @@ import java.util.Locale;
  * What this TV is and what it allows, read at runtime (nothing is hard-coded to a brand, launcher or model).
  * Used by the settings screen, the activation-mode recommendation and the support report.
  */
-final class DeviceInfo {
+final class DeviceCompatibilityManager {
     String manufacturer, brand, model, device, board, hardware, firmware, fingerprint, abis, launcher, launcherLabel;
     int api; String release;
     long ramMb, freeStorageMb; boolean lowRam;
@@ -35,8 +35,8 @@ final class DeviceInfo {
     int screenTimeoutMs;
     OemAdapter adapter;
 
-    static DeviceInfo read(Context c) {
-        DeviceInfo d = new DeviceInfo();
+    static DeviceCompatibilityManager read(Context c) {
+        DeviceCompatibilityManager d = new DeviceCompatibilityManager();
         PackageManager pm = c.getPackageManager();
         d.manufacturer = Build.MANUFACTURER; d.brand = Build.BRAND; d.model = Build.MODEL; d.device = Build.DEVICE;
         d.board = Build.BOARD; d.hardware = Build.HARDWARE; d.firmware = Build.DISPLAY; d.fingerprint = Build.FINGERPRINT;
@@ -73,7 +73,7 @@ final class DeviceInfo {
         d.dreamOnIdle = r.onSleep; d.dreamMenu = r.hasMenu; d.screenTimeoutMs = r.timeoutMs;
         d.canWriteSecure = r.canWriteSecure; d.canWriteTimeout = r.canWriteTimeout;
 
-        d.accessibilityMenu = pm.resolveActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS), 0) != null;
+        d.accessibilityMenu = Screensaver.accessibilityIntent(c) != null;
         d.idleServiceEnabled = IdleWatchService.isEnabled(c);
         d.adapter = OemAdapter.detect(c, d);
         return d;
@@ -83,13 +83,22 @@ final class DeviceInfo {
     String platform() { return adapter.name(); }
 
     /** The best way to start the screensaver automatically on this TV, from what it supports. */
-    SaverSettings.Mode recommended(Context c) {
-        boolean systemOk = dreamsSupported && dreamListed && adapter.systemScreensaverStartsByItself()
-            && !SaverSettings.systemAutoFailed(c);
-        if (systemOk) return SaverSettings.Mode.SYSTEM;
-        if (adapter.idleDetectionAllowed()) return SaverSettings.Mode.IDLE;
-        return SaverSettings.Mode.MANUAL;
+    PersistentSettingsManager.Mode recommended(Context c) {
+        if (nativeAutomatic(c)) return PersistentSettingsManager.Mode.SYSTEM;
+        if (compatibilityPossible()) return PersistentSettingsManager.Mode.IDLE;
+        return PersistentSettingsManager.Mode.MANUAL;
     }
+
+    /** Android's own screensaver can be selected here and is expected to start by itself. */
+    boolean nativeAutomatic(Context c) {
+        return dreamsSupported && dreamListed && (dreamMenu || dreamSelected) && adapter.systemScreensaverStartsByItself() && !PersistentSettingsManager.systemAutoFailed(c);
+    }
+
+    /** Idle detection is already allowed, or the host can allow it on the TV itself (no computer needed). */
+    boolean compatibilityPossible() { return adapter.idleDetectionAllowed() && (idleServiceEnabled || accessibilityMenu); }
+
+    /** Whether this TV can show Gomzo by itself when idle, root-free and without a computer. */
+    boolean automaticSupported(Context c) { return nativeAutomatic(c) || compatibilityPossible(); }
 
     /** Plain-text report for support and the compatibility screen. */
     String report(Context c) {

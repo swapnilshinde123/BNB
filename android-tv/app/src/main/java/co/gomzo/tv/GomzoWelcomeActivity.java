@@ -14,7 +14,7 @@ import android.view.WindowManager;
  * Any remote button closes it and returns to what was on screen. It does not keep the screen awake, so the
  * TV's own standby / energy-saving timer still applies.
  */
-public class ScreensaverActivity extends Activity {
+public class GomzoWelcomeActivity extends Activity {
     private NativeScreen screen;
     private android.webkit.WebView web;
 

@@ -57,7 +57,6 @@ final class Screensaver {
             Settings.Secure.putInt(c.getContentResolver(), "screensaver_enabled", 1);
             Settings.Secure.putInt(c.getContentResolver(), "screensaver_activate_on_sleep", 1);
             Settings.Secure.putInt(c.getContentResolver(), "screensaver_activate_on_dock", 1);
-            ensureIdleTimeout(c);
             return true;
         } catch (SecurityException e) { return false; }
     }
@@ -77,27 +76,38 @@ final class Screensaver {
         try { return Settings.System.putInt(c.getContentResolver(), Settings.System.SCREEN_OFF_TIMEOUT, ms); } catch (Exception e) { return false; }
     }
 
-    /** Called when the app opens: set up silently where allowed, otherwise show the setup screen (at most once a day). */
+    /** First time the app opens (and not yet set up): show the screensaver settings once. Never changes anything itself. */
     static void ensure(Activity a) {
-        if (isActive(a)) { trySetAutomatically(a); return; }
-        if (trySetAutomatically(a)) return;
         SharedPreferences p = Native.prefs(a);
-        if (System.currentTimeMillis() - p.getLong("setup_shown_at", 0) < 24L * 3600 * 1000) return;
-        p.edit().putLong("setup_shown_at", System.currentTimeMillis()).apply();
+        if (p.getBoolean("setup_shown", false) || isActive(a) || IdleWatchService.isEnabled(a)) return;
+        p.edit().putBoolean("setup_shown", true).apply();
         a.startActivity(new Intent(a, ScreensaverSetupActivity.class));
     }
 
     /** The TV's own screensaver picker, if this firmware has one. */
     static Intent settingsIntent(Context c) {
+        return findSettingsScreen(c, new String[]{Settings.ACTION_DREAM_SETTINGS, "android.settings.SCREENSAVER_SETTINGS", "com.android.tv.settings.DAYDREAM_SETTINGS"},
+            new String[]{"daydream", "screensaver", "dreamsettings", "dreamactivity"});
+    }
+
+    /** The TV's Accessibility screen (where the host allows idle detection), if this firmware has one. */
+    static Intent accessibilityIntent(Context c) {
+        return findSettingsScreen(c, new String[]{Settings.ACTION_ACCESSIBILITY_SETTINGS}, new String[]{"accessibilitysettings", "accessibilityactivity", "accessibility"});
+    }
+
+    /**
+     * A screen of the TV's own Settings app: the standard shortcut if it exists, otherwise an exported Settings
+     * screen whose name matches (Android TV Settings and many makers' copies of it have no shortcut).
+     */
+    static Intent findSettingsScreen(Context c, String[] actions, String[] names) {
         PackageManager pm = c.getPackageManager();
-        for (String action : new String[]{Settings.ACTION_DREAM_SETTINGS, "android.settings.SCREENSAVER_SETTINGS", "com.android.tv.settings.DAYDREAM_SETTINGS"}) {
+        for (String action : actions) {
             Intent i = new Intent(action);
             if (pm.resolveActivity(i, 0) != null) return i;
         }
-        // Android TV Settings (and many TV makers' copies of it) has a screensaver screen without that shortcut:
-        // look for an exported "Daydream" / "Screensaver" screen inside the TV's own Settings apps.
         List<String> settingsApps = new ArrayList<>();
         settingsApps.add("com.android.tv.settings");
+        settingsApps.add("com.android.settings");
         for (ResolveInfo ri : pm.queryIntentActivities(new Intent(Settings.ACTION_SETTINGS), 0)) if (ri.activityInfo != null && !settingsApps.contains(ri.activityInfo.packageName)) settingsApps.add(ri.activityInfo.packageName);
         for (String pkg : settingsApps) {
             try {
@@ -105,9 +115,9 @@ final class Screensaver {
                 if (acts == null) continue;
                 android.content.pm.ActivityInfo best = null;
                 for (android.content.pm.ActivityInfo ai : acts) {
-                    if (!ai.exported || !ai.enabled) continue;
+                    if (!ai.exported || !ai.enabled || ai.permission != null) continue;
                     String n = ai.name.toLowerCase(java.util.Locale.ROOT);
-                    if (n.contains("daydream") || n.contains("screensaver") || n.endsWith("dreamsettings") || n.contains("dreamactivity")) { if (best == null || n.length() < best.name.length()) best = ai; }
+                    for (String k : names) if (n.contains(k)) { if (best == null || n.length() < best.name.length()) best = ai; break; }
                 }
                 if (best != null) return new Intent().setClassName(best.packageName, best.name);
             } catch (Exception ignored) { }

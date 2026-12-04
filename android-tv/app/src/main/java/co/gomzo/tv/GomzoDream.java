@@ -19,7 +19,7 @@ public class GomzoDream extends DreamService {
         setInteractive(false);   // any remote key press wakes the TV as usual
         setFullscreen(true);
         setScreenBright(true);
-        SaverSettings.markDreamStarted(this);   // lets idle detection tell whether Android starts screensavers by itself
+        PersistentSettingsManager.markDreamStarted(this);   // lets idle detection tell whether Android starts screensavers by itself
         View v;
         if (BuildConfig.NATIVE_ONLY || Native.needsNative(this)) v = nativeScreen = new NativeScreen(this, true);
         else v = web = Screen.create(this);

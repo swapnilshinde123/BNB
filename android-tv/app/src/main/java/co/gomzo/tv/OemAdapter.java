@@ -17,11 +17,11 @@ abstract class OemAdapter {
     /** Extra, platform-specific troubleshooting lines for the host. */
     String notes() { return ""; }
 
-    static OemAdapter detect(Context c, DeviceInfo d) {
-        String all = DeviceInfo.lower(d.manufacturer + " " + d.brand + " " + d.model + " " + d.board + " " + d.hardware + " " + d.firmware + " " + d.fingerprint + " " + d.launcher);
+    static OemAdapter detect(Context c, DeviceCompatibilityManager d) {
+        String all = DeviceCompatibilityManager.lower(d.manufacturer + " " + d.brand + " " + d.model + " " + d.board + " " + d.hardware + " " + d.firmware + " " + d.fingerprint + " " + d.launcher);
         if (d.fireTv) return new FireTv();
-        if (all.contains("cvte") || all.contains("starkos") || DeviceInfo.lower(d.launcher).startsWith("com.cvte.")) return new CvteStarkos();
-        if (DeviceInfo.lower(d.launcher).startsWith("com.mitv.") || all.contains("patchwall")) return new XiaomiPatchWall();
+        if (all.contains("cvte") || all.contains("starkos") || DeviceCompatibilityManager.lower(d.launcher).startsWith("com.cvte.")) return new CvteStarkos();
+        if (DeviceCompatibilityManager.lower(d.launcher).startsWith("com.mitv.") || all.contains("patchwall")) return new XiaomiPatchWall();
         if (d.googleTv) return new GoogleTv();
         return new Generic(d.leanback);
     }
@@ -37,11 +37,12 @@ abstract class OemAdapter {
     static final class CvteStarkos extends OemAdapter {
         String id() { return "cvte"; }
         String name() { return "CVTE STARKOS"; }
-        // Reported on a VU TV (Android 9, TP.SK529.PB818A): Gomzo TV's screensaver runs when started by hand,
-        // but the firmware never starts any screensaver by itself when the TV is idle.
+        // Reported on a VU TV (Android 9 AOSP, TP.SK529.PB818A, launcher com.cvte.tv.launcher.saturn): Gomzo TV's
+        // screensaver runs when started over ADB, but the firmware never starts it when idle (its own screensaver
+        // has a separate trigger), and the standard Screen saver and Accessibility settings screens are missing.
         @Override boolean systemScreensaverStartsByItself() { return false; }
         @Override String notes() {
-            return "This firmware does not start screensavers by itself. Use Idle detection: allow “Gomzo TV idle detection” in Settings → Accessibility (or with the ADB command), then Gomzo TV opens when the TV sits on the home screen.";
+            return "This firmware has its own screensaver and does not start third-party screensavers when idle. If its Settings has no Accessibility screen, automatic start is not available without a computer: open Gomzo TV and leave it on screen (Standalone). A technician can switch on idle detection once with ADB (below); nothing on the TV is modified.";
         }
     }
 

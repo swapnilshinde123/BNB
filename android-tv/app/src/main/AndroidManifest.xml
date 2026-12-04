@@ -1,13 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <!-- Only what the app uses (see android-tv/docs/SCREENSAVER.md, "Permission and security audit"). -->
+    <!-- Download the welcome screen and photo; notice when Wi-Fi comes back. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- "Auto start on boot" (off by default) and restoring settings after a power cut. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- "Welcome screen on TV power on / wake" (off by default): a small foreground service that waits for the TV to wake. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- Optional "Display over other apps": Android 10+ needs it to open the welcome screen after power-on / wake.
+         Only granted by the host in the TV's settings; never used to draw over other apps. -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-    <!-- Lets the app make itself the screensaver automatically. Android only grants this through adb (see README). -->
-    <!-- Screen timeout: lets the screensaver start on TVs set to never go idle (only changed when it is "Never"). -->
+    <!-- Optional, only when the host taps "Inactivity timeout" and allows "Modify system settings". -->
     <uses-permission android:name="android.permission.WRITE_SETTINGS" tools:ignore="ProtectedPermissions" />
+    <!-- Optional technician set-up only: Android never grants this to apps; only a person with a computer (adb) can. -->
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" tools:ignore="ProtectedPermissions" />
     <!-- Works on Android TV, Google TV, Fire TV and also phones/tablets/TV boxes without leanback. -->
     <uses-feature android:name="android.software.leanback" android:required="false" />
@@ -42,7 +49,7 @@
         <!-- Full-screen screensaver page: opened by idle detection (TVs that never start screensavers by
              themselves) and by "Preview screensaver". Own task, not in recents, any key closes it. -->
         <activity
-            android:name=".ScreensaverActivity"
+            android:name=".GomzoWelcomeActivity"
             android:exported="false"
             android:excludeFromRecents="true"
             android:noHistory="true"
@@ -85,10 +92,21 @@
             </intent-filter>
             <meta-data android:name="android.service.dream" android:resource="@xml/dream" />
         </service>
-        <receiver android:name=".BootReceiver" android:exported="true">
+        <!-- Welcome screen on TV power-on / wake. Started only when the host switches that on. -->
+        <service
+            android:name=".GomzoWakeService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Shows the host-configured guest welcome screen when the TV is switched on or wakes from standby." />
+        </service>
+        <receiver android:name=".GomzoBootReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
     </application>

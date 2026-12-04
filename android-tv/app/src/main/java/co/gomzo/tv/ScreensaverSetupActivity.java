@@ -31,7 +31,7 @@ public class ScreensaverSetupActivity extends Activity {
     private static final int W = 1920, H = 1080;
     private static final int BG = 0xFF1C2B23, CARD = 0x14FFFFFF, TEXT = 0xFFF6F2E9, MUTED = 0xFFB9C4B4, ACCENT = 0xFFE98A62, OK = 0xFF7FD69A, BAD = 0xFFF2B56B;
     private Typeface regular, semibold, bold;
-    private DeviceInfo d;
+    private DeviceCompatibilityManager d;
     private LinearLayout list, detail;
     private TextView message;
     private String focusKey = "compat";
@@ -62,10 +62,13 @@ public class ScreensaverSetupActivity extends Activity {
      */
     private void applyExtras(Intent in) {
         if (in == null) return;
-        if (in.hasExtra("ss_mode")) { try { SaverSettings.setMode(this, SaverSettings.Mode.valueOf(in.getStringExtra("ss_mode"))); } catch (Exception ignored) { } }
-        if (in.hasExtra("ss_idle_min")) { int m = in.getIntExtra("ss_idle_min", 10); for (int t : SaverSettings.TIMEOUTS) if (t == m) SaverSettings.setIdleMinutes(this, m); }
-        if (in.hasExtra("ss_autostart")) SaverSettings.setAutoStart(this, in.getBooleanExtra("ss_autostart", false));
-        if (in.hasExtra("ss_enabled")) SaverSettings.setEnabled(this, in.getBooleanExtra("ss_enabled", true));
+        if (in.hasExtra("ss_mode")) { try { PersistentSettingsManager.setMode(this, PersistentSettingsManager.Mode.valueOf(in.getStringExtra("ss_mode"))); } catch (Exception ignored) { } }
+        if (in.hasExtra("ss_idle_min")) { int m = in.getIntExtra("ss_idle_min", 10); for (int t : PersistentSettingsManager.TIMEOUTS) if (t == m) PersistentSettingsManager.setIdleMinutes(this, m); }
+        if (in.hasExtra("ss_autostart")) PersistentSettingsManager.setAutoStart(this, in.getBooleanExtra("ss_autostart", false));
+        if (in.hasExtra("ss_enabled")) PersistentSettingsManager.setEnabled(this, in.getBooleanExtra("ss_enabled", true));
+        if (in.hasExtra("ss_poweron")) PersistentSettingsManager.setWelcomeOnPowerOn(this, in.getBooleanExtra("ss_poweron", false));
+        if (in.hasExtra("ss_wake")) PersistentSettingsManager.setWelcomeOnWake(this, in.getBooleanExtra("ss_wake", false));
+        GomzoWakeService.sync(this);
     }
 
     @Override protected void onResume() { super.onResume(); render(); }
@@ -87,7 +90,11 @@ public class ScreensaverSetupActivity extends Activity {
         left.addView(head);
         left.addView(text("Show the guest welcome screen whenever the TV is idle. Gomzo TV picks the best way for this TV.", 22, MUTED, regular), margin(14));
         list = column();
-        left.addView(list, fill(26));
+        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+        scroll.setVerticalScrollBarEnabled(false);
+        scroll.addView(list, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f); sp.topMargin = 22;
+        left.addView(scroll, sp);
         message = text("", 21, ACCENT, semibold);
         left.addView(message, fill(16));
 
@@ -103,19 +110,22 @@ public class ScreensaverSetupActivity extends Activity {
 
     /** Re-reads the TV and rebuilds both columns, keeping the focused row. */
     private void render() {
-        d = DeviceInfo.read(this);
-        SaverSettings.Mode mode = SaverSettings.mode(this), rec = d.recommended(this), eff = SaverSettings.effective(this, d);
+        d = DeviceCompatibilityManager.read(this);
+        PersistentSettingsManager.Mode mode = PersistentSettingsManager.mode(this), rec = d.recommended(this), eff = PersistentSettingsManager.effective(this, d);
         list.removeAllViews();
-        item("enabled", "Enable screensaver", SaverSettings.enabled(this) ? "On" : "Off", () -> { SaverSettings.setEnabled(this, !SaverSettings.enabled(this)); say(SaverSettings.enabled(this) ? "Screensaver on." : "Screensaver off. Gomzo TV won’t open by itself."); });
-        item("mode", "Activation mode", mode == SaverSettings.Mode.AUTO ? "Recommended (" + rec.label + ")" : mode.label, this::cycleMode);
+        item("enabled", "Enable screensaver", PersistentSettingsManager.enabled(this) ? "On" : "Off", () -> { PersistentSettingsManager.setEnabled(this, !PersistentSettingsManager.enabled(this)); say(PersistentSettingsManager.enabled(this) ? "Screensaver on." : "Screensaver off. Gomzo TV won’t open by itself when idle."); });
+        item("mode", "Activation mode", mode == PersistentSettingsManager.Mode.AUTO ? "Recommended (" + rec.label + ")" : mode.label, this::cycleMode);
         item("default", "Set as default screensaver", d.dreamSelected ? "Selected ✓" : "Not selected", this::setDefault);
-        item("idle", "Idle detection permission", d.idleServiceEnabled ? "Allowed ✓" : "Not allowed", this::idlePermission);
-        item("timeout", "Inactivity timeout", SaverSettings.idleMinutes(this) + " min", this::cycleTimeout);
-        item("boot", "Auto start on boot", SaverSettings.autoStart(this) ? "On" : "Off", () -> { SaverSettings.setAutoStart(this, !SaverSettings.autoStart(this)); say(SaverSettings.autoStart(this) ? "Gomzo TV opens when the TV is switched on." : "Gomzo TV won’t open at power-on."); });
-        item("preview", "Preview screensaver", "", () -> startActivity(new Intent(this, ScreensaverActivity.class)));
+        item("timeout", "Inactivity timeout", PersistentSettingsManager.idleMinutes(this) + " min", this::cycleTimeout);
+        item("poweron", "Welcome screen on TV power on", PersistentSettingsManager.welcomeOnPowerOn(this) ? "On" : "Off", () -> toggleWelcome(true));
+        item("wake", "Welcome screen on TV wake", PersistentSettingsManager.welcomeOnWake(this) ? "On" : "Off", () -> toggleWelcome(false));
+        item("boot", "Auto start on boot", PersistentSettingsManager.autoStart(this) ? "On" : "Off", () -> { PersistentSettingsManager.setAutoStart(this, !PersistentSettingsManager.autoStart(this)); say(PersistentSettingsManager.autoStart(this) ? "Gomzo TV opens once when the TV is switched on." : "Gomzo TV won’t open at power-on."); });
+        item("perms", "Required permissions", permissionSummary(), this::nextPermission);
+        item("overlay", "Overlay permission", Build.VERSION.SDK_INT < 23 ? "Not needed" : PermissionManager.overlay(this) ? "Allowed ✓" : Build.VERSION.SDK_INT < 29 ? "Optional" : "Not allowed", this::overlayPermission);
+        item("preview", "Screensaver preview", "", () -> startActivity(new Intent(this, GomzoWelcomeActivity.class)));
         item("compat", "Device compatibility", eff.label, () -> { focusKey = "compat"; showDetail(); });
         item("help", "Troubleshooting", "", () -> { focusKey = "help"; showDetail(); });
-        item("reset", "Restore default settings", "", () -> { SaverSettings.restoreDefaults(this); say("Defaults restored: Recommended mode, 10 minutes, auto start off."); });
+        item("reset", "Restore default settings", "", () -> { PersistentSettingsManager.restoreDefaults(this); GomzoWakeService.sync(this); say("Defaults restored: Recommended mode, 2 minutes, welcome screen and auto start off."); });
         item("done", "Done", "", this::finish);
         View f = list.findViewWithTag(focusKey);
         if (f == null) f = list.getChildAt(0);
@@ -125,11 +135,11 @@ public class ScreensaverSetupActivity extends Activity {
 
     // ---------- actions ----------
     private void cycleMode() {
-        SaverSettings.Mode[] all = SaverSettings.Mode.values();
-        SaverSettings.Mode next = all[(SaverSettings.mode(this).ordinal() + 1) % all.length];
-        SaverSettings.setMode(this, next);
-        if (next == SaverSettings.Mode.IDLE && !IdleWatchService.isEnabled(this)) say("Idle detection needs your permission: choose “Idle detection permission”.");
-        else if (next == SaverSettings.Mode.SYSTEM && !Screensaver.isActive(this)) say("Now choose “Set as default screensaver”.");
+        PersistentSettingsManager.Mode[] all = PersistentSettingsManager.Mode.values();
+        PersistentSettingsManager.Mode next = all[(PersistentSettingsManager.mode(this).ordinal() + 1) % all.length];
+        PersistentSettingsManager.setMode(this, next);
+        if (next == PersistentSettingsManager.Mode.IDLE && !IdleWatchService.isEnabled(this)) say("Idle detection needs your permission: choose “Idle detection permission”.");
+        else if (next == PersistentSettingsManager.Mode.SYSTEM && !Screensaver.isActive(this)) say("Now choose “Set as default screensaver”.");
         else say("Activation mode: " + next.label + ".");
     }
 
@@ -150,7 +160,7 @@ public class ScreensaverSetupActivity extends Activity {
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
             .setTitle("Allow idle detection?")
             .setMessage("Gomzo TV will open the guest welcome screen after the TV has sat on its home screen for "
-                + SaverSettings.idleMinutes(this) + " minutes.\n\nTo do this it uses Android’s Accessibility service only to notice THAT a remote button was pressed and WHICH app is on screen. "
+                + PersistentSettingsManager.idleMinutes(this) + " minutes.\n\nTo do this it uses Android’s Accessibility service only to notice THAT a remote button was pressed and WHICH app is on screen. "
                 + "It never records which buttons are pressed, never reads what is on screen, sends nothing anywhere, and never opens over a film, a stream, a game or an HDMI input.\n\n"
                 + "Next: switch on “Gomzo TV idle detection” in Accessibility. You can switch it off there any time.")
             .setPositiveButton("Open Accessibility", (dlg, w) -> openAccessibility("Switch on “Gomzo TV idle detection”, then press Back."))
@@ -159,17 +169,19 @@ public class ScreensaverSetupActivity extends Activity {
     }
 
     private void openAccessibility(String hint) {
-        try { startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); say(hint); }
-        catch (Exception e) { focusKey = "help"; say("This TV hides Accessibility settings. See Troubleshooting for the one-time ADB command."); }
+        Intent i = PermissionManager.accessibilityIntent(this);
+        if (i != null) { try { startActivity(i); say(hint); return; } catch (Exception ignored) { } }
+        focusKey = "help";
+        say("This TV has no Accessibility screen, so idle detection can’t be switched on here. Automatic start isn’t available without a computer: use Standalone, or a technician can enable it once (Troubleshooting).");
     }
 
     private void cycleTimeout() {
-        int now = SaverSettings.idleMinutes(this), next = SaverSettings.TIMEOUTS[0];
-        for (int t : SaverSettings.TIMEOUTS) if (t > now) { next = t; break; }
-        SaverSettings.setIdleMinutes(this, next);
+        int now = PersistentSettingsManager.idleMinutes(this), next = PersistentSettingsManager.TIMEOUTS[0];
+        for (int t : PersistentSettingsManager.TIMEOUTS) if (t > now) { next = t; break; }
+        PersistentSettingsManager.setIdleMinutes(this, next);
         // Keep Android's own screensaver timer in step where the host has allowed it.
         boolean sys = Screensaver.canWriteTimeout(this) && Screensaver.setIdleTimeout(this, next * 60000);
-        if (!sys && Build.VERSION.SDK_INT >= 23 && SaverSettings.effective(this, d) == SaverSettings.Mode.SYSTEM) {
+        if (!sys && Build.VERSION.SDK_INT >= 23 && PersistentSettingsManager.effective(this, d) == PersistentSettingsManager.Mode.SYSTEM) {
             Intent i = new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:" + getPackageName()));
             if (getPackageManager().resolveActivity(i, 0) != null) { try { startActivity(i); say("Allow “Modify system settings” for Gomzo TV so the system screensaver uses " + next + " min too, then press Back."); return; } catch (Exception ignored) { } }
         }
@@ -178,24 +190,74 @@ public class ScreensaverSetupActivity extends Activity {
 
     private void say(String s) { message.setText(s); render(); }
 
+    private void toggleWelcome(boolean powerOn) {
+        if (powerOn) PersistentSettingsManager.setWelcomeOnPowerOn(this, !PersistentSettingsManager.welcomeOnPowerOn(this));
+        else PersistentSettingsManager.setWelcomeOnWake(this, !PersistentSettingsManager.welcomeOnWake(this));
+        GomzoWakeService.sync(this);
+        boolean on = powerOn ? PersistentSettingsManager.welcomeOnPowerOn(this) : PersistentSettingsManager.welcomeOnWake(this);
+        String what = powerOn ? "when the TV is switched on" : "when the TV wakes from standby";
+        if (on && !PermissionManager.canOpenFromBackground(this)) say("On. Also allow “Overlay permission”, which this Android version needs to open the welcome screen " + what + ".");
+        else say(on ? "The welcome screen opens " + what + "." : "Welcome screen " + what + ": off.");
+    }
+
+    private void overlayPermission() {
+        Intent i = PermissionManager.overlayIntent(this);
+        if (PermissionManager.overlay(this) && Build.VERSION.SDK_INT >= 23 && i != null) { startActivity(i); say("To remove it, switch off Gomzo TV here."); return; }
+        if (Build.VERSION.SDK_INT < 29) { say("Not needed on Android " + Build.VERSION.RELEASE + ": the welcome screen can open without it."); return; }
+        if (i == null) { focusKey = "help"; say("This TV has no “Display over other apps” screen, so the welcome screen can’t open after power-on / wake. Open Gomzo TV instead."); return; }
+        try { startActivity(i); say("Allow Gomzo TV to display over other apps, then press Back."); } catch (Exception e) { say("This TV blocked the permission screen."); }
+    }
+
+    private String permissionSummary() {
+        int missing = 0;
+        if ((PersistentSettingsManager.welcomeOnPowerOn(this) || PersistentSettingsManager.welcomeOnWake(this)) && !PermissionManager.canOpenFromBackground(this)) missing++;
+        if (PersistentSettingsManager.effective(this, d) == PersistentSettingsManager.Mode.IDLE && !PermissionManager.accessibility(this)) missing++;
+        return missing == 0 ? "All set ✓" : missing + " needed";
+    }
+
+    /** Opens the first permission the chosen features still need (always the TV's own screen). */
+    private void nextPermission() {
+        focusKey = "perms";
+        if ((PersistentSettingsManager.welcomeOnPowerOn(this) || PersistentSettingsManager.welcomeOnWake(this)) && !PermissionManager.canOpenFromBackground(this)) { overlayPermission(); return; }
+        if (PersistentSettingsManager.effective(this, d) == PersistentSettingsManager.Mode.IDLE && !PermissionManager.accessibility(this)) { idlePermission(); return; }
+        say("Everything the chosen features need is allowed.");
+    }
+
     // ---------- right-hand panel ----------
     private void showDetail() {
         detail.removeAllViews();
-        SaverSettings.Mode rec = d.recommended(this), eff = SaverSettings.effective(this, d);
-        boolean sysAuto = d.adapter.systemScreensaverStartsByItself() && !SaverSettings.systemAutoFailed(this);
+        PersistentSettingsManager.Mode rec = d.recommended(this), eff = PersistentSettingsManager.effective(this, d);
+        boolean sysAuto = d.adapter.systemScreensaverStartsByItself() && !PersistentSettingsManager.systemAutoFailed(this);
         switch (focusKey) {
             case "mode":
                 title("Activation mode");
                 para("Recommended for this TV: " + rec.label + ". Now using: " + eff.label + ".");
-                bullet("System screensaver", "Android’s own screensaver starts Gomzo TV when the TV is idle. Best where the firmware supports it.");
-                bullet("Idle detection", "For TVs that never start screensavers by themselves. Opens Gomzo TV after the TV sits on its home screen.");
-                bullet("Manual only", "Nothing starts by itself. Open Gomzo TV, or use Preview.");
+                bullet("Native", "Android’s own screensaver (DreamService) starts Gomzo TV when the TV is idle. Uses the TV’s own timeout.");
+                bullet("Compatibility", "For TVs that never start screensavers by themselves: optional idle detection you allow in Accessibility. Opens Gomzo TV after the TV sits on its home screen.");
+                bullet("Standalone", "Nothing starts by itself when idle. Open Gomzo TV and leave it on screen, or use the welcome screen on power-on / wake.");
+                if (!d.automaticSupported(this)) para("This TV doesn’t allow apps to start a screensaver by themselves without a computer, so automatic idle start is marked unsupported here.");
                 break;
             case "idle":
                 title("Idle detection");
                 para("Uses an Accessibility service only to know that a remote button was pressed and which app is in front. No key logging, no screen reading, nothing sent anywhere. Never opens over video, streaming, games or HDMI inputs.");
                 check(d.accessibilityMenu, "Accessibility settings on this TV", d.accessibilityMenu ? null : "Hidden by the firmware: use the ADB command in Troubleshooting.");
                 check(d.idleServiceEnabled, "Gomzo TV idle detection allowed", null);
+                break;
+            case "perms":
+            case "overlay":
+                title("Required permissions");
+                para("Gomzo TV never grants itself anything: each permission is switched on by you in the TV’s own settings and can be switched off there.");
+                check(true, "Internet and start-up", "Granted when the app is installed.");
+                check(PermissionManager.canOpenFromBackground(this), "Overlay (“Display over other apps”)", Build.VERSION.SDK_INT < 29 ? "Not needed on this Android version." : "Needed only for the welcome screen on power-on / wake.");
+                check(PermissionManager.accessibility(this), "Accessibility: Gomzo TV idle detection", d.accessibilityMenu ? "Needed only for Compatibility mode." : "This TV has no Accessibility screen.");
+                check(PermissionManager.writeSettings(this), "Modify system settings", "Optional: lets the inactivity timeout also change the TV’s own screensaver timer.");
+                check(PermissionManager.secureSettings(this), "Secure settings (technician only)", "Optional, only through ADB. Never needed for normal use.");
+                break;
+            case "poweron":
+            case "wake":
+                title("Welcome screen");
+                para("Separate from the idle screensaver. Shows the guest welcome screen once when the TV is switched on and/or each time it wakes from standby; any remote button closes it. It never opens over audio or video that is already playing.");
+                check(PermissionManager.canOpenFromBackground(this), "Allowed to open after power-on / wake", Build.VERSION.SDK_INT < 29 ? null : "Needs the Overlay permission on Android 10 and later.");
                 break;
             case "help":
                 title("Troubleshooting");

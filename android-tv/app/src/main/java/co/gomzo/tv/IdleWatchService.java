@@ -31,7 +31,7 @@ public class IdleWatchService extends AccessibilityService {
     private final Handler h = new Handler(Looper.getMainLooper());
     private long lastInput = SystemClock.elapsedRealtime();
     private String foreground = "";
-    private DeviceInfo info;
+    private DeviceCompatibilityManager info;
     private long infoAt;
 
     static boolean isEnabled(Context c) {
@@ -53,9 +53,19 @@ public class IdleWatchService extends AccessibilityService {
 
     @Override protected void onServiceConnected() {
         lastInput = SystemClock.elapsedRealtime();
-        h.removeCallbacks(check);
-        h.postDelayed(check, CHECK_MS);
+        Native.prefs(this).registerOnSharedPreferenceChangeListener(settingsChanged);
+        schedule();
     }
+
+    /** The idle timer only runs while the screensaver is enabled; switching it off stops all of Gomzo's background work. */
+    private void schedule() {
+        h.removeCallbacks(check);
+        if (PersistentSettingsManager.enabled(this) && PersistentSettingsManager.mode(this) != PersistentSettingsManager.Mode.MANUAL) h.postDelayed(check, CHECK_MS);
+    }
+
+    private final android.content.SharedPreferences.OnSharedPreferenceChangeListener settingsChanged = (sp, key) -> {
+        if ("ss_enabled".equals(key) || "ss_mode".equals(key)) schedule();
+    };
 
     /** Timing only: remember that something was pressed, let the key through unchanged. */
     @Override protected boolean onKeyEvent(KeyEvent event) {
@@ -72,41 +82,45 @@ public class IdleWatchService extends AccessibilityService {
 
     @Override public void onInterrupt() { }
 
-    @Override public boolean onUnbind(Intent intent) { h.removeCallbacksAndMessages(null); return super.onUnbind(intent); }
+    @Override public boolean onUnbind(Intent intent) {
+        h.removeCallbacksAndMessages(null);
+        Native.prefs(this).unregisterOnSharedPreferenceChangeListener(settingsChanged);
+        return super.onUnbind(intent);
+    }
 
     private final Runnable check = new Runnable() {
         @Override public void run() {
             try { tick(); } catch (Throwable t) { Log.w(Native.TAG, "idle check", t); }
-            h.postDelayed(this, CHECK_MS);
+            schedule();
         }
     };
 
     private void tick() {
         long now = SystemClock.elapsedRealtime();
-        if (info == null || now - infoAt > 10 * 60 * 1000) { info = DeviceInfo.read(this); infoAt = now; }
+        if (info == null || now - infoAt > 10 * 60 * 1000) { info = DeviceCompatibilityManager.read(this); infoAt = now; }
         String launcher = launcher();
         boolean onHome = launcher != null && launcher.equals(foreground);
         if (!onHome) return;   // a film, stream, game, HDMI input or any other app: never interrupt
         long idle = now - lastInput;
         if (!screenOn() || mediaPlaying()) return;
 
-        SaverSettings.Mode mode = SaverSettings.effective(this, info);
+        PersistentSettingsManager.Mode mode = PersistentSettingsManager.effective(this, info);
         // Recommended mode starts with Android's own screensaver; if the TV stays idle well past the system timeout and
         // Android never started it, this firmware doesn't start screensavers by itself, so switch to idle detection.
-        if (mode == SaverSettings.Mode.SYSTEM && SaverSettings.mode(this) == SaverSettings.Mode.AUTO) {
+        if (mode == PersistentSettingsManager.Mode.SYSTEM && PersistentSettingsManager.mode(this) == PersistentSettingsManager.Mode.AUTO) {
             int sys = Screensaver.idleTimeout(this);
-            boolean dreamSinceIdle = SaverSettings.lastDreamStart(this) > System.currentTimeMillis() - idle;
+            boolean dreamSinceIdle = PersistentSettingsManager.lastDreamStart(this) > System.currentTimeMillis() - idle;
             if (sys > 0 && sys <= 60 * 60 * 1000 && idle > sys + 120000 && !dreamSinceIdle) {
-                SaverSettings.setSystemAutoFailed(this, true);
+                PersistentSettingsManager.setSystemAutoFailed(this, true);
                 infoAt = 0;
                 Log.i(Native.TAG, "system screensaver did not start by itself; using idle detection");
             }
             return;
         }
-        if (mode != SaverSettings.Mode.IDLE) return;
-        if (idle < SaverSettings.idleMinutes(this) * 60000L) return;
+        if (mode != PersistentSettingsManager.Mode.IDLE) return;
+        if (idle < PersistentSettingsManager.idleMinutes(this) * 60000L) return;
         lastInput = now;   // one launch per idle period; the next key press or app change starts a new one
-        Intent i = new Intent(this, ScreensaverActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
+        Intent i = new Intent(this, GomzoWelcomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
         startActivity(i);
     }
 

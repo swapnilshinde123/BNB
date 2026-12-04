@@ -136,6 +136,9 @@ jobs:
             adb shell am start -W -n co.gomzo.tv.aosp/co.gomzo.tv.ScreensaverSetupActivity > /dev/null
             sleep 6
             adb exec-out screencap -p > results/5-setup-all-set.png
+            # Welcome screen on power-on and on wake (both off by default; switched on here like a host would).
+            adb shell am start -W -n co.gomzo.tv.aosp/co.gomzo.tv.ScreensaverSetupActivity --ez ss_poweron true --ez ss_wake true > /dev/null
+            sleep 3; adb shell input keyevent KEYCODE_BACK; sleep 1
             # 5. Close the app completely, restart the TV, cut the internet.
             adb shell am force-stop co.gomzo.tv.aosp
             adb reboot
@@ -144,6 +147,11 @@ jobs:
             sleep 20
             adb root || true
             sleep 3
+            adb shell dumpsys activity activities | grep -E "mResumedActivity" > results/power-on-welcome.txt
+            adb exec-out screencap -p > results/5b-welcome-on-power-on.png
+            adb shell dumpsys activity services co.gomzo.tv.aosp | grep -E "ServiceRecord|isForeground" > results/wake-service.txt || true
+            grep -q "co.gomzo.tv.GomzoWelcomeActivity" results/power-on-welcome.txt || { echo "Welcome screen did not open after power-on"; cat results/power-on-welcome.txt; adb logcat -d -s GomzoTV:V | tail -20; exit 1; }
+            adb shell input keyevent KEYCODE_DPAD_CENTER; sleep 2
             adb shell settings put global airplane_mode_on 1; adb shell am broadcast -a android.intent.action.AIRPLANE_MODE --ez state true > /dev/null 2>&1 || true
             adb shell svc wifi disable || true; adb shell svc data disable || true
             sleep 3
@@ -178,18 +186,31 @@ jobs:
             adb shell dumpsys activity activities | grep -E "mResumedActivity" > results/idle-detection.txt
             adb exec-out screencap -p > results/9-idle-detection-screensaver.png
             adb shell dumpsys meminfo co.gomzo.tv.aosp > results/meminfo-idle-detection.txt
-            grep -q "co.gomzo.tv.ScreensaverActivity" results/idle-detection.txt || { echo "Idle detection did not open the screensaver"; cat results/idle-detection.txt; adb logcat -d -s GomzoTV:V | tail -30; exit 1; }
+            grep -q "co.gomzo.tv.GomzoWelcomeActivity" results/idle-detection.txt || { echo "Idle detection did not open the screensaver"; cat results/idle-detection.txt; adb logcat -d -s GomzoTV:V | tail -30; exit 1; }
             adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 4
             adb shell dumpsys activity activities | grep -E "mResumedActivity" > results/idle-detection-after-key.txt
-            grep -q "co.gomzo.tv.ScreensaverActivity" results/idle-detection-after-key.txt && { echo "Screensaver did not close on a key press"; exit 1; } || true
+            grep -q "co.gomzo.tv.GomzoWelcomeActivity" results/idle-detection-after-key.txt && { echo "Screensaver did not close on a key press"; exit 1; } || true
             # Another app in front (TV settings here, like a film or HDMI input): must NOT be covered.
             adb shell am start -W -a android.settings.SETTINGS > /dev/null
             sleep 95
             adb shell dumpsys activity activities | grep -E "mResumedActivity" > results/idle-detection-other-app.txt
-            grep -q "co.gomzo.tv.ScreensaverActivity" results/idle-detection-other-app.txt && { echo "Idle detection covered another app"; exit 1; } || true
+            grep -q "co.gomzo.tv.GomzoWelcomeActivity" results/idle-detection-other-app.txt && { echo "Idle detection covered another app"; exit 1; } || true
             adb shell input keyevent KEYCODE_HOME
             adb shell am start -W -n co.gomzo.tv.aosp/co.gomzo.tv.ScreensaverSetupActivity --es ss_mode AUTO --ei ss_idle_min 10 > /dev/null
             sleep 2; adb shell input keyevent KEYCODE_BACK
+            # 10. Welcome screen when the TV wakes from standby.
+            adb shell input keyevent KEYCODE_HOME; sleep 2
+            adb shell input keyevent KEYCODE_SLEEP; sleep 6
+            adb shell input keyevent KEYCODE_WAKEUP; sleep 8
+            adb shell dumpsys activity activities | grep -E "mResumedActivity" > results/wake-welcome.txt
+            adb exec-out screencap -p > results/10-welcome-on-wake.png
+            grep -q "co.gomzo.tv.GomzoWelcomeActivity" results/wake-welcome.txt || { echo "Welcome screen did not open on wake"; cat results/wake-welcome.txt; adb logcat -d -s GomzoTV:V | tail -20; exit 1; }
+            adb shell input keyevent KEYCODE_DPAD_CENTER; sleep 2
+            adb logcat -d -s GomzoTV:V | grep -E "welcome (opened|\()" > results/welcome-launches.txt || true
+            adb shell am start -W -n co.gomzo.tv.aosp/co.gomzo.tv.ScreensaverSetupActivity --ez ss_poweron false --ez ss_wake false > /dev/null
+            sleep 3; adb shell dumpsys activity services co.gomzo.tv.aosp | grep -c "GomzoWakeService" > results/wake-service-after-off.txt || true
+            adb exec-out screencap -p > results/11-settings.png
+            adb shell input keyevent KEYCODE_BACK
             # 9. "Test screensaver now" path (SystemUI Somnambulator) on this firmware.
             adb shell am start -n com.android.systemui/.Somnambulator > results/test-now.txt 2>&1 || true
             sleep 6
