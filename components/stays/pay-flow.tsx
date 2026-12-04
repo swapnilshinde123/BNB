@@ -100,9 +100,9 @@ export function PayFlow({data,onClose,onBookings,onChange}:{data:PayFlowData;onC
  </aside>;
 
  const header=<div className="pf-head">
-  {step==='waiting'&&!desktop?<button type="button" className="pf-icon-btn" onClick={()=>{setStep('choose');setBack(false)}} aria-label="Choose another app"><ArrowLeft size={18}/></button>:<span className="pf-lock"><LockKeyhole size={15}/></span>}
-  <div><span className="eyebrow">UPI PAYMENT</span><b>{money(data.amount)}</b></div>
-  {live&&<span className={'pf-pill'+(left<=60?' pf-pill-late':'')}><Clock3 size={13}/>Dates held · {clock(left)}</span>}
+  {step==='waiting'&&!desktop?<button type="button" className="pf-icon-btn" onClick={()=>{setStep('choose');setBack(false)}} aria-label="Choose another app"><ArrowLeft size={18}/></button>:<img className="pf-logo" src="/brand/gomzo-wordmark.png" alt="Gomzo" width={86} height={20}/>}
+  <div><span className="eyebrow"><LockKeyhole size={10}/>UPI PAYMENT</span><b>{money(data.amount)}</b></div>
+  {live&&<span className={'pf-pill'+(left<=60?' pf-pill-late':'')}><Clock3 size={13}/><span className="pf-pill-label">Dates held · </span>{clock(left)}</span>}
   <Dialog.Close className="pf-icon-btn pf-close" aria-label="Close payment" onClick={close}><X size={18}/></Dialog.Close>
  </div>;
 
