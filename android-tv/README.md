@@ -12,6 +12,16 @@ A tiny Android app that shows the Gomzo guest welcome screen (`https://www.gomzo
 3. Open **Gomzo TV**. A 6-letter code appears. In the Gomzo host panel → TV screen → Connect a TV, enter the code.
 
 ## Use it as the screensaver
+The app sets this up by itself: on first open it asks once and takes you straight to the screensaver settings, where you pick **Gomzo TV**.
+
+Fully automatic (no menus), once per TV from a computer on the same Wi-Fi:
+```
+adb connect <TV-IP>
+adb shell pm grant co.gomzo.tv android.permission.WRITE_SECURE_SETTINGS
+```
+After that the app makes itself the screensaver every time it opens or the TV restarts.
+
+Manual:
 Settings → Device Preferences → Screen saver → **Gomzo TV**, and set "When to start" (e.g. 5 minutes).
 On Google TV, where the screensaver list is hidden, run once from a computer: `adb shell settings put secure screensaver_components co.gomzo.tv/.GomzoDream`.
 

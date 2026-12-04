@@ -16,6 +16,7 @@ public class MainActivity extends Activity {
         web = Screen.create(this);
         setContentView(web);
         immersive();
+        web.postDelayed(() -> Screensaver.ensure(this), 4000);
     }
 
     @Override public void onWindowFocusChanged(boolean focus) { super.onWindowFocusChanged(focus); if (focus) immersive(); }
