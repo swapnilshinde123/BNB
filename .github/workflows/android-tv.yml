@@ -1,0 +1,39 @@
+name: Gomzo TV app (APK)
+# Builds the Android TV app in android-tv/ and publishes it at https://www.gomzo.co/downloads/gomzo-tv.apk
+on:
+  push:
+    branches: [main]
+    paths: ['android-tv/**', '.github/workflows/android-tv.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: android-tv, cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: Signing key (optional repo secrets ANDROID_KEYSTORE_B64 + ANDROID_KEYSTORE_PASSWORD)
+        env: { KS: '${{ secrets.ANDROID_KEYSTORE_B64 }}' }
+        run: |
+          if [ -n "$KS" ]; then echo "$KS" | base64 -d > "$RUNNER_TEMP/gomzotv.jks"; echo "KEYSTORE_FILE=$RUNNER_TEMP/gomzotv.jks" >> "$GITHUB_ENV"; fi
+      - name: Build APK
+        env:
+          KEYSTORE_PASSWORD: '${{ secrets.ANDROID_KEYSTORE_PASSWORD }}'
+          VERSION_CODE: '${{ github.run_number }}'
+        run: gradle -p android-tv assembleRelease --no-daemon
+      - uses: actions/upload-artifact@v4
+        with: { name: gomzo-tv-apk, path: android-tv/app/build/outputs/apk/release/*.apk }
+      - name: Publish to the website
+        run: |
+          mkdir -p public/downloads
+          cp android-tv/app/build/outputs/apk/release/app-release.apk public/downloads/gomzo-tv.apk
+          echo "{\"version\":\"1.0.${{ github.run_number }}\",\"built\":\"$(date -u +%Y-%m-%dT%H:%MZ)\"}" > public/downloads/gomzo-tv.json
+          git config user.name "gomzo-bot"; git config user.email "customer@gomzo.co"
+          git add public/downloads
+          git commit -m "Gomzo TV app 1.0.${{ github.run_number }}" || exit 0
+          git pull --rebase origin main && git push origin HEAD:main

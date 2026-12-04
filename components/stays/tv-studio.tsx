@@ -1,7 +1,8 @@
 'use client';
 import {useEffect,useMemo,useState} from 'react';
-import {Tv,Wifi,ListChecks,Palette,Plus,Trash2,Save,MonitorSmartphone,UserRound,ExternalLink} from 'lucide-react';
+import {Tv,Wifi,ListChecks,Palette,Plus,Trash2,Save,MonitorSmartphone,UserRound,ExternalLink,Download} from 'lucide-react';
 import {FancySelect} from './controls';
+import {QRCodeSVG} from 'qrcode.react';
 import {FluidPreview} from './tv-welcome';
 import {COLOR_SETS,LAYOUTS,type ScreenPayload,type TvSettings} from '@/lib/tv-themes';
 import './tv-studio.css';
@@ -51,7 +52,8 @@ export function TvStudio({homes}:{homes:{id:string;name:string;area:string}[]}){
     <button className="primary" disabled={busy} onClick={save}><Save size={17}/>{busy?'Saving…':'Save TV screen'}</button>
    </section>
    <div className="tv-side">
-    <section className="panel"><h3><Tv size={18}/>Connect a TV</h3><ol className="tv-steps"><li>On the TV, open the browser and go to <b>www.gomzo.co/tv</b></li><li>A 6-letter code appears on the TV</li><li>Type it here and press Connect</li></ol>
+    <section className="panel tv-app"><h3><Download size={18}/>Gomzo TV app</h3><p className="muted">Install once on any Android TV, Google TV, Fire TV or TV box. It opens the welcome screen and also works as the TV’s screensaver.</p><div className="tv-app-row"><QRCodeSVG value="https://www.gomzo.co/downloads/gomzo-tv.apk" size={96} level="M"/><ol className="tv-steps"><li>On the TV, allow <b>Unknown sources</b> in Settings → Security</li><li>Open <b>gomzo.co/downloads/gomzo-tv.apk</b> in the TV browser or the Downloader app, or scan this code</li><li>Install and open <b>Gomzo TV</b></li><li>For screensaver: Settings → Screen saver → <b>Gomzo TV</b></li></ol></div><a className="outline tv-download" href="https://www.gomzo.co/downloads/gomzo-tv.apk" download><Download size={16}/>Download APK</a></section>
+    <section className="panel"><h3><Tv size={18}/>Connect a TV</h3><ol className="tv-steps"><li>Open the <b>Gomzo TV</b> app, or go to <b>www.gomzo.co/tv</b> in the TV browser</li><li>A 6-letter code appears on the TV</li><li>Type it here and press Connect</li></ol>
      <div className="tv-row"><label>Code on the TV<input value={code} maxLength={7} placeholder="ABC234" className="tv-code" onChange={e=>setCode(e.target.value.toUpperCase())}/></label><label>TV name<input value={tvName} maxLength={40} onChange={e=>setTvName(e.target.value)}/></label></div>
      <button className="primary" disabled={busy||code.replace(/\W/g,'').length!==6} onClick={pair}><Plus size={17}/>Connect TV</button>
      <p className="muted tv-tip">Tip: on Android TV / Fire TV, a kiosk browser such as Fully Kiosk can open this page on start-up and keep the screen on. <a href="/tv" target="_blank" rel="noreferrer">Open the TV page <ExternalLink size={12}/></a></p>
