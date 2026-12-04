@@ -105,7 +105,7 @@ final class AltLayouts {
         root.addView(topBar(), fill());
         LinearLayout mid = col(); mid.setGravity(Gravity.CENTER);
         mid.addView(greetingBlock(150, 1700, true), wrap());
-        View card = stayCard(); if (card != null) mid.addView(card, top(36));
+        View card = stayCard(); if (card != null) { LinearLayout.LayoutParams cp = wrap(); cp.topMargin = 36; cp.gravity = Gravity.CENTER_HORIZONTAL; mid.addView(card, cp); }
         LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f); mp.topMargin = 40; mp.bottomMargin = 40;
         root.addView(mid, mp);
         LinearLayout bottom = row();
@@ -128,7 +128,7 @@ final class AltLayouts {
         right.addView(greetingBlock(100, 920, false), top(36));
         View card = stayCard(); if (card != null) right.addView(card, top(36));
         LinearLayout pair = row();
-        if (wifi != null) pair.addView(panel(wifi(true), false, 28), weight(1f, 0));
+        if (wifi != null) pair.addView(panel(wifiNarrow(), false, 28), weight(1.4f, 0));
         View r = rules(5); if (r != null) pair.addView(panel(r, false, 28), weight(1f, wifi != null ? 28 : 0));
         LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f); pp.topMargin = 36;
         right.addView(pair, pp);
@@ -210,7 +210,7 @@ final class AltLayouts {
     /** Greeting + sub line; size shrinks for long home names so it never runs past its column. */
     private View greetingBlock(int size, int width, boolean centre) {
         LinearLayout b = col(); if (centre) b.setGravity(Gravity.CENTER_HORIZONTAL);
-        int px = Math.round(Math.max(size * 0.55f, Math.min(size, width * 1.75f / Math.max(10, greeting.length()))));
+        int px = Math.round(Math.max(size * 0.5f, Math.min(size, width * 1.6f / Math.max(10, greeting.length()))));
         SpannableStringBuilder g = new SpannableStringBuilder(greeting);
         int comma = greeting.indexOf(", ");
         if (greeting.startsWith("Welcome to ")) g.setSpan(new ForegroundColorSpan(accent), 11, greeting.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -263,6 +263,35 @@ final class AltLayouts {
         LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f); ip.leftMargin = 32;
         r.addView(info, ip);
         return r;
+    }
+
+    /** Wi-Fi card for a half-width column: smaller QR, one-line values that shrink rather than break. */
+    private View wifiNarrow() {
+        LinearLayout r = row(); r.setGravity(Gravity.CENTER_VERTICAL);
+        FrameLayout q = new FrameLayout(c); q.setBackground(round(Color.WHITE, 18));
+        ImageView code = new ImageView(c); code.setImageBitmap(NativeScreen.qr(wifi.optString("qr"), 132));
+        q.addView(code, new FrameLayout.LayoutParams(132, 132, Gravity.CENTER));
+        r.addView(q, new LinearLayout.LayoutParams(156, 156));
+        LinearLayout info = col();
+        info.addView(eyebrow("Wi-Fi"));
+        info.addView(tv("Network", 21, muted, regular));
+        info.addView(fit(tv(wifi.optString("ssid"), 30, text, bold), 30));
+        String pass = wifi.optString("password");
+        if (pass.length() > 0 && !"null".equals(pass)) {
+            info.addView(tv("Password", 21, muted, regular), top(10));
+            info.addView(fit(tv(pass, 30, text, Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)), 30));
+        }
+        LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f); ip.leftMargin = 24;
+        r.addView(info, ip);
+        return r;
+    }
+
+    /** One line; long values (a 20-character Wi-Fi name) get smaller instead of wrapping. */
+    private static TextView fit(TextView t, int px) {
+        int len = t.getText().length();
+        if (len > 14) t.setTextSize(TypedValue.COMPLEX_UNIT_PX, Math.max(18, Math.round(px * 14f / len)));
+        t.setSingleLine(true); t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        return t;
     }
 
     private View rules(int max) {
@@ -388,6 +417,8 @@ final class AltLayouts {
         TextClock t = new TextClock(c);
         t.setFormat12Hour(format); t.setFormat24Hour(format); t.setTimeZone(tz);
         t.setTextColor(color); t.setTypeface(face); t.setTextSize(TypedValue.COMPLEX_UNIT_PX, px); t.setIncludeFontPadding(false);
+        t.setSingleLine(true); t.setGravity(Gravity.RIGHT);
+        if (format.startsWith("h")) t.setMinWidth(Math.round(px * 4.3f));
         return t;
     }
 
