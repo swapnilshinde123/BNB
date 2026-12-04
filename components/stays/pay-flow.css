@@ -37,7 +37,8 @@
 .pf-app>svg{color:#9aa492}
 .pf-app-qr.open>svg{transform:rotate(90deg)}
 .pf-mark{display:grid;place-items:center;border-radius:13px;border:1px solid #e6e8e1;flex-shrink:0;overflow:hidden;font-weight:800;letter-spacing:-.3px}
-.pf-mark img{width:100%;height:100%;object-fit:contain;padding:6px}
+.pf-mark img{width:100%;height:100%;object-fit:contain}
+.pf-mark-logo{border:0!important;border-radius:0!important;overflow:visible}
 .pf-mark-qr{width:44px;height:44px;background:#263f33;color:#fff;border:0}
 .pf-hint{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#5d6b5a;background:#edf1e7;border-radius:12px;padding:11px 13px;margin:2px 0 0}
 .pf-hint svg{color:#3f6b4f}

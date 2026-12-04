@@ -14,8 +14,8 @@ type Platform='android'|'ios'|'desktop';
 const STORE='gomzo-pay-flow';
 const HOLD_SECONDS=180;
 
-// Official app logos can be dropped into /public/payments/<key>.svg (from each brand's press kit);
-// until then each app shows a tile in its brand colour.
+// App logos live in /public/payments/<key>.png (all 256×256, transparent);
+// if one fails to load the app shows a tile in its brand colour.
 const APPS:Record<AppKey,{name:string;short:string;tint:string;ink:string;scheme:Record<'android'|'ios',string>}>={
  phonepe:{name:'PhonePe',short:'Pe',tint:'#5f259f',ink:'#fff',scheme:{android:'phonepe://pay?',ios:'phonepe://pay?'}},
  gpay:{name:'Google Pay',short:'GPay',tint:'#1a73e8',ink:'#fff',scheme:{android:'tez://upi/pay?',ios:'gpay://upi/pay?'}},
@@ -40,8 +40,8 @@ const clock=(s:number)=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 
 function AppMark({app,size=44}:{app:AppKey;size?:number}){
  const [logo,setLogo]=useState(app!=='other');const a=APPS[app];
- return <span className={'pf-mark pf-mark-'+app} style={{width:size,height:size,background:logo?'#fff':a.tint,color:a.ink}} aria-hidden="true">
-  {logo?<img src={`/payments/${app}.svg`} alt="" onError={()=>setLogo(false)}/>:app==='other'?<Smartphone size={size*.45}/>:<b style={{fontSize:size*(a.short.length>1?.34:.44)}}>{a.short}</b>}
+ return <span className={'pf-mark pf-mark-'+app+(logo?' pf-mark-logo':'')} style={{width:size,height:size,background:logo?'transparent':a.tint,color:a.ink}} aria-hidden="true">
+  {logo?<img src={`/payments/${app}.png`} alt="" width={size} height={size} onError={()=>setLogo(false)}/>:app==='other'?<Smartphone size={size*.45}/>:<b style={{fontSize:size*(a.short.length>1?.34:.44)}}>{a.short}</b>}
  </span>;
 }
 
