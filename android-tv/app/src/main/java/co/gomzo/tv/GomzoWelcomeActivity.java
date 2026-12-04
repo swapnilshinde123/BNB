@@ -37,6 +37,11 @@ public class GomzoWelcomeActivity extends Activity {
     @Override public boolean dispatchKeyEvent(KeyEvent e) { if (e.getAction() == KeyEvent.ACTION_UP) finish(); return true; }
     @Override public boolean dispatchTouchEvent(MotionEvent e) { if (e.getAction() == MotionEvent.ACTION_UP) finish(); return true; }
 
+    /** True while the welcome screen is on screen, so a second wake / idle event doesn't open it again. */
+    static volatile boolean showing;
+    @Override protected void onResume() { super.onResume(); showing = true; }
+    @Override protected void onPause() { showing = false; super.onPause(); }
+
     @Override protected void onStop() { super.onStop(); if (!isChangingConfigurations()) finish(); }
 
     @Override protected void onDestroy() {

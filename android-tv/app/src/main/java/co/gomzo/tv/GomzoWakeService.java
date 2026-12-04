@@ -72,6 +72,7 @@ public class GomzoWakeService extends Service {
     }
 
     private void open(String why) {
+        if (GomzoWelcomeActivity.showing) return;
         if (!PermissionManager.canOpenFromBackground(this)) { Log.i(Native.TAG, "welcome (" + why + ") skipped: overlay permission not allowed"); return; }
         AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
         if (am != null && am.isMusicActive()) { Log.i(Native.TAG, "welcome (" + why + ") skipped: media playing"); return; }

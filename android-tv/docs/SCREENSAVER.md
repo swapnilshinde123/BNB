@@ -90,11 +90,11 @@ Measured on the Android 9 TV emulator with 512 MB RAM and WebView disabled (CI, 
 | Measure | Result |
 |---|---|
 | APK size | ~220 KB (AAB ~240 KB) |
-| Cold start to first frame | PERF_START |
-| Memory, pairing screen | PERF_PAIR |
-| Memory, welcome screen (Showcase / Full photo) | PERF_WELCOME |
-| Memory, native screensaver (after reboot, offline) | PERF_DREAM |
-| Memory, Compatibility mode screensaver | PERF_IDLE |
+| Cold start to first frame | 0.66–0.86 s (`am start -W`, TotalTime) |
+| Memory, pairing screen | ~26–30 MB |
+| Memory, welcome screen (Showcase / Full photo) | ~31–37 MB |
+| Memory, native screensaver (after reboot, offline) | ~25–30 MB |
+| Memory, Compatibility mode screensaver | ~34 MB |
 | Background work | No polling services. Idle detection checks a timer every 15 s only while enabled, and is fully stopped when the screensaver is disabled. The wake service only waits for SCREEN_ON. |
 
 How it stays light:
@@ -133,13 +133,13 @@ These are automated tests on the Android 9 TV emulator (512 MB RAM, WebView disa
 
 | Test | Result |
 |---|---|
-| Install from storage with `pm install` (USB-style), and update over a previous build | TEST_INSTALL |
+| Install from storage with `pm install` (USB-style), and update over a previous build | ✅ (`pm install` from storage: Success; update over previous build: Success) |
 | First run opens screensaver settings; "Set as default" opens the TV's Screen saver menu | ✅ |
 | Every template (Showcase, Classic, Spotlight, Mirror, Full photo, Minimal) in host colours | ✅ |
 | App force-stopped → TV rebooted → internet off → idle 15 s → native screensaver starts with saved photo | ✅ |
-| Welcome screen opens once after power-on | TEST_POWERON |
-| Welcome screen opens on wake from standby | TEST_WAKE |
-| Wake service stops when welcome options are switched off | TEST_WAKE_OFF |
+| Welcome screen opens once after power-on | ✅ (once per boot, 8 s after start-up) |
+| Welcome screen opens on wake from standby | ✅ |
+| Wake service stops when welcome options are switched off | ✅_OFF |
 | Compatibility mode: home screen idle 1 min → screensaver; any key closes it | ✅ |
 | Compatibility mode: another app in front → never covered | ✅ |
 | Remote key ends the native screensaver | ✅ |
@@ -160,7 +160,7 @@ These are automated tests on the Android 9 TV emulator (512 MB RAM, WebView disa
 - **TVs with sleep shorter than the screensaver time:** the TV turns off first. Gomzo respects this.
 - **Videos:** the Gomzo backend currently sends no video content, so there is no video playback. Photos, colours, templates, fonts and text are all native.
 
-**App updates:** updates keep the host's settings only if they are signed with the same key. Builds up to 1.0.17 used a temporary per-build key. Once the `ANDROID_KEYSTORE_B64` and `ANDROID_KEYSTORE_PASSWORD` repo secrets are set, every build uses the permanent key. TVs on an older build need one reinstall, then never again.
+**App updates:** updates keep the host's settings only if they are signed with the same key. Builds so far (up to 1.0.22) used a temporary per-build key. Once the `ANDROID_KEYSTORE_B64` and `ANDROID_KEYSTORE_PASSWORD` repo secrets are set, every build uses the permanent key. TVs on an older build need one reinstall, then never again.
 
 ## 8. Non-Android TVs (architecture plan)
 

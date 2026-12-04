@@ -119,6 +119,7 @@ public class IdleWatchService extends AccessibilityService {
         }
         if (mode != PersistentSettingsManager.Mode.IDLE) return;
         if (idle < PersistentSettingsManager.idleMinutes(this) * 60000L) return;
+        if (GomzoWelcomeActivity.showing) return;
         lastInput = now;   // one launch per idle period; the next key press or app change starts a new one
         Intent i = new Intent(this, GomzoWelcomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
         startActivity(i);
