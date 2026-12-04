@@ -126,7 +126,7 @@ export function TvWelcome({ data, embedded = false }: { data: ScreenPayload; emb
 
   const Wifi = (compact = false) => data.wifi && (
     <div style={{ display: "flex", gap: 32, alignItems: "center" }}>
-      <div style={{ background: "#fff", borderRadius: 20, padding: 14, width: compact ? 200 : 250, height: compact ? 200 : 250, flex: "none" }}><QRCodeSVG value={data.wifi.qr} size={compact ? 172 : 222} level="M" /></div>
+      <div style={{ background: "#fff", borderRadius: 20, width: compact ? 200 : 250, height: compact ? 200 : 250, boxSizing: "border-box", display: "grid", placeItems: "center", flex: "none" }}><QRCodeSVG value={data.wifi.qr} size={compact ? 172 : 222} level="M" /></div>
       <div>
         <Eyebrow>Wi-Fi · scan to join</Eyebrow>
         <div style={{ fontSize: 22, color: "var(--muted)" }}>Network</div>
@@ -225,7 +225,7 @@ export function TvWelcome({ data, embedded = false }: { data: ScreenPayload; emb
             {data.wifi ? <div style={{ border: "2px solid color-mix(in srgb, var(--text) 16%, transparent)", background: "color-mix(in srgb, var(--text) 6%, transparent)", borderRadius: 36, padding: "40px 32px", textAlign: "center" }}>
               <div style={{ fontSize: 36, fontWeight: 600 }}>Connect to Wi-Fi</div>
               <div style={{ ...label, fontSize: 21, marginTop: 12, lineHeight: 1.5 }}>Scan the QR code with your phone</div>
-              <div style={{ background: "#fff", borderRadius: 20, padding: 16, width: 260, height: 260, margin: "26px auto 0" }}><QRCodeSVG value={data.wifi.qr} size={228} level="M" /></div>
+              <div style={{ background: "#fff", borderRadius: 20, width: 264, height: 264, boxSizing: "border-box", margin: "26px auto 0", display: "grid", placeItems: "center" }}><QRCodeSVG value={data.wifi.qr} size={228} level="M" /></div>
               <div style={{ ...label, marginTop: 30 }}>Network</div><div style={{ fontSize: 32, fontWeight: 600, marginTop: 6, wordBreak: "break-all" }}>{data.wifi.ssid}</div>
               {!!data.wifi.password && <><div style={{ ...label, marginTop: 22 }}>Password</div><div style={{ fontSize: 32, fontWeight: 600, marginTop: 6, wordBreak: "break-all" }}>{data.wifi.password}</div></>}
             </div> : <div style={{ textAlign: "right" }}><div style={{ fontSize: 64, fontWeight: 700 }}>{clock.time}</div><div style={{ fontSize: 26, color: "var(--muted)" }}>{clock.date}</div>{data.weather && <div style={{ fontSize: 40, marginTop: 18 }}>{weatherIcon(data.weather.now.symbol)} {data.weather.now.temp}°</div>}</div>}
