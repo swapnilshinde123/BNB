@@ -30,5 +30,5 @@ export const LAYOUTS=[
  {id:'photo',name:'Full photo',hint:'Edge-to-edge photo with glass panels'},
  {id:'minimal',name:'Minimal',hint:'Name, dates and Wi-Fi only'},
 ];
-export const DEFAULT_SETTINGS:TvSettings={tagline:'',wifiSsid:'',wifiPassword:'',wifiSecurity:'WPA',hostName:'',hostWhatsapp:'',quietHours:'10 PM – 7 AM',houseRules:['No smoking inside the home','No parties or loud music','Please switch off the AC and lights when you go out'],checkoutSteps:['Switch off the AC, lights and geyser','Leave used towels in the bathroom','Put rubbish in the kitchen bin','Lock the door and return the key as agreed'],checkInTime:'12:00',checkOutTime:'10:00',colorSet:'navy',layout:'showcase',showWeather:true};
+export const DEFAULT_SETTINGS:TvSettings={tagline:'',wifiSsid:'',wifiPassword:'',wifiSecurity:'WPA',hostName:'',hostWhatsapp:'',quietHours:'10 PM – 7 AM',houseRules:['No smoking','No parties','No pets','Switch off AC when you go out'],checkoutSteps:['Switch off the AC, lights and geyser','Leave used towels in the bathroom','Put rubbish in the kitchen bin','Lock the door and return the key as agreed'],checkInTime:'12:00',checkOutTime:'10:00',colorSet:'navy',layout:'showcase',showWeather:true};
 

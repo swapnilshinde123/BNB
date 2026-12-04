@@ -6,7 +6,7 @@ import { COLOR_SETS, LAYOUTS, type ScreenPayload } from "@/lib/tv-themes";
 import { AmenityIcon } from "./amenity-icon";
 const colorSet = (id: string) => COLOR_SETS.find((c) => c.id === id) ?? COLOR_SETS[0];
 const layoutId = (id: string) => LAYOUTS.find((l) => l.id === id)?.id ?? "showcase";
-const AMENITY_NOTE: [RegExp, string][] = [[/wi-?fi/i, "Fast and free"], [/air ?con|\bac\b/i, "Stay cool"], [/\btv\b/i, "Apps & streaming"], [/kitchen|cooking/i, "Cook with ease"], [/washing|laundry/i, "Available"], [/parking/i, "Free on site"], [/workspace|desk/i, "Work in peace"], [/balcony/i, "Fresh air"], [/lift/i, "In the building"], [/gym/i, "In the building"], [/pool/i, "In the building"], [/hot water|geyser/i, "All day"], [/fridge/i, "Keep it chilled"]];
+const AMENITY_NOTE: [RegExp, string][] = [[/wi-?fi/i, "Fast and free"], [/air ?con|\bac\b/i, "Stay cool"], [/\btv\b/i, "Streaming"], [/kitchen|cooking/i, "Cook in"], [/washing|laundry/i, "Available"], [/parking/i, "Free"], [/workspace|desk/i, "Desk & chair"], [/balcony/i, "Fresh air"], [/lift/i, "In the building"], [/gym/i, "In the building"], [/pool/i, "In the building"], [/hot water|geyser/i, "All day"], [/fridge/i, "Stay chilled"]];
 const amenityNote = (a: string) => AMENITY_NOTE.find(([re]) => re.test(a))?.[1] ?? "Available";
 
 const W = 1920, H = 1080;
@@ -198,7 +198,9 @@ export function TvWelcome({ data, embedded = false }: { data: ScreenPayload; emb
     const contactLine = p.hostWhatsapp ? `WhatsApp ${p.hostName || "your host"} on ${p.hostWhatsapp.replace(/^91(?=\d{10}$)/, "+91 ")}` : `Message ${p.hostName || "your host"} on the Gomzo app`;
     const ruleIcons: [RegExp, string][] = [[/smok/i, "🚭"], [/part|loud|music/i, "🔇"], [/pet/i, "🐾"], [/guest/i, "👥"], [/quiet/i, "🌙"], [/ac|light|switch/i, "💡"], [/shoe/i, "👟"]];
     const ruleIcon = (r: string) => ruleIcons.find(([re]) => re.test(r))?.[1] ?? "•";
-    const shortRules = [...p.houseRules, ...(p.maxGuests ? [`Max ${p.maxGuests} guests`] : []), ...(p.quietHours ? [`Quiet hours ${p.quietHours}`] : [])].slice(0, 6);
+    const extraRules = [...(p.maxGuests ? [`Max ${p.maxGuests} guests`] : []), ...(p.quietHours ? [`Quiet ${p.quietHours}`] : [])];
+    // One tidy row of chips: house rules first, then guests and quiet hours, never more than fit on the line.
+    const shortRules = [...p.houseRules.filter((r) => r.length <= 26).slice(0, 4 - extraRules.length), ...extraRules].slice(0, 4);
     const dayTime = (iso: string, t: string) => `${fmt(iso)}, ${to12h(t)}`;
     const label = { fontSize: 22, letterSpacing: 4, textTransform: "uppercase" as const, color: "var(--muted)" };
     body = (
@@ -230,10 +232,10 @@ export function TvWelcome({ data, embedded = false }: { data: ScreenPayload; emb
           </div>
           <div style={{ gridColumn: 1, gridRow: 3, display: "flex", flexDirection: "column", gap: 30 }}>
             {stay?.isCheckoutDay && p.checkoutSteps.length ? <div><div style={{ ...label, color: "var(--accent)" }}>Before you leave</div><div style={{ display: "flex", flexWrap: "wrap", gap: "14px 40px", marginTop: 16, fontSize: 28 }}>{p.checkoutSteps.slice(0, 5).map((x, i) => <span key={x}><b style={{ color: "var(--accent)" }}>{i + 1}.</b> {x}</span>)}</div></div>
-            : p.amenities.length > 0 && <div style={{ display: "flex", gap: 36 }}>{p.amenities.slice(0, 5).map((a) => <div key={a} style={{ width: 170 }}>
+            : p.amenities.length > 0 && <div style={{ display: "grid", gridTemplateColumns: "repeat(5, minmax(0, 1fr))", gap: 24, maxWidth: 900 }}>{p.amenities.slice(0, 5).map((a) => <div key={a} style={{ minWidth: 0 }}>
               <div style={{ width: 60, height: 60, borderRadius: 16, display: "grid", placeItems: "center", background: "color-mix(in srgb, var(--accent) 22%, var(--panel))", color: "var(--accent)" }}><AmenityIcon name={a} size={30} /></div>
-              <div style={{ fontSize: 25, fontWeight: 600, marginTop: 14, lineHeight: 1.2 }}>{a.replace(/^Air conditioning$/, "AC")}</div><div style={{ fontSize: 20, color: "var(--muted)", marginTop: 6 }}>{amenityNote(a)}</div></div>)}</div>}
-            {shortRules.length > 0 && <div style={{ display: "flex", flexWrap: "wrap", gap: "10px 30px", fontSize: 23, color: "var(--text)", opacity: .9 }}>{shortRules.map((r) => <span key={r}>{ruleIcon(r)} {r}</span>)}</div>}
+              <div style={{ fontSize: 24, fontWeight: 600, marginTop: 14, lineHeight: 1.2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{a.replace(/^Air conditioning$/, "AC").replace(/^Washing machine$/, "Washer")}</div><div style={{ whiteSpace: "nowrap", fontSize: 20, color: "var(--muted)", marginTop: 6 }}>{amenityNote(a)}</div></div>)}</div>}
+            {shortRules.length > 0 && <div style={{ display: "flex", flexWrap: "nowrap", gap: 10, overflow: "hidden", maxWidth: 880 }}>{shortRules.map((r) => <span key={r} style={{ flex: "none", display: "inline-flex", alignItems: "center", gap: 8, whiteSpace: "nowrap", fontSize: 19, padding: "8px 15px", borderRadius: 999, background: "color-mix(in srgb, var(--text) 7%, transparent)", border: "1px solid color-mix(in srgb, var(--text) 12%, transparent)" }}><span style={{ fontSize: 18 }}>{ruleIcon(r)}</span>{r}</span>)}</div>}
           </div>
           <div style={{ gridColumn: 2, gridRow: 3, alignSelf: "end", borderLeft: "2px solid color-mix(in srgb, var(--text) 18%, transparent)", paddingLeft: 30 }}>
             <div style={{ fontSize: 28, fontWeight: 600 }}>Need anything?</div>
