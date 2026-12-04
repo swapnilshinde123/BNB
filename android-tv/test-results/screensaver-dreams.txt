@@ -1,0 +1,24 @@
+DREAM MANAGER (dumpsys dreams)
+
+mCurrentDreamToken=android.os.Binder@6429265
+mCurrentDreamName=ComponentInfo{co.gomzo.tv.aosp/co.gomzo.tv.GomzoDream}
+mCurrentDreamUserId=0
+mCurrentDreamIsTest=false
+mCurrentDreamCanDoze=false
+mCurrentDreamIsDozing=false
+mCurrentDreamIsWaking=false
+mCurrentDreamDozeScreenState=UNKNOWN
+mCurrentDreamDozeScreenBrightness=-1
+getDozeComponent()=null
+
+Dreamland:
+  mCurrentDream:
+    mToken=android.os.Binder@6429265
+    mName=ComponentInfo{co.gomzo.tv.aosp/co.gomzo.tv.GomzoDream}
+    mIsTest=false
+    mCanDoze=false
+    mUserId=0
+    mBound=true
+    mService=android.service.dreams.IDreamService$Stub$Proxy@df6bb5
+    mSentStartBroadcast=true
+    mWakingGently=false

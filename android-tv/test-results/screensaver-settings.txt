@@ -1,0 +1,3 @@
+components=co.gomzo.tv.aosp/co.gomzo.tv.GomzoDream
+enabled=1
+on_sleep=1

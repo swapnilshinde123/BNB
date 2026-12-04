@@ -1,2 +1,3 @@
-    versionCode=9 minSdk=19 targetSdk=34
-    versionName=1.0.9
+    versionCode=12 minSdk=19 targetSdk=34
+    versionName=1.0.12-aosp
+    pkgFlags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ALLOW_BACKUP ]
