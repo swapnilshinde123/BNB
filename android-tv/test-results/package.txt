@@ -1,2 +1,2 @@
-    versionCode=8 minSdk=19 targetSdk=34
-    versionName=1.0.8
+    versionCode=9 minSdk=19 targetSdk=34
+    versionName=1.0.9
