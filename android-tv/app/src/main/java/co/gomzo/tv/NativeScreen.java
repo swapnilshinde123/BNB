@@ -344,7 +344,9 @@ final class NativeScreen extends FrameLayout {
             o.inJustDecodeBounds = true;
             BitmapFactory.decodeByteArray(data, 0, data.length, o);
             int sample = 1;
-            while (o.outHeight / (sample * 2) >= 1080 / 2 && o.outWidth / (sample * 2) >= 540 / 2) sample *= 2;
+            // Full photo needs the whole screen, Mirror ~45% of it, Showcase a 540px strip (half size is plenty there).
+            int tw = "photo".equals(photoLayout) ? 1600 : "mirror".equals(photoLayout) ? 845 : 270, th = "photo".equals(photoLayout) ? 900 : 540;
+            while (o.outHeight / (sample * 2) >= th && o.outWidth / (sample * 2) >= tw) sample *= 2;
             BitmapFactory.Options d = new BitmapFactory.Options();
             d.inSampleSize = sample;
             d.inPreferredConfig = Bitmap.Config.RGB_565;
@@ -363,14 +365,24 @@ final class NativeScreen extends FrameLayout {
         } catch (Exception e) { Log.w(Native.TAG, "photo failed", e); }
     }
 
+    private String photoLayout = "showcase";
+
     private void showScreen(JSONObject s) {
         current = s;
+        JSONObject pp = s.optJSONObject("property");
+        String l = pp == null ? "showcase" : pp.optString("layout", "showcase");
+        String need = "photo".equals(l) || "mirror".equals(l) ? l : "showcase";
+        // A template that needs a sharper photo decodes the saved one again at the right size.
+        if (!need.equals(photoLayout)) { photoLayout = need; if (photoUrl != null) { photoUrl = null; io.execute(this::loadSavedPhoto); } }
         try { bind(s); } catch (Exception e) { Log.e(Native.TAG, "render failed", e); }
     }
 
     private void bind(JSONObject s) throws Exception {
-        View v = LayoutInflater.from(getContext()).inflate(R.layout.native_showcase, this, false);
         JSONObject p = s.getJSONObject("property");
+        // Every template the host picks: Showcase from XML, the others drawn by AltLayouts.
+        String layout = p.optString("layout", "showcase");
+        if (AltLayouts.handles(layout)) { setCanvas(decorate(new AltLayouts(getContext(), s, photoBitmap, regular, semibold, bold).build(layout), color(s.optJSONObject("theme"), "accent", 0xFFF3C06B))); return; }
+        View v = LayoutInflater.from(getContext()).inflate(R.layout.native_showcase, this, false);
         JSONObject th = s.optJSONObject("theme");
         int bg = color(th, "bg", 0xFF0B1730), panel = color(th, "panel", 0xFF13244A), text = color(th, "text", 0xFFF4F6FB),
             muted = color(th, "muted", 0xFFA9B7D3), accent = color(th, "accent", 0xFFF3C06B);
@@ -508,6 +520,28 @@ final class NativeScreen extends FrameLayout {
         setCanvas(v);
     }
 
+    /** Adds the offline dot and (in the app, until it is the screensaver) the "Set as screensaver" button to a template. */
+    private View decorate(View body, int accent) {
+        FrameLayout f = new FrameLayout(getContext());
+        f.addView(body, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        View dot = new View(getContext());
+        dot.setId(R.id.offline_dot);
+        GradientDrawable d = new GradientDrawable(); d.setShape(GradientDrawable.OVAL); d.setColor(0xFFF2B56B); dot.setBackground(d);
+        FrameLayout.LayoutParams dp = new FrameLayout.LayoutParams(16, 16, Gravity.RIGHT | Gravity.BOTTOM); dp.rightMargin = 18; dp.bottomMargin = 18;
+        dot.setVisibility(offline ? VISIBLE : GONE);
+        f.addView(dot, dp);
+        if (!dream && !demo && !Screensaver.isActive(getContext())) {
+            TextView b = new TextView(getContext());
+            b.setText("Set as screensaver"); b.setTypeface(semibold); b.setTextSize(TypedValue.COMPLEX_UNIT_PX, 21); b.setTextColor(0xFFF6F2E9);
+            b.setPadding(26, 12, 26, 12); b.setFocusable(true);
+            styleButton(b, accent);
+            b.setOnClickListener(x -> openSetup());
+            FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.LEFT | Gravity.BOTTOM); bp.leftMargin = 36; bp.bottomMargin = 36;
+            f.addView(b, bp);
+        }
+        return f;
+    }
+
     private void tickClock(final View v, final int text, final int muted) {
         SimpleDateFormat t = new SimpleDateFormat("h:mm a", Locale.ENGLISH), d = new SimpleDateFormat("EEEE, d MMMM", Locale.ENGLISH);
         TimeZone ist = TimeZone.getTimeZone("Asia/Kolkata"); t.setTimeZone(ist); d.setTimeZone(ist);
@@ -555,7 +589,7 @@ final class NativeScreen extends FrameLayout {
     }
     private void style(View root, int id, int color, Typeface face) { TextView t = root.findViewById(id); t.setTextColor(color); if (face != null) t.setTypeface(face); }
 
-    private static Bitmap qr(String data, int size) {
+    static Bitmap qr(String data, int size) {
         try {
             Map<EncodeHintType, Object> hints = new EnumMap<>(EncodeHintType.class);
             hints.put(EncodeHintType.ERROR_CORRECTION, ErrorCorrectionLevel.M);
@@ -568,7 +602,7 @@ final class NativeScreen extends FrameLayout {
         } catch (Exception e) { Log.w(Native.TAG, "qr failed", e); return null; }
     }
 
-    private static int color(JSONObject th, String key, int fallback) {
+    static int color(JSONObject th, String key, int fallback) {
         try { return th == null ? fallback : Color.parseColor(th.optString(key)); } catch (Exception e) { return fallback; }
     }
     /** Same idea as CSS color-mix: t = share of the second colour. */
@@ -576,21 +610,21 @@ final class NativeScreen extends FrameLayout {
         return Color.rgb((int) (Color.red(a) + (Color.red(b) - Color.red(a)) * t), (int) (Color.green(a) + (Color.green(b) - Color.green(a)) * t), (int) (Color.blue(a) + (Color.blue(b) - Color.blue(a)) * t));
     }
 
-    private static String day(String iso) {
+    static String day(String iso) {
         try {
             SimpleDateFormat in = new SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH), out = new SimpleDateFormat("EEE, d MMM", Locale.ENGLISH);
             in.setTimeZone(TimeZone.getTimeZone("UTC")); out.setTimeZone(TimeZone.getTimeZone("UTC"));
             return out.format(in.parse(iso));
         } catch (Exception e) { return iso; }
     }
-    private static int nights(String a, String b) {
+    static int nights(String a, String b) {
         try { SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH); f.setTimeZone(TimeZone.getTimeZone("UTC")); return (int) Math.round((f.parse(b).getTime() - f.parse(a).getTime()) / 86400000.0); }
         catch (Exception e) { return 0; }
     }
-    private static String to12(String hhmm) {
+    static String to12(String hhmm) {
         try { String[] p = hhmm.split(":"); int h = Integer.parseInt(p[0]); return ((h + 11) % 12 + 1) + ":" + p[1] + (h < 12 ? " AM" : " PM"); } catch (Exception e) { return hhmm; }
     }
-    private static String amenityIcon(String a) {
+    static String amenityIcon(String a) {
         String s = a.toLowerCase(Locale.ENGLISH);
         if (s.matches(".*wi-?fi.*")) return "📶"; if (s.contains("air con") || s.matches("ac\\b.*")) return "❄️";
         if (s.contains("tv")) return "📺"; if (s.contains("kitchen") || s.contains("cooking")) return "🍳";
@@ -608,13 +642,13 @@ final class NativeScreen extends FrameLayout {
         if (s.contains("balcony")) return "Fresh air"; if (s.contains("lift") || s.contains("gym") || s.contains("pool")) return "In the building";
         if (s.contains("hot water") || s.contains("geyser")) return "All day"; if (s.contains("fridge")) return "Stay chilled"; return "Available";
     }
-    private static String ruleIcon(String r) {
+    static String ruleIcon(String r) {
         String s = r.toLowerCase(Locale.ENGLISH);
         if (s.contains("smok")) return "🚭"; if (s.contains("part") || s.contains("loud") || s.contains("music")) return "🔇";
         if (s.contains("pet")) return "🐾"; if (s.contains("guest")) return "👥"; if (s.contains("quiet")) return "🌙";
         if (s.contains("ac") || s.contains("light") || s.contains("switch")) return "💡"; return "•";
     }
-    private static String weatherIcon(String sym) {
+    static String weatherIcon(String sym) {
         String s = sym.replaceAll("_(day|night|polartwilight)$", "");
         if (s.contains("thunder")) return "⛈️"; if (s.contains("rain")) return "🌧️"; if (s.equals("fog")) return "🌫️";
         if (s.equals("clearsky")) return "☀️"; if (s.equals("fair")) return "🌤️"; if (s.equals("partlycloudy")) return "⛅"; return "☁️";
@@ -643,6 +677,10 @@ final class NativeScreen extends FrameLayout {
             demo = true;
             ui.removeCallbacksAndMessages(null);
             JSONObject s = new JSONObject(new String(b, 0, n, "UTF-8"));
+            // Optional template / colours for previews and tests: --es demo_layout photo --es demo_theme "#bg,#panel,#text,#muted,#accent"
+            String dl = prefs.getString("demo_layout", null), dt = prefs.getString("demo_theme", null);
+            if (dl != null) s.getJSONObject("property").put("layout", dl);
+            if (dt != null) { String[] c = dt.split(","); if (c.length == 5) { JSONObject th = new JSONObject(); String[] k = {"bg", "panel", "text", "muted", "accent"}; for (int i = 0; i < 5; i++) th.put(k[i], c[i].trim()); s.put("theme", th); } }
             showScreen(s);
             io.execute(() -> { loadPhoto(s); });
         } catch (Exception e) { Log.e(Native.TAG, "demo failed", e); }

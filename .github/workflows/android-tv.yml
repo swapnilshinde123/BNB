@@ -110,6 +110,9 @@ jobs:
             sleep 25
             adb exec-out screencap -p > results/3-welcome-demo.png
             adb shell dumpsys meminfo co.gomzo.tv.aosp > results/meminfo-welcome.txt
+            # Every template in the host's Gomzo green colours (ends on Full photo, which the screensaver test then shows).
+            for l in classic spotlight mirror minimal photo; do adb shell am force-stop co.gomzo.tv.aosp; adb shell am start -W -n co.gomzo.tv.aosp/co.gomzo.tv.MainActivity --ez demo true --es demo_layout $l --es demo_theme "'#1c2b23,#26392e,#f6f2e9,#b9c4b4,#e98a62'" > /dev/null; sleep 14; adb exec-out screencap -p > results/3-template-$l.png; done
+            adb shell dumpsys meminfo co.gomzo.tv.aosp > results/meminfo-full-photo.txt
             adb shell input keyevent KEYCODE_BACK; sleep 2
             adb shell dumpsys activity activities | grep -c co.gomzo.tv.aosp > results/after-back-activities.txt || true
             # 3. Standard build still works on a TV without WebView.
