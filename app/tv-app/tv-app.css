@@ -1,0 +1,28 @@
+.tva{min-height:100vh;background:radial-gradient(120% 80% at 80% 0%,#20324a 0%,#0b1730 60%);color:#f4f6fb;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+.tva-top{padding:22px 5vw}.tva-top img{background:#f8f6ef;padding:8px 14px;border-radius:12px;height:auto}
+.tva-main{max-width:980px;margin:0 auto;padding:10px 5vw 40px;display:grid;gap:26px}
+.tva-eyebrow{font-size:12px;letter-spacing:3px;font-weight:700;color:#f3c06b}
+.tva-hero h1{font-size:clamp(30px,4.4vw,52px);line-height:1.08;letter-spacing:-1px;margin:10px 0 12px}.tva-hero h1 em{font-style:normal;color:#f3c06b}
+.tva-hero p{margin:0;color:#a9b7d3;font-size:clamp(15px,1.6vw,19px);max-width:640px;line-height:1.55}
+.tva-card{background:#13244ad9;border:1px solid #ffffff1c;border-radius:26px;padding:22px;display:grid;gap:18px;box-shadow:0 30px 60px -30px #0009}
+.tva-tabs{display:flex;gap:8px;background:#0b1730;border-radius:16px;padding:6px;width:fit-content}
+.tva-tabs button{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:12px;padding:12px 18px;font:600 15px inherit;font-family:inherit;color:#a9b7d3;background:none;cursor:pointer}
+.tva-tabs button[aria-selected=true]{background:#f3c06b;color:#16223a}
+.tva-tabs button:focus-visible,.tva-btn:focus-visible,.tva select:focus-visible{outline:4px solid #f3c06b;outline-offset:3px}
+.tva-detect{display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:18px;background:#ffffff0d;border:1px solid #ffffff1a}
+.tva-detect.ok{background:#1f3b2e66;border-color:#4f9b6a66}.tva-detect.ok svg{color:#8fd6a5}
+.tva-detect b{display:block;font-size:17px}.tva-detect small{display:block;color:#a9b7d3;margin-top:4px;line-height:1.5}.tva-detect .tva-btn{margin-top:12px}
+.tva-pick{display:grid;grid-template-columns:1fr 1.4fr;gap:14px}
+.tva-pick label{display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:600;color:#a9b7d3}
+.tva-pick select{appearance:none;border:1px solid #ffffff2a;border-radius:14px;padding:14px 16px;font:600 16px inherit;font-family:inherit;color:#f4f6fb;background:#0b1730 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23f3c06b' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center}
+.tva-guide{display:grid;gap:14px;padding-top:4px}
+.tva-badge{justify-self:start;font-size:12.5px;font-weight:700;border-radius:999px;padding:6px 12px}.tva-badge.app{background:#1f3b2e;color:#8fd6a5}.tva-badge.web{background:#3e2a1d;color:#f3c06b}
+.tva-download{display:flex;flex-wrap:wrap;gap:18px;align-items:center}
+.tva-btn{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:16px;padding:18px 26px;font:800 18px inherit;font-family:inherit;color:#16223a;background:#f3c06b;text-decoration:none;cursor:pointer;box-shadow:0 14px 30px -14px #f3c06b99}
+.tva-btn.ghost{padding:10px 16px;font-size:14px;background:#ffffff14;color:#f4f6fb;box-shadow:none}
+.tva-qr{display:flex;gap:12px;align-items:center}.tva-qr svg{background:#fff;padding:8px;border-radius:12px}.tva-qr small{max-width:200px;color:#a9b7d3;font-size:13px;line-height:1.5}
+.tva-guide h2{margin:8px 0 0;font-size:17px}
+.tva-guide ol,.tva-guide ul{margin:0;padding-left:22px;color:#d9e1f0;font-size:15.5px;line-height:1.75}
+.tva-muted{color:#a9b7d3;font-size:13.5px;margin:0}
+.tva-foot{text-align:center;color:#a9b7d3;font-size:13.5px;padding:10px 5vw 30px}.tva-foot a{color:#f3c06b}
+@media(max-width:640px){.tva-pick{grid-template-columns:1fr}.tva-tabs{width:100%}.tva-tabs button{flex:1;justify-content:center}}
