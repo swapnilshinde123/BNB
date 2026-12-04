@@ -7,6 +7,7 @@ export type ScreenPayload={
  nextStay:{checkIn:string}|null;
  weather:Weather|null;
  serverTime:string;
+ theme?:{bg:string;panel:string;text:string;muted:string;accent:string};
 };
 export type Weather={now:{temp:number;symbol:string};days:{date:string;min:number;max:number;symbol:string}[]};
 export const TZ='Asia/Kolkata';

@@ -78,6 +78,8 @@ export async function buildScreen(propertyId:string,override?:TvSettings):Promis
   nextStay:next?{checkIn:next.checkIn}:null,
   weather:s.showWeather&&Number.isFinite(lat)&&Number.isFinite(lng)&&(lat||lng)?await weather(lat,lng):null,
   serverTime:new Date().toISOString(),
+  // Exact colours for the native Android TV app, which can't read CSS.
+  theme:(({bg,panel,text,muted,accent})=>({bg,panel,text,muted,accent}))(COLOR_SETS.find(c=>c.id===s.colorSet)||COLOR_SETS[0]),
  };
 }
 export async function upcomingStays(propertyId:string){await ensureTv();return (await stays(propertyId,localDate())).slice(0,12)}

@@ -1,7 +1,7 @@
 import {headers} from 'next/headers';
 import {QRCodeSVG} from '@/components/stays/qr-client';
 import {Download,Tv,MonitorSmartphone,Check,Smartphone} from 'lucide-react';
-import {TV_BRANDS,TV_GUIDES,APP_URL,SHORT_APP,SCREEN_URL,MIN_ANDROID} from '@/lib/tv-guides';
+import {TV_BRANDS,TV_GUIDES,SCREEN_URL,MIN_ANDROID,apkFor} from '@/lib/tv-guides';
 import {detectDevice} from '@/lib/tv-detect';
 import './tv-app.css';
 
@@ -13,7 +13,7 @@ export default async function TvAppPage({searchParams}:Props){
  const mode=q.mode==='manual'||!onTv?'manual':'auto';
  const brand=mode==='auto'?found.brand||'':q.brand||'',b=TV_BRANDS.find(x=>x.id===brand);
  const model=mode==='auto'?found.model||'':(b?.models.find(x=>x.id===q.model)?.id||b?.models[0]?.id||''),m=b?.models.find(x=>x.id===model);
- const platform=mode==='auto'?found.platform:m?.platform,guide=platform?TV_GUIDES[platform]:null;
+ const platform=mode==='auto'?found.platform:m?.platform,guide=platform?TV_GUIDES[platform]:null,apk=apkFor(platform);
  return <div className="tva">
   <header className="tva-top"><a href="https://www.gomzo.co" aria-label="Gomzo home"><img src="/brand/gomzo-wordmark.png" alt="Gomzo" width={150} height={39}/></a></header>
   <main className="tva-main">
@@ -30,7 +30,7 @@ export default async function TvAppPage({searchParams}:Props){
     </form>}
     {guide&&<div className="tva-guide">
      <span className={'tva-badge '+(guide.app?'app':'web')}>{guide.app?'Gomzo TV app works here · '+MIN_ANDROID:platform==='unsupported'?'Needs a streaming stick':'Browser only: this TV can’t install Android apps'}</span>
-     {guide.app?<div className="tva-download"><a className="tva-btn" href={APP_URL} download autoFocus={onTv}><Download size={20}/>Download Gomzo TV app</a>{!onTv&&<div className="tva-qr"><QRCodeSVG value={APP_URL} size={110} level="M"/><small>Or type <b>{SHORT_APP}</b> in the Downloader app on the TV</small></div>}</div>
+     {guide.app?<div className="tva-download"><a className="tva-btn" href={apk.url} download autoFocus={onTv}><Download size={20}/>{platform==='aosp'?'Download Gomzo TV app (AOSP)':'Download Gomzo TV app'}</a>{!onTv&&<div className="tva-qr"><QRCodeSVG value={apk.url} size={110} level="M"/><small>Or type <b>{apk.short}</b> in the Downloader app on the TV</small></div>}</div>
      :platform==='unsupported'?null:<div className="tva-download"><a className="tva-btn" href={'https://'+SCREEN_URL} autoFocus={onTv}><Tv size={20}/>Open the welcome screen</a><small className="tva-muted">Address for the TV browser: <b>{SCREEN_URL}</b></small></div>}
      <h2>{guide.title}</h2><ol>{guide.steps.map(x=><li key={x}>{x}</li>)}</ol>
      <h2>Screensaver</h2><ul>{guide.screensaver.map(x=><li key={x}>{x}</li>)}</ul>{guide.note&&<p className="tva-muted">{guide.note}</p>}

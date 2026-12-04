@@ -25,9 +25,24 @@ android {
     }
     buildTypes {
         release {
-            minifyEnabled false
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig System.getenv('KEYSTORE_FILE') ? signingConfigs.release : signingConfigs.debug
         }
     }
+    buildFeatures { buildConfig true }
+    // standard: web screen in a WebView when the TV has a modern one, native screen otherwise.
+    // aosp: native screen only, never touches WebView (basic AOSP TVs, 512 MB RAM, no Play Store).
+    flavorDimensions 'device'
+    productFlavors {
+        standard { dimension 'device'; buildConfigField 'boolean', 'NATIVE_ONLY', 'false' }
+        aosp { dimension 'device'; buildConfigField 'boolean', 'NATIVE_ONLY', 'true'; versionNameSuffix '-aosp' }
+    }
     compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+}
+
+dependencies {
+    // QR code for the Wi-Fi card, generated on the TV. Pure Java, no Google Play services.
+    implementation 'com.google.zxing:core:3.5.3'
 }

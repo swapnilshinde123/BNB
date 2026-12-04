@@ -13,10 +13,9 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
-/** One full-screen WebView showing www.gomzo.co/tv, shared by the app and the screensaver. */
+/** Standard build only, on TVs with a modern WebView: www.gomzo.co/tv in a full-screen WebView. Older or missing WebViews use NativeScreen. */
 final class Screen {
     static final String URL = "https://www.gomzo.co/tv?app=1";
-    static final String LITE_URL = "https://www.gomzo.co/tv/lite";
     private Screen() {}
 
     static int chromeVersion(String ua) {
@@ -50,20 +49,15 @@ final class Screen {
             }
             @SuppressWarnings("deprecation")
             @Override public void onReceivedError(WebView v, int code, String description, String url) {   // Android 4.4 and older
-                retry.postDelayed(() -> v.loadUrl(LITE_URL), 30000);
+                retry.postDelayed(() -> v.loadUrl(URL), 30000);
             }
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
                 // No internet at boot: try again every 30 seconds until the page loads.
-                if (r.isForMainFrame()) retry.postDelayed(() -> v.loadUrl(chromeVersion(v.getSettings().getUserAgentString()) < 87 ? LITE_URL : URL), 30000);
+                if (r.isForMainFrame()) retry.postDelayed(() -> v.loadUrl(URL), 30000);
             }
             @Override public void onReceivedSslError(WebView v, SslErrorHandler h, SslError e) { h.cancel(); }
         });
         android.webkit.CookieManager.getInstance().setAcceptCookie(true);
-        if (android.os.Build.VERSION.SDK_INT < 21 || chromeVersion(s.getUserAgentString()) < 87) {
-            // Basic AOSP TVs and old WebViews can't run the full page: use the no-JavaScript version.
-            web.loadUrl(LITE_URL);
-            return web;
-        }
         web.loadUrl(URL);
         return web;
     }

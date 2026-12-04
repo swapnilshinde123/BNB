@@ -1,5 +1,8 @@
 name: Gomzo TV app (APK)
-# Builds the Android TV app in android-tv/ and publishes it at https://www.gomzo.co/downloads/gomzo-tv.apk
+# Builds the Android TV app in android-tv/ in two versions and publishes them on the website:
+#   gomzo-tv.apk       standard: web screen in WebView when available, native screen otherwise
+#   gomzo-tv-aosp.apk  native screen only, no WebView at all (basic AOSP TVs, 512 MB RAM, no Play Store)
+# Then tests the AOSP build on an Android 9 TV emulator with 512 MB RAM and WebView disabled.
 on:
   push:
     branches: [main]
@@ -17,21 +20,91 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
+      - name: Bundle the Plus Jakarta Sans font (same typeface as the website)
+        run: |
+          mkdir -p android-tv/app/src/main/assets
+          curl -fsSL -o android-tv/app/src/main/assets/jakarta.ttf "https://github.com/google/fonts/raw/main/ofl/plusjakartasans/PlusJakartaSans%5Bwght%5D.ttf" || echo "font download failed; app falls back to the system font"
       - name: Signing key (optional repo secrets ANDROID_KEYSTORE_B64 + ANDROID_KEYSTORE_PASSWORD)
         env: { KS: '${{ secrets.ANDROID_KEYSTORE_B64 }}' }
         run: |
           if [ -n "$KS" ]; then echo "$KS" | base64 -d > "$RUNNER_TEMP/gomzotv.jks"; echo "KEYSTORE_FILE=$RUNNER_TEMP/gomzotv.jks" >> "$GITHUB_ENV"; fi
-      - name: Build APK
+      - name: Build APKs
         env:
           KEYSTORE_PASSWORD: '${{ secrets.ANDROID_KEYSTORE_PASSWORD }}'
           VERSION_CODE: '${{ github.run_number }}'
-        run: gradle -p android-tv assembleRelease --no-daemon
+        run: gradle -p android-tv assembleStandardRelease assembleAospRelease --no-daemon
+      - name: Collect APKs
+        run: |
+          mkdir -p out
+          cp android-tv/app/build/outputs/apk/standard/release/app-standard-release.apk out/gomzo-tv.apk
+          cp android-tv/app/build/outputs/apk/aosp/release/app-aosp-release.apk out/gomzo-tv-aosp.apk
+          ls -la out
       - uses: actions/upload-artifact@v4
-        with: { name: gomzo-tv-apk, path: android-tv/app/build/outputs/apk/release/*.apk }
+        with: { name: gomzo-tv-apks, path: out/*.apk }
+
+  test-aosp:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: gomzo-tv-apks, path: apks }
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Android 9 TV emulator, 512 MB RAM, WebView disabled
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 28
+          target: android-tv
+          arch: x86
+          ram-size: 512M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: |
+            mkdir -p results
+            adb shell getprop ro.build.version.release > results/android-version.txt
+            adb root || true
+            sleep 3
+            adb shell pm list packages | grep -i webview > results/webview-packages.txt || true
+            for p in com.android.webview com.google.android.webview; do adb shell pm disable-user --user 0 $p || true; done
+            adb shell pm list packages -d > results/disabled-packages.txt || true
+            adb install -r apks/gomzo-tv-aosp.apk
+            adb logcat -c
+            adb shell am start -W -n co.gomzo.tv/.MainActivity > results/start-time.txt
+            sleep 20
+            adb exec-out screencap -p > results/1-pairing.png
+            adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 1; adb exec-out screencap -p > results/2-pairing-focus.png
+            adb shell dumpsys meminfo co.gomzo.tv > results/meminfo-pairing.txt
+            adb shell am force-stop co.gomzo.tv
+            adb shell am start -W -n co.gomzo.tv/.MainActivity --ez demo true > results/start-demo.txt
+            sleep 25
+            adb exec-out screencap -p > results/3-welcome-demo.png
+            adb shell dumpsys meminfo co.gomzo.tv > results/meminfo-welcome.txt
+            adb shell input keyevent KEYCODE_BACK; sleep 2
+            adb shell pidof co.gomzo.tv > results/after-back-pid.txt || echo "exited" > results/after-back-pid.txt
+            adb install -r apks/gomzo-tv.apk
+            adb shell am start -W -n co.gomzo.tv/.MainActivity > results/start-standard.txt
+            sleep 20
+            adb exec-out screencap -p > results/4-standard-build-without-webview.png
+            adb logcat -d -v brief GomzoTV:V AndroidRuntime:E ActivityManager:W *:S > results/logcat.txt
+            adb shell dumpsys package co.gomzo.tv | grep -E "versionName|versionCode|minSdk|targetSdk" > results/package.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: aosp-test-results, path: results }
+
+  publish:
+    needs: [build, test-aosp]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: gomzo-tv-apks, path: apks }
       - name: Publish to the website
         run: |
           mkdir -p public/downloads
-          cp android-tv/app/build/outputs/apk/release/app-release.apk public/downloads/gomzo-tv.apk
+          cp apks/gomzo-tv.apk public/downloads/gomzo-tv.apk
+          cp apks/gomzo-tv-aosp.apk public/downloads/gomzo-tv-aosp.apk
           echo "{\"version\":\"1.0.${{ github.run_number }}\",\"built\":\"$(date -u +%Y-%m-%dT%H:%MZ)\"}" > public/downloads/gomzo-tv.json
           git config user.name "gomzo-bot"; git config user.email "customer@gomzo.co"
           git add public/downloads

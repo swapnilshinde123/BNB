@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pairing screen, drawn on a fixed 1920x1080 canvas that is scaled to the TV. Mirrors www.gomzo.co/tv. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="1920px" android:layout_height="1080px" android:background="#1C2B23">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_gravity="center" android:gravity="center_horizontal" android:orientation="vertical">
+        <ImageView android:id="@+id/pair_logo" android:layout_width="wrap_content" android:layout_height="88px"
+            android:adjustViewBounds="true" android:paddingLeft="26px" android:paddingRight="26px"
+            android:paddingTop="14px" android:paddingBottom="14px" android:src="@drawable/gomzo_wordmark" />
+        <TextView android:id="@+id/pair_title" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="48px" android:text="Connect this TV" android:textColor="#F6F2E9" android:textSize="66px" />
+        <TextView android:id="@+id/pair_hint" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="14px" android:textColor="#B9C4B4" android:textSize="30px" />
+        <LinearLayout android:id="@+id/pair_code" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="56px" android:layout_marginBottom="56px" android:orientation="horizontal" />
+        <TextView android:id="@+id/pair_status" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="#B9C4B4" android:textSize="24px" />
+        <TextView android:id="@+id/pair_retry" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="36px" android:focusable="true" android:focusableInTouchMode="true"
+            android:paddingLeft="40px" android:paddingRight="40px" android:paddingTop="18px" android:paddingBottom="18px"
+            android:text="Get a new code" android:textColor="#F6F2E9" android:textSize="26px" />
+    </LinearLayout>
+</FrameLayout>

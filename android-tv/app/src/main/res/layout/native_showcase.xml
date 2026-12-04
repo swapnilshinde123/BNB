@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Showcase" welcome screen on a fixed 1920x1080 canvas (scaled to the TV), matching the web version:
+     photo strip that fades in from 40%, welcome + stay card, Wi-Fi card, amenities, rule chips, contact. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/canvas"
+    android:layout_width="1920px" android:layout_height="1080px">
+    <ImageView android:id="@+id/photo" android:layout_width="540px" android:layout_height="match_parent" android:scaleType="centerCrop" />
+    <View android:id="@+id/photo_fade" android:layout_width="540px" android:layout_height="match_parent" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal"
+        android:paddingLeft="516px" android:paddingTop="72px" android:paddingRight="64px" android:paddingBottom="52px">
+        <LinearLayout android:layout_width="0px" android:layout_height="match_parent" android:layout_weight="1"
+            android:layout_marginRight="48px" android:orientation="vertical">
+            <TextView android:id="@+id/name" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="52px" android:singleLine="true" android:ellipsize="end" />
+            <TextView android:id="@+id/subtitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12px" android:textSize="22px" android:letterSpacing="0.18" android:singleLine="true" />
+            <TextView android:id="@+id/address" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8px" android:textSize="22px" android:letterSpacing="0.18" android:singleLine="true" />
+            <TextView android:id="@+id/welcome" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="40px" android:textSize="92px" android:maxLines="2" android:lineSpacingMultiplier="0.95" />
+            <TextView android:id="@+id/message" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="22px" android:maxWidth="860px" android:textSize="30px" android:lineSpacingMultiplier="1.15" android:maxLines="3" android:ellipsize="end" />
+            <LinearLayout android:id="@+id/stay" android:layout_width="900px" android:layout_height="wrap_content" android:layout_marginTop="40px"
+                android:orientation="horizontal" android:paddingLeft="32px" android:paddingRight="32px" android:paddingTop="26px" android:paddingBottom="26px">
+                <LinearLayout android:layout_width="0px" android:layout_height="wrap_content" android:layout_weight="1.1" android:orientation="vertical">
+                    <TextView android:id="@+id/stay_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="YOUR STAY" android:textSize="22px" android:letterSpacing="0.18" />
+                    <TextView android:id="@+id/stay_dates" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8px" android:textSize="34px" android:singleLine="true" />
+                    <TextView android:id="@+id/stay_nights" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10px" android:textSize="22px" android:letterSpacing="0.18" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="0px" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:id="@+id/checkout_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="CHECKOUT" android:textSize="22px" android:letterSpacing="0.18" />
+                    <TextView android:id="@+id/checkout_value" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8px" android:textSize="34px" android:singleLine="true" />
+                </LinearLayout>
+            </LinearLayout>
+            <TextView android:id="@+id/next_stay" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="40px" android:textSize="22px" android:letterSpacing="0.18" />
+            <View android:layout_width="1px" android:layout_height="0px" android:layout_weight="1" />
+            <LinearLayout android:id="@+id/amenities" android:layout_width="900px" android:layout_height="wrap_content" android:orientation="horizontal" />
+            <TextView android:id="@+id/steps_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="BEFORE YOU LEAVE" android:textSize="22px" android:letterSpacing="0.18" />
+            <TextView android:id="@+id/steps" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14px" android:maxWidth="900px" android:textSize="27px" android:lineSpacingMultiplier="1.25" />
+            <LinearLayout android:id="@+id/rules" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="30px" android:orientation="horizontal" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="430px" android:layout_height="match_parent" android:orientation="vertical">
+            <LinearLayout android:id="@+id/wifi" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_horizontal" android:orientation="vertical"
+                android:paddingLeft="32px" android:paddingRight="32px" android:paddingTop="40px" android:paddingBottom="40px">
+                <TextView android:id="@+id/wifi_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Connect to Wi-Fi" android:textSize="36px" />
+                <TextView android:id="@+id/wifi_hint" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12px" android:gravity="center" android:text="SCAN THE QR CODE WITH YOUR PHONE" android:textSize="21px" android:letterSpacing="0.18" />
+                <FrameLayout android:id="@+id/qr_box" android:layout_width="264px" android:layout_height="264px" android:layout_marginTop="26px">
+                    <ImageView android:id="@+id/qr" android:layout_width="228px" android:layout_height="228px" android:layout_gravity="center" />
+                </FrameLayout>
+                <TextView android:id="@+id/net_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="30px" android:text="NETWORK" android:textSize="22px" android:letterSpacing="0.18" />
+                <TextView android:id="@+id/net_value" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6px" android:gravity="center" android:textSize="32px" />
+                <TextView android:id="@+id/pass_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="22px" android:text="PASSWORD" android:textSize="22px" android:letterSpacing="0.18" />
+                <TextView android:id="@+id/pass_value" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6px" android:gravity="center" android:textSize="32px" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/clock_box" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="right" android:orientation="vertical">
+                <TextView android:id="@+id/clock" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="64px" />
+                <TextView android:id="@+id/date" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="26px" />
+                <TextView android:id="@+id/weather" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="18px" android:textSize="40px" />
+            </LinearLayout>
+            <View android:layout_width="1px" android:layout_height="0px" android:layout_weight="1" />
+            <LinearLayout android:id="@+id/need" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                <View android:id="@+id/need_line" android:layout_width="2px" android:layout_height="match_parent" android:layout_marginRight="30px" />
+                <LinearLayout android:layout_width="0px" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:id="@+id/need_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Need anything?" android:textSize="28px" />
+                    <TextView android:id="@+id/need_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8px" android:textSize="22px" android:lineSpacingMultiplier="1.2" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+    <View android:id="@+id/offline_dot" android:layout_width="16px" android:layout_height="16px" android:layout_gravity="right|bottom"
+        android:layout_marginRight="18px" android:layout_marginBottom="18px" android:visibility="gone" />
+</FrameLayout>

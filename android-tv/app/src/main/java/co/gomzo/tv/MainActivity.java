@@ -7,16 +7,29 @@ import android.view.View;
 import android.view.WindowManager;
 import android.webkit.WebView;
 
+/**
+ * Shows the guest welcome screen full screen.
+ * - AOSP build (BuildConfig.NATIVE_ONLY): always the native screen; WebView is never touched.
+ * - Standard build: the web screen in a WebView when the TV has a modern one, otherwise the same native screen.
+ */
 public class MainActivity extends Activity {
     private WebView web;
+    private NativeScreen nativeScreen;
 
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON | WindowManager.LayoutParams.FLAG_FULLSCREEN);
-        web = Screen.create(this);
-        setContentView(web);
+        if (getIntent().getBooleanExtra("force_native", false)) Native.prefs(this).edit().putBoolean("force_native", true).apply();
+        if (BuildConfig.NATIVE_ONLY || Native.needsNative(this)) {
+            nativeScreen = new NativeScreen(this, false);
+            setContentView(nativeScreen);
+            if (getIntent().getBooleanExtra("demo", false)) nativeScreen.showDemo();
+        } else {
+            web = Screen.create(this);
+            setContentView(web);
+        }
         immersive();
-        web.postDelayed(() -> Screensaver.ensure(this), 4000);
+        getWindow().getDecorView().postDelayed(() -> { if (!isFinishing()) Screensaver.ensure(this); }, 4000);
     }
 
     @Override public void onWindowFocusChanged(boolean focus) { super.onWindowFocusChanged(focus); if (focus) immersive(); }
@@ -29,6 +42,12 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onResume() { super.onResume(); if (web != null) { web.onResume(); web.reload(); } }
-    @Override protected void onPause() { if (web != null) web.onPause(); if (android.os.Build.VERSION.SDK_INT >= 21) android.webkit.CookieManager.getInstance().flush(); super.onPause(); }
-    @Override protected void onDestroy() { if (web != null) web.destroy(); super.onDestroy(); }
+    @Override protected void onPause() {
+        if (web != null) { web.onPause(); if (Build.VERSION.SDK_INT >= 21) android.webkit.CookieManager.getInstance().flush(); }
+        super.onPause();
+    }
+    @Override protected void onDestroy() { if (web != null) web.destroy(); if (nativeScreen != null) nativeScreen.destroy(); super.onDestroy(); }
+
+    /** 512 MB TVs: let go of the photo if Android asks for memory back; it is reloaded on the next refresh. */
+    @Override public void onTrimMemory(int level) { super.onTrimMemory(level); if (web != null && level >= TRIM_MEMORY_RUNNING_LOW) web.freeMemory(); }
 }
