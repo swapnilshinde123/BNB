@@ -39,13 +39,27 @@ jobs:
           cp android-tv/app/build/outputs/apk/standard/release/app-standard-release.apk out/gomzo-tv.apk
           cp android-tv/app/build/outputs/apk/aosp/release/app-aosp-release.apk out/gomzo-tv-aosp.apk
           ls -la out
+      - name: Check the APKs (signature, manifest, alignment)
+        run: |
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          for a in gomzo-tv gomzo-tv-aosp; do
+            { echo "===== $a.apk ($(stat -c%s out/$a.apk) bytes)"
+              "$BT/apksigner" verify --verbose --print-certs out/$a.apk
+              "$BT/zipalign" -c 4 out/$a.apk && echo "zipalign: OK"
+              "$BT/aapt2" dump badging out/$a.apk | grep -E "^package|sdkVersion|targetSdk|native-code|uses-feature|uses-permission|application-debuggable|testOnly|leanback|launchable" || true
+              unzip -l out/$a.apk | grep -E "\.so$" && echo "has native libs" || echo "native libs: none (runs on every CPU)"
+            } | tee out/$a-check.txt
+            if "$BT/aapt2" dump badging out/$a.apk | grep -qE "application-debuggable|testOnly"; then echo "ERROR: $a.apk is debuggable or test-only"; exit 1; fi
+          done
       - uses: actions/upload-artifact@v4
-        with: { name: gomzo-tv-apks, path: out/*.apk }
+        with: { name: gomzo-tv-apks, path: 'out/*' }
 
   test-aosp:
     needs: build
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: public/downloads }
       - uses: actions/download-artifact@v4
         with: { name: gomzo-tv-apks, path: apks }
       - name: Enable KVM
@@ -70,28 +84,34 @@ jobs:
             adb shell pm list packages | grep -i webview > results/webview-packages.txt || true
             for p in com.android.webview com.google.android.webview; do adb shell pm disable-user --user 0 $p || true; done
             adb shell pm list packages -d > results/disabled-packages.txt || true
-            adb install -r apks/gomzo-tv-aosp.apk
+            # USB-style install: copy the APK to storage and install it from there, like a file manager does.
+            adb install -r public/downloads/gomzo-tv.apk > results/install-0-previous-build.txt 2>&1 || true
+            adb push apks/gomzo-tv-aosp.apk /sdcard/Download/gomzo-tv-aosp.apk
+            adb shell pm install -r /sdcard/Download/gomzo-tv-aosp.apk > results/install-1-aosp-from-storage.txt 2>&1
+            adb shell pm list packages | grep gomzo > results/installed-packages.txt
+            adb install -r apks/gomzo-tv.apk > results/install-2-standard-over-previous.txt 2>&1 || true
             adb logcat -c
-            adb shell am start -W -n co.gomzo.tv/.MainActivity > results/start-time.txt
+            adb shell am start -W -n co.gomzo.tv.aosp/co.gomzo.tv.MainActivity > results/start-time.txt
             sleep 20
             adb exec-out screencap -p > results/0-first-run-screensaver-prompt.png
             adb shell input keyevent KEYCODE_BACK; sleep 2
             adb exec-out screencap -p > results/1-pairing.png
             adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 1; adb exec-out screencap -p > results/2-pairing-focus.png
-            adb shell dumpsys meminfo co.gomzo.tv > results/meminfo-pairing.txt
-            adb shell am force-stop co.gomzo.tv
-            adb shell am start -W -n co.gomzo.tv/.MainActivity --ez demo true > results/start-demo.txt
+            adb shell dumpsys meminfo co.gomzo.tv.aosp > results/meminfo-pairing.txt
+            adb shell am force-stop co.gomzo.tv.aosp
+            adb shell am start -W -n co.gomzo.tv.aosp/co.gomzo.tv.MainActivity --ez demo true > results/start-demo.txt
             sleep 25
             adb exec-out screencap -p > results/3-welcome-demo.png
-            adb shell dumpsys meminfo co.gomzo.tv > results/meminfo-welcome.txt
+            adb shell dumpsys meminfo co.gomzo.tv.aosp > results/meminfo-welcome.txt
             adb shell input keyevent KEYCODE_BACK; sleep 2
-            adb shell pidof co.gomzo.tv > results/after-back-pid.txt || echo "exited" > results/after-back-pid.txt
-            adb install -r apks/gomzo-tv.apk
+            adb shell dumpsys activity activities | grep -c co.gomzo.tv.aosp > results/after-back-activities.txt || true
+            adb uninstall co.gomzo.tv > /dev/null 2>&1 || true
+            adb install -r apks/gomzo-tv.apk > results/install-3-standard-clean.txt 2>&1
             adb shell am start -W -n co.gomzo.tv/.MainActivity > results/start-standard.txt
             sleep 25
             adb exec-out screencap -p > results/4-standard-build-without-webview.png
             adb logcat -d -v brief GomzoTV:V AndroidRuntime:E ActivityManager:W *:S > results/logcat.txt
-            adb shell dumpsys package co.gomzo.tv | grep -E "versionName|versionCode|minSdk|targetSdk" > results/package.txt || true
+            adb shell dumpsys package co.gomzo.tv.aosp | grep -E "versionName|versionCode|minSdk|targetSdk|pkgFlags" > results/package.txt || true
             for f in results/*.txt; do echo "===== $f"; cat "$f"; done
       - uses: actions/upload-artifact@v4
         if: always()
@@ -108,6 +128,7 @@ jobs:
         with: { name: aosp-test-results, path: android-tv/test-results }
       - name: Publish to the website
         run: |
+          cp apks/*-check.txt android-tv/test-results/ || true
           mkdir -p public/downloads
           cp apks/gomzo-tv.apk public/downloads/gomzo-tv.apk
           cp apks/gomzo-tv-aosp.apk public/downloads/gomzo-tv-aosp.apk

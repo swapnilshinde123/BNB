@@ -29,6 +29,7 @@ android {
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig System.getenv('KEYSTORE_FILE') ? signingConfigs.release : signingConfigs.debug
+            debuggable false
         }
     }
     buildFeatures { buildConfig true }
@@ -37,8 +38,11 @@ android {
     flavorDimensions 'device'
     productFlavors {
         standard { dimension 'device'; buildConfigField 'boolean', 'NATIVE_ONLY', 'false' }
-        aosp { dimension 'device'; buildConfigField 'boolean', 'NATIVE_ONLY', 'true'; versionNameSuffix '-aosp' }
+        // Own package name, so it installs next to (not over) any earlier Gomzo TV build already on the TV.
+        aosp { dimension 'device'; applicationIdSuffix '.aosp'; buildConfigField 'boolean', 'NATIVE_ONLY', 'true'; versionNameSuffix '-aosp' }
     }
+    // One universal APK (no ABI or density splits); the app has no native code, so it runs on armeabi-v7a, arm64-v8a, x86 and x86_64.
+    splits { abi { enable false }; density { enable false } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
 }
 

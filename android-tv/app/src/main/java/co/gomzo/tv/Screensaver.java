@@ -12,19 +12,18 @@ import android.provider.Settings;
 
 /** Makes Gomzo TV the TV's screensaver: silently when allowed, otherwise by opening the screensaver settings once. */
 final class Screensaver {
-    private static final String COMPONENT = new ComponentName("co.gomzo.tv", "co.gomzo.tv.GomzoDream").flattenToString();
     private Screensaver() {}
 
     static boolean isActive(Context c) {
         String v = Settings.Secure.getString(c.getContentResolver(), "screensaver_components");
-        return v != null && v.contains("co.gomzo.tv");
+        return v != null && v.contains(c.getPackageName() + "/");
     }
 
     /** Works on any TV where "adb shell pm grant co.gomzo.tv android.permission.WRITE_SECURE_SETTINGS" was run once. */
     static boolean trySetAutomatically(Context c) {
         if (c.checkCallingOrSelfPermission("android.permission.WRITE_SECURE_SETTINGS") != PackageManager.PERMISSION_GRANTED) return false;
         try {
-            Settings.Secure.putString(c.getContentResolver(), "screensaver_components", COMPONENT);
+            Settings.Secure.putString(c.getContentResolver(), "screensaver_components", new ComponentName(c, GomzoDream.class).flattenToString());
             Settings.Secure.putInt(c.getContentResolver(), "screensaver_enabled", 1);
             Settings.Secure.putInt(c.getContentResolver(), "screensaver_activate_on_sleep", 1);
             Settings.Secure.putInt(c.getContentResolver(), "screensaver_activate_on_dock", 1);
