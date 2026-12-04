@@ -10,7 +10,7 @@ export function detectDevice(ua:string):Detected{
  const android=/Android/i.test(u),tvHint=/\bTV\b|AndroidTV|GoogleTV|Google TV|BRAVIA|MiTV|MIBOX|Chromecast|crkey|SmartTV|Smart-TV|\bSTB\b|Leanback/i.test(u);
  if(android&&tvHint){
   const g=/GoogleTV|Google TV|Chromecast|crkey/i.test(u);
-  const brand=/BRAVIA|Sony/i.test(u)?'sony':/MiTV|MIBOX|Xiaomi|Redmi/i.test(u)?'xiaomi':/OnePlus/i.test(u)?'oneplus':/TCL|iFFALCON/i.test(u)?'tcl':/Philips/i.test(u)?'philips':/Hisense/i.test(u)?'hisense':/Chromecast|crkey/i.test(u)?'box':null;
+  const brand=/BRAVIA|Sony/i.test(u)?'sony':/MiTV|MIBOX|Xiaomi|Redmi/i.test(u)?'xiaomi':/OnePlus/i.test(u)?'oneplus':/TCL|iFFALCON/i.test(u)?'tcl':/Philips/i.test(u)?'philips':/Hisense/i.test(u)?'hisense':/Chromecast|crkey/i.test(u)?'google':null;
   const name=brand?TV_BRANDS.find(b=>b.id===brand)!.name:'Android TV';
   const plat:TvPlatform=g?'google-tv':brand==='xiaomi'&&/PatchWall/i.test(u)?'patchwall':'android-tv';
   return tv(plat,brand,name+(g?' (Google TV)':' (Android TV)'));

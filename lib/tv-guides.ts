@@ -1,28 +1,58 @@
 // Setup guides for the TV in a home: pick the brand and model, get the right steps (app or browser) for that TV.
-export type TvPlatform='aosp'|'google-tv'|'android-tv'|'patchwall'|'fire-tv'|'tizen'|'webos'|'vidaa'|'other';
+export type TvPlatform='unsupported'|'aosp'|'google-tv'|'android-tv'|'patchwall'|'fire-tv'|'tizen'|'webos'|'vidaa'|'other';
 export const APP_URL='https://www.gomzo.co/downloads/gomzo-tv.apk',SHORT_APP='gomzo.co/tvapp',SCREEN_URL='www.gomzo.co/tv';
-export const TV_BRANDS:{id:string;name:string;models:{id:string;name:string;platform:TvPlatform}[]}[]=[
- {id:'sony',name:'Sony Bravia',models:[{id:'sony-atv',name:'Bravia with Android TV (2015–2020)',platform:'android-tv'},{id:'sony-gtv',name:'Bravia with Google TV (2021 and newer)',platform:'google-tv'}]},
- {id:'xiaomi',name:'Xiaomi / Mi / Redmi',models:[{id:'mi-patchwall',name:'Mi / Redmi TV with PatchWall (Android TV)',platform:'patchwall'},{id:'mi-box',name:'Mi Box / Mi TV Stick',platform:'android-tv'},{id:'mi-gtv',name:'Xiaomi TV with Google TV (X, A series 2022+)',platform:'google-tv'}]},
- {id:'oneplus',name:'OnePlus',models:[{id:'op-atv',name:'OnePlus TV Y / U series (Android TV)',platform:'android-tv'},{id:'op-gtv',name:'OnePlus TV with Google TV',platform:'google-tv'}]},
- {id:'tcl',name:'TCL / iFFALCON',models:[{id:'tcl-atv',name:'TCL with Android TV',platform:'android-tv'},{id:'tcl-gtv',name:'TCL with Google TV',platform:'google-tv'}]},
- {id:'vu',name:'Vu',models:[{id:'vu-atv',name:'Vu with Android TV',platform:'android-tv'},{id:'vu-gtv',name:'Vu with Google TV',platform:'google-tv'}]},
- {id:'acer',name:'Acer / Toshiba / Kodak / Thomson',models:[{id:'misc-atv',name:'Android TV models',platform:'android-tv'},{id:'misc-gtv',name:'Google TV models',platform:'google-tv'}]},
- {id:'philips',name:'Philips',models:[{id:'ph-atv',name:'Philips Android TV / Google TV',platform:'android-tv'}]},
- {id:'realme',name:'Realme / Motorola / Nokia / Infinix',models:[{id:'rm-atv',name:'Android TV models',platform:'android-tv'},{id:'rm-gtv',name:'Google TV models',platform:'google-tv'}]},
- {id:'hisense',name:'Hisense',models:[{id:'hs-vidaa',name:'Hisense with VIDAA',platform:'vidaa'},{id:'hs-gtv',name:'Hisense with Google TV / Android TV',platform:'google-tv'}]},
- {id:'samsung',name:'Samsung',models:[{id:'ss-tizen',name:'Samsung Smart TV (Tizen)',platform:'tizen'}]},
- {id:'lg',name:'LG',models:[{id:'lg-webos',name:'LG Smart TV (webOS)',platform:'webos'}]},
- {id:'amazon',name:'Amazon Fire TV',models:[{id:'fire-stick',name:'Fire TV Stick / Fire TV Cube',platform:'fire-tv'},{id:'fire-builtin',name:'TV with Fire TV built in (Redmi, Onida, AmazonBasics…)',platform:'fire-tv'}]},
- {id:'aosp',name:'AOSP / unbranded Android TV',models:[{id:'aosp-tv',name:'Basic Android (AOSP) smart TV, no Play Store',platform:'aosp'},{id:'aosp-box',name:'Generic Android TV box (X96, H96, MXQ, T95…)',platform:'aosp'}]},
- {id:'box',name:'Android TV box / stick',models:[{id:'box-atv',name:'Airtel Xstream, Tata Play Binge+, JioTV+ box or other Android box',platform:'android-tv'},{id:'box-gtv',name:'Chromecast with Google TV / Google TV Streamer',platform:'google-tv'}]},
- {id:'other',name:'Other smart TV',models:[{id:'other-browser',name:'Any TV with a web browser',platform:'other'}]},
+// Brands sold in India and the TV systems they ship with. Each brand lists its older systems first.
+type M={id:string;name:string;platform:TvPlatform};
+const atv=(id:string,name='Android TV models'):M=>({id:id+'-atv',name,platform:'android-tv'});
+const gtv=(id:string,name='Google TV models (2022 and newer)'):M=>({id:id+'-gtv',name,platform:'google-tv'});
+const fire=(id:string,name='Fire TV Edition models'):M=>({id:id+'-fire',name,platform:'fire-tv'});
+const aosp=(id:string,name='Basic smart TV (Android, no Play Store)'):M=>({id:id+'-aosp',name,platform:'aosp'});
+const web=(id:string,name:string,platform:TvPlatform):M=>({id:id+'-'+platform,name,platform});
+export const TV_BRANDS:{id:string;name:string;models:M[]}[]=[
+ {id:'samsung',name:'Samsung',models:[web('ss','Samsung Smart TV (Tizen, 2015 and newer)','tizen'),web('ss-old','Older Samsung Smart TV (Orsay, 2011–2014)','other')]},
+ {id:'lg',name:'LG',models:[web('lg','LG Smart TV (webOS, 2014 and newer)','webos'),web('lg-old','Older LG Smart TV (NetCast, before 2014)','other')]},
+ {id:'sony',name:'Sony Bravia',models:[atv('sony','Bravia with Android TV (2015–2020)'),gtv('sony','Bravia with Google TV (2021 and newer)'),web('sony-old','Older Bravia (Linux, before 2015)','other')]},
+ {id:'xiaomi',name:'Xiaomi / Mi / Redmi',models:[{id:'mi-patchwall',name:'Mi / Redmi TV with PatchWall (Android TV)',platform:'patchwall'},atv('mi','Mi Box / Mi TV Stick'),fire('mi','Redmi Smart Fire TV'),gtv('mi','Xiaomi TV with Google TV (X, A series 2022+)')]},
+ {id:'oneplus',name:'OnePlus',models:[atv('op','OnePlus TV Y / U / Q series (Android TV)'),gtv('op','OnePlus TV with Google TV')]},
+ {id:'tcl',name:'TCL',models:[atv('tcl','TCL with Android TV'),gtv('tcl','TCL with Google TV')]},
+ {id:'iffalcon',name:'iFFALCON',models:[atv('iff'),gtv('iff')]},
+ {id:'vu',name:'Vu',models:[atv('vu','Vu with Android TV'),gtv('vu','Vu with Google TV'),aosp('vu','Older Vu smart TV')]},
+ {id:'hisense',name:'Hisense',models:[web('hs','Hisense with VIDAA','vidaa'),atv('hs','Hisense with Android TV'),gtv('hs','Hisense with Google TV')]},
+ {id:'philips',name:'Philips',models:[aosp('ph','Philips basic smart TV'),atv('ph','Philips with Android TV'),gtv('ph','Philips with Google TV')]},
+ {id:'panasonic',name:'Panasonic',models:[web('pan','Panasonic with Firefox OS / My Home Screen','other'),atv('pan','Panasonic with Android TV'),gtv('pan','Panasonic with Google TV')]},
+ {id:'toshiba',name:'Toshiba',models:[web('tos','Toshiba with VIDAA','vidaa'),atv('tos'),fire('tos','Toshiba Fire TV Edition')]},
+ {id:'sharp',name:'Sharp',models:[atv('sh'),gtv('sh')]},
+ {id:'haier',name:'Haier',models:[aosp('hr'),atv('hr'),gtv('hr')]},
+ {id:'acer',name:'Acer',models:[atv('acer'),gtv('acer')]},
+ {id:'thomson',name:'Thomson',models:[aosp('th'),atv('th'),gtv('th')]},
+ {id:'kodak',name:'Kodak',models:[aosp('kd'),atv('kd'),gtv('kd')]},
+ {id:'blaupunkt',name:'Blaupunkt',models:[atv('bp'),gtv('bp')]},
+ {id:'realme',name:'Realme / Realme TechLife',models:[atv('rm'),gtv('rm')]},
+ {id:'motorola',name:'Motorola',models:[atv('mo'),gtv('mo')]},
+ {id:'nokia',name:'Nokia',models:[atv('nk'),gtv('nk')]},
+ {id:'infinix',name:'Infinix',models:[aosp('inf','Infinix X1 (Linux / basic)'),atv('inf'),gtv('inf')]},
+ {id:'lloyd',name:'Lloyd',models:[aosp('ly'),atv('ly'),gtv('ly')]},
+ {id:'onida',name:'Onida',models:[aosp('on'),fire('on','Onida Fire TV Edition'),gtv('on')]},
+ {id:'bpl',name:'BPL',models:[aosp('bpl'),atv('bpl'),gtv('bpl')]},
+ {id:'akai',name:'Akai',models:[aosp('ak'),atv('ak'),gtv('ak')]},
+ {id:'skyworth',name:'Skyworth / Coocaa',models:[aosp('sky','Coocaa / Skyworth basic smart TV'),atv('sky'),gtv('sky')]},
+ {id:'micromax',name:'Micromax / Intex / Videocon',models:[aosp('mmx','Smart TV (basic Android)'),atv('mmx')]},
+ {id:'sansui',name:'Sansui / Croma / Dyanora / Daiwa',models:[aosp('san'),atv('san'),gtv('san')]},
+ {id:'westinghouse',name:'Westinghouse / Hyundai / Impex / Wybor / Shinco',models:[aosp('wh'),atv('wh'),gtv('wh')]},
+ {id:'amazonbasics',name:'AmazonBasics / JVC / Insignia',models:[fire('amb','Fire TV Edition')]},
+ {id:'amazon',name:'Amazon Fire TV Stick / Cube',models:[fire('stick','Fire TV Stick (any generation, Lite, 4K, 4K Max)'),fire('cube','Fire TV Cube')]},
+ {id:'google',name:'Google Chromecast / TV Streamer',models:[web('cc-old','Older Chromecast (dongle without remote)','unsupported'),gtv('cc','Chromecast with Google TV / Google TV Streamer')]},
+ {id:'box',name:'Set-top / streaming box',models:[atv('airtel','Airtel Xstream Box / Stick'),atv('tataplay','Tata Play Binge+ / Tata Play Android box'),atv('jio','JioTV+ / Jio Set-top box'),atv('shield','NVIDIA Shield TV'),atv('mibox','Mi Box / Mi TV Stick')]},
+ {id:'aosp',name:'Unbranded / generic Android TV or box',models:[aosp('aosp','Basic Android (AOSP) smart TV, no Play Store'),aosp('aospbox','Generic Android box (X96, H96, MXQ, T95, Tanix…)')]},
+ {id:'apple',name:'Apple TV / Roku',models:[web('apple','Apple TV or Roku','unsupported')]},
+ {id:'other',name:'Other smart TV',models:[web('other','Any TV with a web browser','other')]},
 ];
 type Guide={app:boolean;title:string;steps:string[];screensaver:string[];note?:string};
 // The app runs on Android 5.0 (Lollipop, 2014) and newer: every Android TV / Google TV ever sold, Fire OS 5+ and Android boxes.
 export const MIN_ANDROID='Android 5.0 (2014) or newer';
 const installAndroid=(unknown:string):string[]=>[`Allow app installs: ${unknown}`,`Install the free “Downloader” app from the Play Store`,`Open Downloader and type ${SHORT_APP}, then install Gomzo TV`,`Open Gomzo TV. A 6-letter code appears; enter it below under “Connect a TV”`,'Older TV (2015–2018) showing “Update needed”? Open Play Store → Android System WebView → Update'];
 export const TV_GUIDES:Record<TvPlatform,Guide>={
+ unsupported:{app:false,title:'This device can’t show the welcome screen',steps:['It has no web browser and cannot install Android apps','Plug a Fire TV Stick, Google TV Streamer or any Android TV box into the TV’s HDMI port','Then choose that device here and install the Gomzo TV app on it'],screensaver:['Use the Fire TV / Google TV device’s screensaver setting once it is connected']},
  aosp:{app:true,title:'Install the Gomzo TV app',steps:['Download the app on a phone or computer from '+SHORT_APP+' and copy gomzo-tv.apk to a pen drive (these TVs often have no Play Store)','Plug the pen drive into the TV and open it in the File Manager / Media Center app','Select gomzo-tv.apk and allow “Unknown sources” when asked, then Install','Open Gomzo TV and enter the 6-letter code below under “Connect a TV”','On older TVs the app automatically uses a lighter screen that needs no updates'],screensaver:['Settings → Display → Daydream (or Screen saver) → choose Gomzo TV','Set “When to start” to 5 or 10 minutes; if your TV has no such menu, leave Gomzo TV open — it keeps the screen on'],note:'Works on basic Android 5.0+ TVs without Google services.'},
  'google-tv':{app:true,title:'Install the Gomzo TV app',steps:installAndroid('Settings → System → About → click “Android TV OS build” 7 times to turn on developer mode, then Settings → Apps → Security & restrictions → Unknown sources → allow Downloader'),screensaver:['When Gomzo TV opens the first time, press “Set screensaver” and pick Gomzo TV','If the screensaver list is hidden on your model, run once from a computer: adb shell pm grant co.gomzo.tv android.permission.WRITE_SECURE_SETTINGS — the app then sets itself as screensaver automatically']},
  'android-tv':{app:true,title:'Install the Gomzo TV app',steps:installAndroid('Settings → Device Preferences → Security & restrictions → Unknown sources → allow Downloader'),screensaver:['Settings → Device Preferences → Screen saver → choose Gomzo TV','Set “When to start” to 5 or 10 minutes']},
