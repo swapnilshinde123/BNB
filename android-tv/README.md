@@ -4,7 +4,7 @@ A tiny Android app that shows the Gomzo guest welcome screen (`https://www.gomzo
 
 - Built automatically by `.github/workflows/android-tv.yml` on every change under `android-tv/`.
 - The signed APK is published at **https://www.gomzo.co/downloads/gomzo-tv.apk**.
-- Works on Android TV, Google TV, Fire TV, Android TV boxes (Android 5.0+).
+- Works on Android TV, Google TV, Fire TV, AOSP TVs and Android boxes (Android 4.4+).
 
 ## Install on a TV
 1. On the TV: Settings → Device Preferences → Security & restrictions → allow **Unknown sources** for your browser or file manager (on Fire TV: My Fire TV → Developer options → Install unknown apps).

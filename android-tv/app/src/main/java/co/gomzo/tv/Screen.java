@@ -44,6 +44,14 @@ final class Screen {
                 // Stay on the Gomzo TV page; never navigate the TV elsewhere.
                 return !"www.gomzo.co".equals(r.getUrl().getHost());
             }
+            @SuppressWarnings("deprecation")
+            @Override public boolean shouldOverrideUrlLoading(WebView v, String url) {   // Android 4.4 and older
+                return !"www.gomzo.co".equals(android.net.Uri.parse(url).getHost());
+            }
+            @SuppressWarnings("deprecation")
+            @Override public void onReceivedError(WebView v, int code, String description, String url) {   // Android 4.4 and older
+                retry.postDelayed(() -> v.loadUrl(LITE_URL), 30000);
+            }
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
                 // No internet at boot: try again every 30 seconds until the page loads.
                 if (r.isForMainFrame()) retry.postDelayed(() -> v.loadUrl(chromeVersion(v.getSettings().getUserAgentString()) < 87 ? LITE_URL : URL), 30000);
@@ -51,7 +59,7 @@ final class Screen {
             @Override public void onReceivedSslError(WebView v, SslErrorHandler h, SslError e) { h.cancel(); }
         });
         android.webkit.CookieManager.getInstance().setAcceptCookie(true);
-        if (chromeVersion(s.getUserAgentString()) < 87) {
+        if (android.os.Build.VERSION.SDK_INT < 21 || chromeVersion(s.getUserAgentString()) < 87) {
             // Basic AOSP TVs and old WebViews can't run the full page: use the no-JavaScript version.
             web.loadUrl(LITE_URL);
             return web;
