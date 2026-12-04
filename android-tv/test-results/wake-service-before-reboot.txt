@@ -1,16 +1,20 @@
+  * ServiceRecord{77551e9 u0 co.gomzo.tv.aosp/co.gomzo.tv.GomzoWakeService}
+    isForeground=true foregroundId=7 foregroundNoti=Notification(channel=gomzo_welcome pri=0 contentView=null vibrate=null sound=null defaults=0x0 flags=0x62 color=0x00000000 vis=PRIVATE)
 --------- beginning of main
 --------- beginning of system
 --------- beginning of crash
-12-04 17:25:43.745  3429  3429 I GomzoTV : welcome service off
-12-04 17:25:44.824  3429  3472 I GomzoTV : pairing code W2HSBW
-12-04 17:25:47.858  3429  3429 I GomzoTV : welcome service off
-12-04 17:26:13.253  3956  3956 I GomzoTV : welcome service off
-12-04 17:26:39.814  4020  4020 I GomzoTV : welcome service off
-12-04 17:26:54.749  4168  4168 I GomzoTV : welcome service off
-12-04 17:27:09.691  4224  4224 I GomzoTV : welcome service off
-12-04 17:27:25.136  4257  4257 I GomzoTV : welcome service off
-12-04 17:27:39.925  4290  4290 I GomzoTV : welcome service off
-12-04 17:27:58.730  4423  4423 I GomzoTV : welcome service off
-12-04 17:27:59.693  4423  4441 I GomzoTV : pairing code TQ8BTD
-12-04 17:28:02.823  4423  4423 I GomzoTV : welcome service off
-12-04 17:28:24.869  4290  4290 I GomzoTV : welcome service off
+12-04 17:38:00.291  3888  3888 I GomzoTV : welcome service off
+12-04 17:38:01.254  3888  3908 I GomzoTV : pairing code EATATZ
+12-04 17:38:04.349  3888  3888 I GomzoTV : welcome service off
+12-04 17:38:29.307  4108  4108 I GomzoTV : welcome service off
+12-04 17:38:55.755  4152  4152 I GomzoTV : welcome service off
+12-04 17:39:10.541  4196  4196 I GomzoTV : welcome service off
+12-04 17:39:25.330  4231  4231 I GomzoTV : welcome service off
+12-04 17:39:40.561  4284  4284 I GomzoTV : welcome service off
+12-04 17:39:55.293  4318  4318 I GomzoTV : welcome service off
+12-04 17:40:13.938  4449  4449 I GomzoTV : welcome service off
+12-04 17:40:14.552  4449  4466 I GomzoTV : pairing code T5J64S
+12-04 17:40:18.009  4449  4449 I GomzoTV : welcome service off
+12-04 17:40:39.999  4318  4318 I GomzoTV : welcome service off
+12-04 17:40:46.490  4318  4318 I GomzoTV : welcome service on
+12-04 17:40:46.519  4318  4318 I GomzoTV : welcome service running (boot=false)

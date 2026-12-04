@@ -1,2 +1,2 @@
-power-on welcome: FAIL
-wake welcome: FAIL
+power-on welcome: PASS
+wake welcome: PASS

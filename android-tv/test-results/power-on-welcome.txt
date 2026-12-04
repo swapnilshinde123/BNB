@@ -1,1 +1,1 @@
-    mResumedActivity: ActivityRecord{80092b u0 com.google.android.tvlauncher/.HomeScreen t14}
+    mResumedActivity: ActivityRecord{3f8c591 u0 co.gomzo.tv.aosp/co.gomzo.tv.GomzoWelcomeActivity t15}
