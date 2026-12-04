@@ -6,10 +6,10 @@
     <ImageView android:id="@+id/photo" android:layout_width="540px" android:layout_height="match_parent" android:scaleType="centerCrop" />
     <View android:id="@+id/photo_fade" android:layout_width="540px" android:layout_height="match_parent" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal"
-        android:paddingLeft="516px" android:paddingTop="72px" android:paddingRight="64px" android:paddingBottom="52px">
+        android:paddingLeft="516px" android:paddingTop="64px" android:paddingRight="64px" android:paddingBottom="52px">
         <LinearLayout android:layout_width="0px" android:layout_height="match_parent" android:layout_weight="1"
             android:layout_marginRight="48px" android:orientation="vertical">
-            <TextView android:id="@+id/name" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="52px" android:singleLine="true" android:ellipsize="end" />
+            <TextView android:id="@+id/name" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="46px" android:singleLine="true" android:ellipsize="end" />
             <TextView android:id="@+id/subtitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12px" android:textSize="22px" android:letterSpacing="0.18" android:singleLine="true" />
             <TextView android:id="@+id/address" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8px" android:textSize="22px" android:letterSpacing="0.18" android:singleLine="true" />
             <TextView android:id="@+id/welcome" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="40px" android:textSize="92px" android:maxLines="2" android:lineSpacingMultiplier="0.95" />
@@ -31,7 +31,7 @@
             <LinearLayout android:id="@+id/amenities" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" />
             <TextView android:id="@+id/steps_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="BEFORE YOU LEAVE" android:textSize="22px" android:letterSpacing="0.18" />
             <TextView android:id="@+id/steps" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14px" android:maxWidth="900px" android:textSize="27px" android:lineSpacingMultiplier="1.25" />
-            <LinearLayout android:id="@+id/rules" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="30px" android:orientation="horizontal" />
+            <LinearLayout android:id="@+id/rules" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="30px" android:orientation="horizontal" />
         </LinearLayout>
         <LinearLayout android:layout_width="430px" android:layout_height="match_parent" android:orientation="vertical">
             <LinearLayout android:id="@+id/wifi" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_horizontal" android:orientation="vertical"

@@ -22,7 +22,7 @@ export default async function TvScreenLite(){
    {photo&&<div className="ph" style={{backgroundImage:`url('${photo}')`}}/>}
    <div className="main"><div className="col">
     <div className="name">{p.name}</div>{sub&&<div className="cap">{sub}</div>}<div className="cap" style={{color:c.accent}}>{p.address}</div>
-    <h1>{st?<>Welcome{guest?', ':''}<span style={{color:c.accent}}>{guest?guest+'!':'!'}</span></>:<>Welcome to <span style={{color:c.accent}}>{p.name}</span></>}</h1>
+    <h1 style={{fontSize:Math.max(3,Math.min(4.5,77/Math.max(10,(st?('Welcome, '+(guest||'')+'!'):('Welcome to '+p.name)).length)))+'vw'}}>{st?<>Welcome{guest?', ':''}<span style={{color:c.accent}}>{guest?guest+'!':'!'}</span></>:<>Welcome to <span style={{color:c.accent}}>{p.name}</span></>}</h1>
     <p>{st?.isCheckoutDay?`We hope you loved your stay. Check-out is at ${to12(p.checkOutTime)} today.`:p.tagline||'Make yourself at home.'}</p>
     {st&&<div className="box"><div><div className="cap">Your stay</div><div className="big">{fmtDay(st.checkIn)} → {fmtDay(st.checkOut)}</div><div className="cap">{nightsBetween(st.checkIn,st.checkOut)} night{nightsBetween(st.checkIn,st.checkOut)===1?'':'s'}</div></div><div><div className="cap">Checkout</div><div className="big">{fmtDay(st.checkOut)}, {to12(p.checkOutTime)}</div></div></div>}
     {st?.isCheckoutDay&&p.checkoutSteps.length?<div className="chips">{p.checkoutSteps.slice(0,5).map((x,i)=><span className="chip" key={x}>{i+1}. {x}</span>)}</div>

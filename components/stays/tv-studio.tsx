@@ -4,12 +4,13 @@ import {Tv,Wifi,ListChecks,Palette,Plus,Trash2,Save,MonitorSmartphone,UserRound,
 import {FancySelect} from './controls';
 import {QRCodeSVG} from 'qrcode.react';
 import {FluidPreview} from './tv-welcome';
+import {AirbnbSync} from './tv-airbnb-sync';
 import {COLOR_SETS,LAYOUTS,type ScreenPayload,type TvSettings} from '@/lib/tv-themes';
 import {TV_BRANDS,TV_GUIDES,MIN_ANDROID,apkFor} from '@/lib/tv-guides';
 import './tv-studio.css';
 
 type Device={id:string;name:string;last_seen_at:number|null;created_at:number};
-type Stay={checkIn:string;checkOut:string;guestName:string|null;source:string};
+type Stay={checkIn:string;checkOut:string;guestName:string|null;source:string;blocked?:boolean};
 const fmt=(d:string)=>new Date(d+'T00:00:00Z').toLocaleDateString('en-IN',{day:'numeric',month:'short',timeZone:'UTC'});
 const ago=(t:number|null)=>{if(!t)return 'Not connected yet';const m=Math.round((Date.now()-t)/60000);return m<2?'Online now':m<60?`Seen ${m} min ago`:m<1440?`Seen ${Math.round(m/60)} h ago`:`Seen ${Math.round(m/1440)} days ago`};
 const lines=(v:string)=>v.split('\n').map(x=>x.trim()).filter(Boolean);
@@ -68,9 +69,10 @@ export function TvStudio({homes}:{homes:{id:string;name:string;area:string}[]}){
      <p className="muted tv-tip">Tip: on Android TV / Fire TV, a kiosk browser such as Fully Kiosk can open this page on start-up and keep the screen on. <a href="/tv" target="_blank" rel="noreferrer">Open the TV page <ExternalLink size={12}/></a></p>
      {devices.length>0&&<ul className="tv-devices">{devices.map(d=><li key={d.id}><Tv size={18}/><span><b>{d.name}</b><small className={d.last_seen_at&&Date.now()-d.last_seen_at<180000?'on':''}>{ago(d.last_seen_at)}</small></span><button className="text-button" disabled={busy} aria-label={'Disconnect '+d.name} onClick={()=>remove(d.id)}><Trash2 size={16}/></button></li>)}</ul>}
     </section>
-    <section className="panel"><h3><UserRound size={18}/>Guest names</h3><p className="muted">Airbnb and other calendars don’t share guest names. Type a first name so the TV can greet them.</p>
-     {stays.length?<ul className="tv-stays">{stays.map(s=><li key={s.checkIn+s.source}><span><b>{fmt(s.checkIn)} → {fmt(s.checkOut)}</b><small>{s.source}</small></span>{s.source==='Gomzo'||s.source==='Direct'?<em>{s.guestName}</em>:<span className="tv-name"><input aria-label={'Guest name for '+fmt(s.checkIn)} placeholder="First name" maxLength={40} value={names[s.checkIn]??s.guestName??''} onChange={e=>setNames(n=>({...n,[s.checkIn]:e.target.value}))}/><button className="outline" disabled={busy||(names[s.checkIn]??s.guestName??'')===(s.guestName??'')} onClick={()=>saveName(s)}>Save</button></span>}</li>)}</ul>:<p className="muted">No upcoming confirmed stays.</p>}
+    <section className="panel"><h3><UserRound size={18}/>Guest names & stays</h3><p className="muted">Gomzo bookings show the guest’s name on their own. For Airbnb, turn on the automatic sync below, or type a first name here.</p>
+     {stays.length?<ul className="tv-stays">{stays.map(s=><li key={s.checkIn+s.source+(s.blocked?'b':'')} className={s.blocked&&!s.guestName?'blocked':''}><span><b>{fmt(s.checkIn)} → {fmt(s.checkOut)}</b><small>{s.blocked?`${s.source==='airbnb'?'Airbnb':s.source} · marked not available${s.guestName?'':'. Add a name if a guest is staying'}`:s.source==='airbnb'?'Airbnb':s.source}</small></span>{s.source==='Gomzo'||s.source==='Direct'?<em>{s.guestName}</em>:<span className="tv-name"><input aria-label={'Guest name for '+fmt(s.checkIn)} placeholder="First name" maxLength={40} value={names[s.checkIn]??s.guestName??''} onChange={e=>setNames(n=>({...n,[s.checkIn]:e.target.value}))}/><button className="outline" disabled={busy||(names[s.checkIn]??s.guestName??'')===(s.guestName??'')} onClick={()=>saveName(s)}>Save</button></span>}</li>)}</ul>:<p className="muted">No upcoming stays.</p>}
     </section>
+    <AirbnbSync/>
    </div>
   </div></>}
  </div>;

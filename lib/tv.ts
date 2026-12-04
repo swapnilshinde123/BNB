@@ -14,6 +14,9 @@ export async function ensureTv(){if(ready)return;const db=database();await db.ba
  db.prepare('CREATE TABLE IF NOT EXISTS tv_devices(id TEXT PRIMARY KEY,property_id TEXT NOT NULL,name TEXT NOT NULL,token_hash TEXT NOT NULL UNIQUE,last_seen_at INTEGER,user_agent TEXT,created_at INTEGER NOT NULL,created_by TEXT NOT NULL)'),
  db.prepare('CREATE TABLE IF NOT EXISTS tv_pairings(id TEXT PRIMARY KEY,code TEXT NOT NULL UNIQUE,poll_hash TEXT NOT NULL UNIQUE,expires_at INTEGER NOT NULL,claimed_at INTEGER,device_token TEXT,device_id TEXT,created_at INTEGER NOT NULL)'),
  db.prepare('CREATE TABLE IF NOT EXISTS tv_guest_names(property_id TEXT NOT NULL,check_in TEXT NOT NULL,name TEXT NOT NULL,updated_at INTEGER NOT NULL,PRIMARY KEY(property_id,check_in))'),
+ // Guest first names read from the host's own Airbnb confirmation emails, keyed by Airbnb confirmation code.
+ db.prepare('CREATE TABLE IF NOT EXISTS airbnb_guest_names(code TEXT PRIMARY KEY,name TEXT NOT NULL,email TEXT NOT NULL,check_in TEXT,updated_at INTEGER NOT NULL)'),
+ db.prepare('CREATE TABLE IF NOT EXISTS tv_sync_keys(email TEXT PRIMARY KEY,key_hash TEXT NOT NULL UNIQUE,created_at INTEGER NOT NULL,last_used_at INTEGER,last_count INTEGER NOT NULL DEFAULT 0)'),
 ]);ready=true}
 
 export async function sha256(v:string){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v))),b=>b.toString(16).padStart(2,'0')).join('')}
@@ -36,15 +39,39 @@ export const wifiQrPayload=(ssid:string,password:string,sec:string)=>`WIFI:T:${s
 export const localDate=(at=new Date())=>new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(at);
 const localTime=(at=new Date())=>new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hour12:false}).format(at);
 
-type Stay={checkIn:string;checkOut:string;guestName:string|null;source:string};
+export type Stay={checkIn:string;checkOut:string;guestName:string|null;source:string;blocked?:boolean;reference?:string};
+const AIRBNB_CODE=/^HM[A-Z0-9]{8}$/;
+// Every stay the host can see: Gomzo bookings, calendar reservations, and dates the other platform marks
+// "Not available" (often a booking made elsewhere). A blocked range only counts as a guest stay once it has a name.
 async function stays(propertyId:string,from:string):Promise<Stay[]>{
  const db=database();const out:Stay[]=[];
  const own=await db.prepare("SELECT name,check_in,check_out,source FROM bookings WHERE property_id=? AND status='confirmed' AND check_out>=? ORDER BY check_in").bind(propertyId,from).all<{name:string;check_in:string;check_out:string;source:string}>();
  for(const b of own.results)out.push({checkIn:b.check_in,checkOut:b.check_out,guestName:b.name||null,source:b.source==='admin'?'Direct':'Gomzo'});
- try{const ext=await db.prepare("SELECT platform,start_date,end_date FROM channel_events WHERE property_id=? AND kind='reservation' AND end_date>=? ORDER BY start_date").bind(propertyId,from).all<{platform:string;start_date:string;end_date:string}>();for(const e of ext.results)out.push({checkIn:e.start_date,checkOut:e.end_date,guestName:null,source:e.platform})}catch{}
+ try{const ext=await db.prepare("SELECT e.platform,e.start_date,e.end_date,e.kind,e.reference,n.name,n.check_in FROM channel_events e LEFT JOIN airbnb_guest_names n ON e.reference<>'' AND n.code=e.reference WHERE e.property_id=? AND e.kind IN ('reservation','blocked') AND e.end_date>=? ORDER BY e.start_date").bind(propertyId,from).all<{platform:string;start_date:string;end_date:string;kind:string;reference:string;name:string|null;check_in:string|null}>();
+  for(const e of ext.results)out.push({checkIn:e.start_date,checkOut:e.end_date,guestName:e.name&&(!e.check_in||e.check_in===e.start_date)?e.name:null,source:e.platform,blocked:e.kind==='blocked',reference:e.reference||undefined})}catch{}
  const names=await db.prepare('SELECT check_in,name FROM tv_guest_names WHERE property_id=?').bind(propertyId).all<{check_in:string;name:string}>();
  const named=new Map(names.results.map(n=>[n.check_in,n.name]));
- return out.map(s=>({...s,guestName:named.get(s.checkIn)||s.guestName})).sort((a,b)=>a.checkIn.localeCompare(b.checkIn));
+ // A name the host typed always wins over one read from email.
+ const list=out.map(s=>({...s,guestName:named.get(s.checkIn)||s.guestName})).sort((a,b)=>a.checkIn.localeCompare(b.checkIn));
+ // Drop a blocked range that just mirrors a real stay on the same dates.
+ return list.filter(s=>!s.blocked||!list.some(o=>!o.blocked&&o.checkIn<s.checkOut&&o.checkOut>s.checkIn));
+}
+const guestStays=(list:Stay[])=>list.filter(s=>!s.blocked||!!s.guestName);
+// Saves first names that a host's sync script read from their Airbnb confirmation emails.
+export async function saveAirbnbNames(email:string,guests:unknown,canManage:(propertyId:string)=>Promise<boolean>){
+ await ensureTv();const db=database();let saved=0,matched=0;
+ const list=Array.isArray(guests)?guests.slice(0,200):[];
+ for(const g of list){
+  const code=typeof g?.code==='string'?g.code.trim().toUpperCase():'';
+  const name=typeof g?.name==='string'?g.name.normalize('NFC').trim().split(/\s+/)[0].replace(/[^\p{L}'.-]/gu,'').slice(0,30):'';
+  const checkIn=typeof g?.checkIn==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(g.checkIn)?g.checkIn:null;
+  if(!AIRBNB_CODE.test(code)||name.length<2)continue;
+  const ev=await db.prepare("SELECT property_id FROM channel_events WHERE reference=? LIMIT 1").bind(code).first<{property_id:string}>();
+  if(ev){if(!await canManage(ev.property_id))continue;matched++}
+  const r=await db.prepare('INSERT INTO airbnb_guest_names(code,name,email,check_in,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(code) DO UPDATE SET name=excluded.name,check_in=excluded.check_in,updated_at=excluded.updated_at WHERE airbnb_guest_names.email=excluded.email').bind(code,name.charAt(0).toUpperCase()+name.slice(1),email,checkIn,Date.now()).run();
+  if(r.meta.changes)saved++;
+ }
+ return {received:list.length,saved,matched};
 }
 // A checkout day still belongs to the departing guest until checkout time; the arriving guest takes over after.
 export function pickStay(list:Stay[],today:string,now:string,checkOutTime:string){
@@ -68,7 +95,7 @@ export async function buildScreen(propertyId:string,override?:TvSettings):Promis
  const p=await findProperty(propertyId,true,true);if(!p)return null;await ensureTv();
  const s=override||await tvSettings(propertyId);const today=localDate();
  let whatsapp=s.hostWhatsapp;if(!whatsapp){try{const c=await database().prepare('SELECT whatsapp FROM property_contacts WHERE property_id=?').bind(propertyId).first<{whatsapp:string}>();whatsapp=c?.whatsapp||''}catch{}}
- const all=await stays(propertyId,today),cur=pickStay(all,today,localTime(),s.checkOutTime),next=all.find(x=>x.checkIn>today)||null;
+ const all=guestStays(await stays(propertyId,today)),cur=pickStay(all,today,localTime(),s.checkOutTime),next=all.find(x=>x.checkIn>today)||null;
  const photos=(p.photos?.length?p.photos:[p.image]).slice(0,4).map((_,i)=>photoUrl(p,i,1600));
  const lat=Number(p.lat),lng=Number(p.lng);
  return {

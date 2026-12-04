@@ -7,6 +7,8 @@ import { AmenityIcon } from "./amenity-icon";
 const colorSet = (id: string) => COLOR_SETS.find((c) => c.id === id) ?? COLOR_SETS[0];
 const layoutId = (id: string) => LAYOUTS.find((l) => l.id === id)?.id ?? "showcase";
 const AMENITY_NOTE: [RegExp, string][] = [[/wi-?fi/i, "Fast and free"], [/air ?con|\bac\b/i, "Stay cool"], [/\btv\b/i, "Streaming"], [/kitchen|cooking/i, "Cook in"], [/washing|laundry/i, "Available"], [/parking/i, "Free"], [/workspace|desk/i, "Desk & chair"], [/balcony/i, "Fresh air"], [/lift/i, "In the building"], [/gym/i, "In the building"], [/pool/i, "In the building"], [/hot water|geyser/i, "All day"], [/fridge/i, "Stay chilled"]];
+// Short labels so amenity names fit their column instead of being cut ("Dedicated …").
+const amenityLabel = (a: string) => a.replace(/^Air conditioning$/i, "AC").replace(/^Washing machine$/i, "Washer").replace(/^Dedicated workspace$/i, "Workspace").replace(/^Free parking.*$/i, "Parking").replace(/^Wireless internet$|^Wifi$/i, "Wi-Fi");
 const amenityNote = (a: string) => AMENITY_NOTE.find(([re]) => re.test(a))?.[1] ?? "Available";
 
 const W = 1920, H = 1080;
@@ -42,17 +44,23 @@ function weatherIcon(sym: string) {
 }
 
 
+// Fills the whole screen at any size or shape (720p, 4K, 16:10, ultra-wide, a laptop window) with no black bars:
+// the design keeps its 1920x1080 proportions on the short side and the layout stretches along the long side.
 function Scaler({ children, bg }: { children: ReactNode; bg: string }) {
-  const [scale, setScale] = useState(0);
+  const [box, setBox] = useState({ s: 0, w: W, h: H });
   useEffect(() => {
-    const fit = () => setScale(Math.min(window.innerWidth / W, window.innerHeight / H));
+    const fit = () => {
+      const iw = window.innerWidth, ih = window.innerHeight, s = Math.min(iw / W, ih / H);
+      // Very tall or very wide windows keep a sensible shape (4:3 up to 21:9) and centre the rest.
+      setBox({ s, w: Math.min(iw / s, H * 2.4), h: Math.min(ih / s, W * 0.75) });
+    };
     fit();
     window.addEventListener("resize", fit);
     return () => window.removeEventListener("resize", fit);
   }, []);
   return (
     <div style={{ position: "fixed", inset: 0, background: bg, overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <div style={{ width: W, height: H, flex: "none", transform: `scale(${scale})`, opacity: scale ? 1 : 0, transition: "opacity .4s" }}>{children}</div>
+      <div style={{ width: box.w, height: box.h, flex: "none", transform: `scale(${box.s})`, opacity: box.s ? 1 : 0, transition: "opacity .4s" }}>{children}</div>
     </div>
   );
 }
@@ -200,23 +208,26 @@ export function TvWelcome({ data, embedded = false }: { data: ScreenPayload; emb
     const ruleIcon = (r: string) => ruleIcons.find(([re]) => re.test(r))?.[1] ?? "•";
     const extraRules = [...(p.maxGuests ? [`Max ${p.maxGuests} guests`] : []), ...(p.quietHours ? [`Quiet ${p.quietHours}`] : [])];
     // One tidy row of chips: house rules first, then guests and quiet hours, never more than fit on the line.
-    const shortRules = [...p.houseRules.filter((r) => r.length <= 26).slice(0, 4 - extraRules.length), ...extraRules].slice(0, 4);
+    const fitRules = p.houseRules.filter((r) => r.length <= 30), shortRules = [...fitRules.slice(0, 2), ...extraRules, ...fitRules.slice(2, 6)].slice(0, 8);
     const dayTime = (iso: string, t: string) => `${fmt(iso)}, ${to12h(t)}`;
+    // The welcome line sizes itself to its text: a short "Welcome, Priya!" stays big, a long home name fits on one line.
+    const welcomeText = stay ? `Welcome${guest ? ", " + guest : ""}!` : `Welcome to ${p.name}`;
+    const welcomeSize = Math.round(Math.max(58, Math.min(86, 1480 / Math.max(10, welcomeText.length))));
     const label = { fontSize: 22, letterSpacing: 4, textTransform: "uppercase" as const, color: "var(--muted)" };
     body = (
-      <div style={{ display: "grid", gridTemplateColumns: "460px minmax(0, 1fr)", height: "100%", background: "radial-gradient(120% 90% at 85% 0%, color-mix(in srgb, var(--panel) 85%, #ffffff 6%) 0%, var(--bg) 55%), var(--bg)" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(400px, 24%) minmax(0, 1fr)", height: "100%", background: "radial-gradient(120% 90% at 85% 0%, color-mix(in srgb, var(--panel) 85%, #ffffff 6%) 0%, var(--bg) 55%), var(--bg)" }}>
         <div style={{ position: "relative" }}>
           {/* The photo fades smoothly into the background from 40% of its width, with no hard edge. */}
-          <div style={{ position: "absolute", top: 0, bottom: 0, left: 0, width: 540, background: photo ? `center/cover url("${photo}")` : "linear-gradient(160deg, var(--panel), var(--accent))", WebkitMaskImage: "linear-gradient(90deg, #000 0%, #000 40%, rgba(0,0,0,.55) 68%, transparent 100%)", maskImage: "linear-gradient(90deg, #000 0%, #000 40%, rgba(0,0,0,.55) 68%, transparent 100%)" }} />
+          <div style={{ position: "absolute", top: 0, bottom: 0, left: 0, width: "118%", background: photo ? `center/cover url("${photo}")` : "linear-gradient(160deg, var(--panel), var(--accent))", WebkitMaskImage: "linear-gradient(90deg, #000 0%, #000 40%, rgba(0,0,0,.55) 68%, transparent 100%)", maskImage: "linear-gradient(90deg, #000 0%, #000 40%, rgba(0,0,0,.55) 68%, transparent 100%)" }} />
         </div>
-        <div style={{ padding: "72px 64px 52px 56px", display: "grid", gridTemplateColumns: "minmax(0, 1fr) 430px", gridTemplateRows: "auto 1fr auto", columnGap: 48, rowGap: 0, minHeight: 0, minWidth: 0 }}>
+        <div style={{ padding: "64px 64px 52px 56px", display: "grid", gridTemplateColumns: "minmax(0, 1fr) 430px", gridTemplateRows: "auto 1fr auto", columnGap: 48, rowGap: 0, minHeight: 0, minWidth: 0 }}>
           <div style={{ gridColumn: 1, gridRow: "1 / 3", display: "flex", flexDirection: "column", minHeight: 0 }}>
-            <div style={{ fontSize: 52, fontWeight: 700, letterSpacing: -1 }}>{p.name}</div>
+            <div style={{ fontSize: 46, fontWeight: 700, letterSpacing: -1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{p.name}</div>
             {subtitle && <div style={{ ...label, color: "var(--text)", fontSize: 22, marginTop: 12 }}>{subtitle}</div>}
             {p.address && <div style={{ ...label, color: "var(--accent)", fontSize: 22, marginTop: 8 }}>{p.address}</div>}
-            <h1 style={{ fontSize: 92, lineHeight: 1.05, margin: "44px 0 0", fontWeight: 700, letterSpacing: -2 }}>{stay ? <>Welcome{guest ? ", " : ""}<span style={{ color: "var(--accent)" }}>{guest ? guest + "!" : "!"}</span></> : <>Welcome to <span style={{ color: "var(--accent)" }}>{p.name}</span></>}</h1>
-            <p style={{ fontSize: 30, lineHeight: 1.45, color: "var(--text)", opacity: .92, margin: "26px 0 0", maxWidth: 860 }}>{stay?.isCheckoutDay ? `We hope you loved your stay. Check-out is at ${to12h(p.checkOutTime)} today.` : p.tagline || `Make yourself at home. If you need anything, ${p.hostWhatsapp ? "message " + (p.hostName || "your host") + " on WhatsApp" : "message " + (p.hostName || "your host") + " on Gomzo"}.`}</p>
-            {stay && <div style={{ marginTop: 40, border: "2px solid color-mix(in srgb, var(--text) 16%, transparent)", background: "color-mix(in srgb, var(--text) 5%, transparent)", borderRadius: 28, padding: "26px 32px", display: "grid", gridTemplateColumns: "1.1fr 1fr", gap: 28, maxWidth: 900 }}>
+            <h1 style={{ fontSize: welcomeSize, lineHeight: 1.08, margin: "40px 0 0", fontWeight: 700, letterSpacing: -1.5, maxWidth: 1000 }}>{stay ? <>Welcome{guest ? ", " : ""}<span style={{ color: "var(--accent)" }}>{guest ? guest + "!" : "!"}</span></> : <>Welcome to <span style={{ color: "var(--accent)" }}>{p.name}</span></>}</h1>
+            <p style={{ fontSize: 29, lineHeight: 1.45, color: "var(--text)", opacity: .92, margin: "22px 0 0", maxWidth: 900 }}>{stay?.isCheckoutDay ? `We hope you loved your stay. Check-out is at ${to12h(p.checkOutTime)} today.` : p.tagline || `Make yourself at home. If you need anything, ${p.hostWhatsapp ? "message " + (p.hostName || "your host") + " on WhatsApp" : "message " + (p.hostName || "your host") + " on Gomzo"}.`}</p>
+            {stay && <div style={{ marginTop: 36, border: "2px solid color-mix(in srgb, var(--text) 16%, transparent)", background: "color-mix(in srgb, var(--text) 5%, transparent)", borderRadius: 28, padding: "26px 32px", display: "grid", gridTemplateColumns: "1.1fr 1fr", gap: 28, maxWidth: 900 }}>
               <div><div style={label}>Your stay</div><div style={{ fontSize: 34, fontWeight: 600, marginTop: 8, whiteSpace: "nowrap" }}>{fmt(stay.checkIn)} → {fmt(stay.checkOut)}</div><div style={{ ...label, marginTop: 12 }}>{nightsBetween(stay.checkIn, stay.checkOut)} night{nightsBetween(stay.checkIn, stay.checkOut) === 1 ? "" : "s"}</div></div>
               <div><div style={label}>{stay.isCheckoutDay ? "Checkout today" : "Checkout"}</div><div style={{ fontSize: 34, fontWeight: 600, marginTop: 8, whiteSpace: "nowrap" }}>{dayTime(stay.checkOut, p.checkOutTime)}</div></div>
             </div>}
@@ -233,10 +244,10 @@ export function TvWelcome({ data, embedded = false }: { data: ScreenPayload; emb
           </div>
           <div style={{ gridColumn: 1, gridRow: 3, display: "flex", flexDirection: "column", gap: 30 }}>
             {stay?.isCheckoutDay && p.checkoutSteps.length ? <div><div style={{ ...label, color: "var(--accent)" }}>Before you leave</div><div style={{ display: "flex", flexWrap: "wrap", gap: "14px 40px", marginTop: 16, fontSize: 28 }}>{p.checkoutSteps.slice(0, 5).map((x, i) => <span key={x}><b style={{ color: "var(--accent)" }}>{i + 1}.</b> {x}</span>)}</div></div>
-            : p.amenities.length > 0 && <div style={{ display: "grid", gridTemplateColumns: "repeat(5, minmax(0, 1fr))", gap: 24, maxWidth: 900 }}>{p.amenities.slice(0, 5).map((a) => <div key={a} style={{ minWidth: 0 }}>
+            : p.amenities.length > 0 && <div style={{ display: "grid", gridTemplateColumns: "repeat(5, minmax(0, 1fr))", gap: 24, maxWidth: 960 }}>{p.amenities.slice(0, 5).map((a) => <div key={a} style={{ minWidth: 0 }}>
               <div style={{ width: 60, height: 60, borderRadius: 16, display: "grid", placeItems: "center", background: "color-mix(in srgb, var(--accent) 22%, var(--panel))", color: "var(--accent)" }}><AmenityIcon name={a} size={30} /></div>
-              <div style={{ fontSize: 24, fontWeight: 600, marginTop: 14, lineHeight: 1.2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{a.replace(/^Air conditioning$/, "AC").replace(/^Washing machine$/, "Washer")}</div><div style={{ whiteSpace: "nowrap", fontSize: 20, color: "var(--muted)", marginTop: 6 }}>{amenityNote(a)}</div></div>)}</div>}
-            {shortRules.length > 0 && <div style={{ display: "flex", flexWrap: "nowrap", gap: 10, overflow: "hidden", maxWidth: 880 }}>{shortRules.map((r) => <span key={r} style={{ flex: "none", display: "inline-flex", alignItems: "center", gap: 8, whiteSpace: "nowrap", fontSize: 19, padding: "8px 15px", borderRadius: 999, background: "color-mix(in srgb, var(--text) 7%, transparent)", border: "1px solid color-mix(in srgb, var(--text) 12%, transparent)" }}><span style={{ fontSize: 18 }}>{ruleIcon(r)}</span>{r}</span>)}</div>}
+              <div style={{ fontSize: 24, fontWeight: 600, marginTop: 14, lineHeight: 1.2, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", overflowWrap: "anywhere" }}>{amenityLabel(a)}</div><div style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", fontSize: 20, color: "var(--muted)", marginTop: 6 }}>{amenityNote(a)}</div></div>)}</div>}
+            {shortRules.length > 0 && <div style={{ display: "flex", flexWrap: "wrap", gap: 10, height: 44, overflow: "hidden", maxWidth: "100%" }}>{shortRules.map((r) => <span key={r} style={{ flex: "none", display: "inline-flex", alignItems: "center", gap: 8, whiteSpace: "nowrap", fontSize: 19, padding: "8px 15px", borderRadius: 999, background: "color-mix(in srgb, var(--text) 7%, transparent)", border: "1px solid color-mix(in srgb, var(--text) 12%, transparent)" }}><span style={{ fontSize: 18 }}>{ruleIcon(r)}</span>{r}</span>)}</div>}
           </div>
           <div style={{ gridColumn: 2, gridRow: 3, alignSelf: "end", borderLeft: "2px solid color-mix(in srgb, var(--text) 18%, transparent)", paddingLeft: 30 }}>
             <div style={{ fontSize: 28, fontWeight: 600 }}>Need anything?</div>
@@ -325,9 +336,9 @@ export function TvWelcome({ data, embedded = false }: { data: ScreenPayload; emb
   }
 
   const canvas = (
-    <div style={{ ...vars, width: W, height: H, background: "var(--bg)", color: "var(--text)", fontFamily: "'Plus Jakarta Sans', Inter, system-ui, sans-serif", overflow: "hidden" }}>{body}</div>
+    <div style={{ ...vars, width: "100%", height: "100%", background: "var(--bg)", color: "var(--text)", fontFamily: "'Plus Jakarta Sans', Inter, system-ui, sans-serif", overflow: "hidden" }}>{body}</div>
   );
-  if (embedded) return canvas;
+  if (embedded) return <div style={{ width: W, height: H }}>{canvas}</div>;
   return <Scaler bg={c.bg}>{canvas}</Scaler>;
 }
 

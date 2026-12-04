@@ -91,21 +91,34 @@ final class NativeScreen extends FrameLayout {
 
     private String token() { return prefs.getString("device_token", null); }
 
-    /** Fits the 1920x1080 design canvas to any TV resolution (720p, 1080p, 4K), centred, without stretching. */
+    /** Canvas size in design pixels: 1920x1080 on a 16:9 TV, wider or taller on other screens so there are no black bars. */
+    private int cw = W, ch = H;
+
+    @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
+        super.onSizeChanged(w, h, ow, oh);
+        if (w <= 0 || h <= 0) return;
+        float s = Math.min(w / (float) W, h / (float) H);
+        int nw = Math.round(Math.min(w / s, H * 2.4f)), nh = Math.round(Math.min(h / s, W * 0.75f));
+        if (nw == cw && nh == ch) return;
+        cw = nw; ch = nh;
+        if (canvas != null) post(new Runnable() { @Override public void run() { if (canvas != null) { canvas.setLayoutParams(new LayoutParams(cw, ch)); requestLayout(); } } });
+    }
+
+    /** Scales the design canvas to any TV resolution (720p, 1080p, 4K) and shape, centred, without stretching. */
     @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
         super.onLayout(changed, l, t, r, b);
         if (canvas == null) return;
         float s = Math.min((r - l) / (float) W, (b - t) / (float) H);
         canvas.setPivotX(0); canvas.setPivotY(0);
         canvas.setScaleX(s); canvas.setScaleY(s);
-        canvas.setTranslationX(((r - l) - W * s) / 2f);
-        canvas.setTranslationY(((b - t) - H * s) / 2f);
+        canvas.setTranslationX(((r - l) - cw * s) / 2f);
+        canvas.setTranslationY(((b - t) - ch * s) / 2f);
     }
 
     private void setCanvas(View v) {
         removeAllViews();
         canvas = v;
-        addView(v, new LayoutParams(W, H));
+        addView(v, new LayoutParams(cw, ch));
         requestLayout();
     }
 
@@ -296,6 +309,8 @@ final class NativeScreen extends FrameLayout {
         if (stay != null) { w.append(guest.length() > 0 ? "Welcome, " : "Welcome"); int a = w.length(); w.append(guest.length() > 0 ? guest + "!" : "!"); w.setSpan(new ForegroundColorSpan(accent), a, w.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE); }
         else { w.append("Welcome to "); int a = w.length(); w.append(name); w.setSpan(new ForegroundColorSpan(accent), a, w.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE); }
         TextView welcome = v.findViewById(R.id.welcome); welcome.setText(w); welcome.setTextColor(text); welcome.setTypeface(bold);
+        // Same rule as the web screen: short greetings stay big, a long home name still fits on one line.
+        welcome.setTextSize(TypedValue.COMPLEX_UNIT_PX, Math.round(Math.max(58f, Math.min(86f, 1480f / Math.max(10, w.length())))));
 
         String hostName = p.optString("hostName"), wa = p.optString("hostWhatsapp");
         if (hostName.length() == 0) hostName = "your host";
@@ -342,11 +357,24 @@ final class NativeScreen extends FrameLayout {
         java.util.List<String> list = new java.util.ArrayList<>();
         int maxGuests = p.optInt("maxGuests", 0);
         String quiet = p.optString("quietHours");
-        int extras = (maxGuests > 0 ? 1 : 0) + (quiet.length() > 0 ? 1 : 0);
-        for (int i = 0; hr != null && i < hr.length() && list.size() < 4 - extras; i++) if (hr.optString(i).length() <= 26) list.add(hr.optString(i));
+        java.util.List<String> fit = new java.util.ArrayList<>();
+        for (int i = 0; hr != null && i < hr.length(); i++) if (hr.optString(i).length() <= 30) fit.add(hr.optString(i));
+        for (int i = 0; i < Math.min(2, fit.size()); i++) list.add(fit.get(i));
         if (maxGuests > 0) list.add("Max " + maxGuests + " guests");
         if (quiet.length() > 0) list.add("Quiet " + quiet);
+        for (int i = 2; i < Math.min(6, fit.size()); i++) list.add(fit.get(i));
         for (String r : list) rules.addView(chip(r, text, glass, line));
+        // Show only whole chips: any chip that would not fit on the row is hidden instead of being cut.
+        final LinearLayout row = rules;
+        row.post(new Runnable() { @Override public void run() {
+            int room = row.getWidth(), used = 0;
+            for (int i = 0; i < row.getChildCount(); i++) {
+                View c = row.getChildAt(i);
+                c.measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED);
+                used += c.getMeasuredWidth() + 10;
+                c.setVisibility(used - 10 <= room ? VISIBLE : GONE);
+            }
+        } });
 
         // Wi-Fi card with a QR code generated on the TV (ZXing, no network or Google services).
         JSONObject wifi = s.optJSONObject("wifi");
@@ -401,7 +429,7 @@ final class NativeScreen extends FrameLayout {
         icon.setBackground(tile);
         col.addView(icon, new LinearLayout.LayoutParams(60, 60));
         TextView n = new TextView(getContext());
-        n.setText(name.replace("Air conditioning", "AC").replace("Washing machine", "Washer")); n.setSingleLine(true); n.setTextColor(text); n.setTypeface(semibold); n.setTextSize(TypedValue.COMPLEX_UNIT_PX, 24);
+        n.setText(name.replace("Air conditioning", "AC").replace("Washing machine", "Washer").replace("Dedicated workspace", "Workspace").replaceAll("^Free parking.*$", "Parking")); n.setMaxLines(2); n.setEllipsize(android.text.TextUtils.TruncateAt.END); n.setTextColor(text); n.setTypeface(semibold); n.setTextSize(TypedValue.COMPLEX_UNIT_PX, 24);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT); lp.topMargin = 14;
         col.addView(n, lp);
         TextView note = new TextView(getContext());
