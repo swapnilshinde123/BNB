@@ -16,6 +16,7 @@ import android.webkit.WebViewClient;
 /** One full-screen WebView showing www.gomzo.co/tv, shared by the app and the screensaver. */
 final class Screen {
     static final String URL = "https://www.gomzo.co/tv?app=1";
+    static final String LITE_URL = "https://www.gomzo.co/tv/lite";
     private Screen() {}
 
     static int chromeVersion(String ua) {
@@ -45,13 +46,14 @@ final class Screen {
             }
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
                 // No internet at boot: try again every 30 seconds until the page loads.
-                if (r.isForMainFrame()) retry.postDelayed(() -> v.loadUrl(URL), 30000);
+                if (r.isForMainFrame()) retry.postDelayed(() -> v.loadUrl(chromeVersion(v.getSettings().getUserAgentString()) < 87 ? LITE_URL : URL), 30000);
             }
             @Override public void onReceivedSslError(WebView v, SslErrorHandler h, SslError e) { h.cancel(); }
         });
+        android.webkit.CookieManager.getInstance().setAcceptCookie(true);
         if (chromeVersion(s.getUserAgentString()) < 87) {
-            // Old Android TVs (5.x/6.x) often ship a WebView that is years out of date and cannot run the page.
-            web.loadDataWithBaseURL(null, "<html><body style='margin:0;background:#1c2b23;color:#f6f2e9;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;text-align:center'><div><h1 style='font-size:5vw;margin:0 0 2vh'>Update needed</h1><p style='font-size:2.4vw;color:#b9c4b4;max-width:70vw'>Open the Play Store on this TV, search for <b style='color:#fff'>Android System WebView</b> and press Update. Then open Gomzo TV again.</p></div></body></html>", "text/html", "utf-8", null);
+            // Basic AOSP TVs and old WebViews can't run the full page: use the no-JavaScript version.
+            web.loadUrl(LITE_URL);
             return web;
         }
         web.loadUrl(URL);

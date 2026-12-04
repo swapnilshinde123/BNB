@@ -15,6 +15,8 @@ export function detectDevice(ua:string):Detected{
   const plat:TvPlatform=g?'google-tv':brand==='xiaomi'&&/PatchWall/i.test(u)?'patchwall':'android-tv';
   return tv(plat,brand,name+(g?' (Google TV)':' (Android TV)'));
  }
+ // Android without phone hints, on a big screen, is most likely a basic AOSP TV or box.
+ if(android&&!/Mobile/i.test(u)&&/Linux; Android (4|5|6|7|8|9)/.test(u)&&/(rk3|rk3\d|amlogic|mstar|mt5|x96|h96|mxq|t95|tv|box)/i.test(u))return tv('aosp','aosp','an Android (AOSP) TV');
  if(android||/iPhone|iPad|Mobile/i.test(u))return {kind:'phone',platform:null,brand:null,model:null,label:'a phone or tablet'};
  return {kind:'computer',platform:null,brand:null,model:null,label:'a computer'};
 }

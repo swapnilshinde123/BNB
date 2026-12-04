@@ -1,5 +1,5 @@
 // Setup guides for the TV in a home: pick the brand and model, get the right steps (app or browser) for that TV.
-export type TvPlatform='google-tv'|'android-tv'|'patchwall'|'fire-tv'|'tizen'|'webos'|'vidaa'|'other';
+export type TvPlatform='aosp'|'google-tv'|'android-tv'|'patchwall'|'fire-tv'|'tizen'|'webos'|'vidaa'|'other';
 export const APP_URL='https://www.gomzo.co/downloads/gomzo-tv.apk',SHORT_APP='gomzo.co/tvapp',SCREEN_URL='www.gomzo.co/tv';
 export const TV_BRANDS:{id:string;name:string;models:{id:string;name:string;platform:TvPlatform}[]}[]=[
  {id:'sony',name:'Sony Bravia',models:[{id:'sony-atv',name:'Bravia with Android TV (2015–2020)',platform:'android-tv'},{id:'sony-gtv',name:'Bravia with Google TV (2021 and newer)',platform:'google-tv'}]},
@@ -14,6 +14,7 @@ export const TV_BRANDS:{id:string;name:string;models:{id:string;name:string;plat
  {id:'samsung',name:'Samsung',models:[{id:'ss-tizen',name:'Samsung Smart TV (Tizen)',platform:'tizen'}]},
  {id:'lg',name:'LG',models:[{id:'lg-webos',name:'LG Smart TV (webOS)',platform:'webos'}]},
  {id:'amazon',name:'Amazon Fire TV',models:[{id:'fire-stick',name:'Fire TV Stick / Fire TV Cube',platform:'fire-tv'},{id:'fire-builtin',name:'TV with Fire TV built in (Redmi, Onida, AmazonBasics…)',platform:'fire-tv'}]},
+ {id:'aosp',name:'AOSP / unbranded Android TV',models:[{id:'aosp-tv',name:'Basic Android (AOSP) smart TV, no Play Store',platform:'aosp'},{id:'aosp-box',name:'Generic Android TV box (X96, H96, MXQ, T95…)',platform:'aosp'}]},
  {id:'box',name:'Android TV box / stick',models:[{id:'box-atv',name:'Airtel Xstream, Tata Play Binge+, JioTV+ box or other Android box',platform:'android-tv'},{id:'box-gtv',name:'Chromecast with Google TV / Google TV Streamer',platform:'google-tv'}]},
  {id:'other',name:'Other smart TV',models:[{id:'other-browser',name:'Any TV with a web browser',platform:'other'}]},
 ];
@@ -22,6 +23,7 @@ type Guide={app:boolean;title:string;steps:string[];screensaver:string[];note?:s
 export const MIN_ANDROID='Android 5.0 (2014) or newer';
 const installAndroid=(unknown:string):string[]=>[`Allow app installs: ${unknown}`,`Install the free “Downloader” app from the Play Store`,`Open Downloader and type ${SHORT_APP}, then install Gomzo TV`,`Open Gomzo TV. A 6-letter code appears; enter it below under “Connect a TV”`,'Older TV (2015–2018) showing “Update needed”? Open Play Store → Android System WebView → Update'];
 export const TV_GUIDES:Record<TvPlatform,Guide>={
+ aosp:{app:true,title:'Install the Gomzo TV app',steps:['Download the app on a phone or computer from '+SHORT_APP+' and copy gomzo-tv.apk to a pen drive (these TVs often have no Play Store)','Plug the pen drive into the TV and open it in the File Manager / Media Center app','Select gomzo-tv.apk and allow “Unknown sources” when asked, then Install','Open Gomzo TV and enter the 6-letter code below under “Connect a TV”','On older TVs the app automatically uses a lighter screen that needs no updates'],screensaver:['Settings → Display → Daydream (or Screen saver) → choose Gomzo TV','Set “When to start” to 5 or 10 minutes; if your TV has no such menu, leave Gomzo TV open — it keeps the screen on'],note:'Works on basic Android 5.0+ TVs without Google services.'},
  'google-tv':{app:true,title:'Install the Gomzo TV app',steps:installAndroid('Settings → System → About → click “Android TV OS build” 7 times to turn on developer mode, then Settings → Apps → Security & restrictions → Unknown sources → allow Downloader'),screensaver:['When Gomzo TV opens the first time, press “Set screensaver” and pick Gomzo TV','If the screensaver list is hidden on your model, run once from a computer: adb shell pm grant co.gomzo.tv android.permission.WRITE_SECURE_SETTINGS — the app then sets itself as screensaver automatically']},
  'android-tv':{app:true,title:'Install the Gomzo TV app',steps:installAndroid('Settings → Device Preferences → Security & restrictions → Unknown sources → allow Downloader'),screensaver:['Settings → Device Preferences → Screen saver → choose Gomzo TV','Set “When to start” to 5 or 10 minutes']},
  patchwall:{app:true,title:'Install the Gomzo TV app',steps:installAndroid('Settings → Device Preferences → Security & restrictions → Unknown sources → allow Downloader (or File Manager)'),screensaver:['Settings → Device Preferences → Screen saver → choose Gomzo TV','On PatchWall, also turn off “PatchWall screen saver” if it is on']},

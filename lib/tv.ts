@@ -82,8 +82,9 @@ export async function buildScreen(propertyId:string,override?:TvSettings):Promis
 }
 export async function upcomingStays(propertyId:string){await ensureTv();return (await stays(propertyId,localDate())).slice(0,12)}
 
-export async function deviceFromRequest(req:Request){
- const h=req.headers.get('authorization'),token=h?.startsWith('Bearer ')?h.slice(7).trim():'';if(!/^[a-f0-9]{64}$/.test(token))return null;await ensureTv();
+export async function deviceFromRequest(req:Request){const h=req.headers.get('authorization');return deviceFromToken(h?.startsWith('Bearer ')?h.slice(7).trim():'',req)}
+export async function deviceFromToken(token:string,req:Request){
+ if(!/^[a-f0-9]{64}$/.test(token))return null;await ensureTv();
  const db=database(),d=await db.prepare('SELECT id,property_id,name,last_seen_at FROM tv_devices WHERE token_hash=?').bind(await sha256(token)).first<{id:string;property_id:string;name:string;last_seen_at:number|null}>();if(!d)return null;
  if(!d.last_seen_at||Date.now()-d.last_seen_at>60000)await db.prepare('UPDATE tv_devices SET last_seen_at=?,user_agent=? WHERE id=?').bind(Date.now(),(req.headers.get('user-agent')||'').slice(0,200),d.id).run();
  return d;
