@@ -89,6 +89,7 @@ jobs:
             adb exec-out screencap -p > results/4-standard-build-without-webview.png
             adb logcat -d -v brief GomzoTV:V AndroidRuntime:E ActivityManager:W *:S > results/logcat.txt
             adb shell dumpsys package co.gomzo.tv | grep -E "versionName|versionCode|minSdk|targetSdk" > results/package.txt || true
+            for f in results/*.txt; do echo "===== $f"; cat "$f"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: aosp-test-results, path: results }
@@ -100,6 +101,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: gomzo-tv-apks, path: apks }
+      - uses: actions/download-artifact@v4
+        with: { name: aosp-test-results, path: android-tv/test-results }
       - name: Publish to the website
         run: |
           mkdir -p public/downloads
@@ -107,6 +110,6 @@ jobs:
           cp apks/gomzo-tv-aosp.apk public/downloads/gomzo-tv-aosp.apk
           echo "{\"version\":\"1.0.${{ github.run_number }}\",\"built\":\"$(date -u +%Y-%m-%dT%H:%MZ)\"}" > public/downloads/gomzo-tv.json
           git config user.name "gomzo-bot"; git config user.email "customer@gomzo.co"
-          git add public/downloads
+          git add public/downloads android-tv/test-results
           git commit -m "Gomzo TV app 1.0.${{ github.run_number }}" || exit 0
           git pull --rebase origin main && git push origin HEAD:main
