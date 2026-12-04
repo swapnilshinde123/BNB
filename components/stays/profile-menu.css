@@ -18,3 +18,5 @@
 .pm-sep{height:1px;margin:6px 4px;background:#f0ece3}
 .header-right{gap:12px}
 .pm-avatar{overflow:hidden}.pm-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+
+.pm-item.pm-switch{color:#a0583b;font-weight:600}.pm-item.pm-switch svg{color:#a0583b}
