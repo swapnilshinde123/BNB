@@ -1,0 +1,7 @@
+Starting: Intent { cmp=co.gomzo.tv/.MainActivity }
+Status: ok
+Activity: co.gomzo.tv/.MainActivity
+ThisTime: 438
+TotalTime: 438
+WaitTime: 557
+Complete

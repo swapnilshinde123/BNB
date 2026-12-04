@@ -1,0 +1,217 @@
+--------- beginning of main
+--------- beginning of system
+W/ActivityManager( 1967): Scheduling restart of crashed service com.android.tv/.data.epg.EpgFetchService in 1000ms
+W/ActivityManager( 1967): Scheduling restart of crashed service com.android.tv/.dvr.recorder.DvrRecordingService in 11000ms
+W/ActivityManager( 1967): Stopping service due to app idle: u0a20 -57ms com.android.tv/.dvr.recorder.DvrRecordingService
+--------- beginning of crash
+E/AndroidRuntime( 3394): FATAL EXCEPTION: AsyncDvrDbTask-0
+E/AndroidRuntime( 3394): Process: com.android.tv, PID: 3394
+E/AndroidRuntime( 3394): java.lang.RuntimeException: An error occurred while executing doInBackground()
+E/AndroidRuntime( 3394): 	at android.os.AsyncTask$3.done(AsyncTask.java:354)
+E/AndroidRuntime( 3394): 	at java.util.concurrent.FutureTask.finishCompletion(FutureTask.java:383)
+E/AndroidRuntime( 3394): 	at java.util.concurrent.FutureTask.setException(FutureTask.java:252)
+E/AndroidRuntime( 3394): 	at java.util.concurrent.FutureTask.run(FutureTask.java:271)
+E/AndroidRuntime( 3394): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+E/AndroidRuntime( 3394): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+E/AndroidRuntime( 3394): 	at java.lang.Thread.run(Thread.java:764)
+E/AndroidRuntime( 3394): Caused by: android.database.sqlite.SQLiteException: no such column: failed_reason (code 1 SQLITE_ERROR): , while compiling: SELECT _id, priority, type, input_id, channel_id, program_id, program_title, start_time_utc_millis, end_time_utc_millis, season_number, episode_number, episode_title, program_description, program_long_description, program_poster_art_uri, program_thumbnail_uri, state, failed_reason, series_recording_id FROM schedules
+E/AndroidRuntime( 3394): 	at android.database.sqlite.SQLiteConnection.nativePrepareStatement(Native Method)
+E/AndroidRuntime( 3394): 	at android.database.sqlite.SQLiteConnection.acquirePreparedStatement(SQLiteConnection.java:903)
+E/AndroidRuntime( 3394): 	at android.database.sqlite.SQLiteConnection.prepare(SQLiteConnection.java:514)
+E/AndroidRuntime( 3394): 	at android.database.sqlite.SQLiteSession.prepare(SQLiteSession.java:588)
+E/AndroidRuntime( 3394): 	at android.database.sqlite.SQLiteProgram.<init>(SQLiteProgram.java:58)
+E/AndroidRuntime( 3394): 	at android.database.sqlite.SQLiteQuery.<init>(SQLiteQuery.java:37)
+E/AndroidRuntime( 3394): 	at android.database.sqlite.SQLiteDirectCursorDriver.query(SQLiteDirectCursorDriver.java:46)
+E/AndroidRuntime( 3394): 	at android.database.sqlite.SQLiteDatabase.rawQueryWithFactory(SQLiteDatabase.java:1408)
+E/AndroidRuntime( 3394): 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:399)
+E/AndroidRuntime( 3394): 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:294)
+E/AndroidRuntime( 3394): 	at com.android.tv.dvr.provider.DvrDatabaseHelper.query(DvrDatabaseHelper.java:276)
+E/AndroidRuntime( 3394): 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:128)
+E/AndroidRuntime( 3394): 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:115)
+E/AndroidRuntime( 3394): 	at com.android.tv.dvr.provider.AsyncDvrDbTask.doInBackground(AsyncDvrDbTask.java:65)
+E/AndroidRuntime( 3394): 	at android.os.AsyncTask$2.call(AsyncTask.java:333)
+E/AndroidRuntime( 3394): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+E/AndroidRuntime( 3394): 	... 3 more
+W/ActivityManager( 1967): Slow operation: 61ms so far, now at getContentProviderImpl: incProviderCountLocked
+W/ActivityManager( 1967): Slow operation: 61ms so far, now at getContentProviderImpl: before updateLruProcess
+W/ActivityManager( 1967): Slow operation: 61ms so far, now at getContentProviderImpl: after updateLruProcess
+W/ActivityManager( 1967): Slow operation: 61ms so far, now at getContentProviderImpl: before updateOomAdj
+W/ActivityManager( 1967): Slow operation: 61ms so far, now at getContentProviderImpl: after updateOomAdj
+W/ActivityManager( 1967): Slow operation: 61ms so far, now at getContentProviderImpl: done!
+W/ActivityManager( 1967): Unable to start service Intent { act=com.google.android.gms.nearby.discovery:ACTION_INIT_MESSAGES_PATH cmp=com.google.android.gms/.nearby.discovery.service.DiscoveryService } U=0: not found
+I/GomzoTV ( 3646): pairing code ZG7334
+W/ActivityManager( 1967): Unable to start service Intent { act=com.google.android.gms.auth.key.retrieval.service.START pkg=com.google.android.gms } U=0: not found
+W/ActivityManager( 1967): Unbind failed: could not find connection for android.os.BinderProxy@d4af5ec
+E/AndroidRuntime( 2599): FATAL EXCEPTION: main
+E/AndroidRuntime( 2599): Process: com.google.android.katniss:search, PID: 2599
+E/AndroidRuntime( 2599): android.util.AndroidRuntimeException: android.webkit.WebViewFactory$MissingWebViewPackageException: Failed to load WebView provider: No WebView installed
+E/AndroidRuntime( 2599): 	at android.webkit.WebViewFactory.getProviderClass(WebViewFactory.java:471)
+E/AndroidRuntime( 2599): 	at android.webkit.WebViewFactory.getProvider(WebViewFactory.java:251)
+E/AndroidRuntime( 2599): 	at android.webkit.WebView.getFactory(WebView.java:2681)
+E/AndroidRuntime( 2599): 	at android.webkit.WebView.ensureProviderCreated(WebView.java:2676)
+E/AndroidRuntime( 2599): 	at android.webkit.WebView.setOverScrollMode(WebView.java:2741)
+E/AndroidRuntime( 2599): 	at android.view.View.<init>(View.java:4807)
+E/AndroidRuntime( 2599): 	at android.view.View.<init>(View.java:4948)
+E/AndroidRuntime( 2599): 	at android.view.ViewGroup.<init>(ViewGroup.java:659)
+E/AndroidRuntime( 2599): 	at android.widget.AbsoluteLayout.<init>(AbsoluteLayout.java:55)
+E/AndroidRuntime( 2599): 	at android.webkit.WebView.<init>(WebView.java:659)
+E/AndroidRuntime( 2599): 	at android.webkit.WebView.<init>(WebView.java:604)
+E/AndroidRuntime( 2599): 	at android.webkit.WebView.<init>(WebView.java:587)
+E/AndroidRuntime( 2599): 	at android.webkit.WebView.<init>(WebView.java:574)
+E/AndroidRuntime( 2599): 	at android.webkit.WebView.<init>(WebView.java:564)
+E/AndroidRuntime( 2599): 	at ded.run(Unknown Source:2)
+E/AndroidRuntime( 2599): 	at android.os.Handler.handleCallback(Handler.java:873)
+E/AndroidRuntime( 2599): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+E/AndroidRuntime( 2599): 	at android.os.Looper.loop(Looper.java:193)
+E/AndroidRuntime( 2599): 	at android.app.ActivityThread.main(ActivityThread.java:6669)
+E/AndroidRuntime( 2599): 	at java.lang.reflect.Method.invoke(Native Method)
+E/AndroidRuntime( 2599): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:493)
+E/AndroidRuntime( 2599): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:858)
+E/AndroidRuntime( 2599): Caused by: android.webkit.WebViewFactory$MissingWebViewPackageException: Failed to load WebView provider: No WebView installed
+E/AndroidRuntime( 2599): 	at android.webkit.WebViewFactory.getWebViewContextAndSetProvider(WebViewFactory.java:376)
+E/AndroidRuntime( 2599): 	at android.webkit.WebViewFactory.getProviderClass(WebViewFactory.java:439)
+E/AndroidRuntime( 2599): 	... 21 more
+W/ActivityManager( 1967): Scheduling restart of crashed service com.google.android.katniss/com.google.android.apps.gsa.search.core.service.SearchService in 1000ms
+W/ActivityManager( 1967): Scheduling restart of crashed service com.google.android.katniss/com.google.android.apps.gsa.tasks.BackgroundTasksJobService in 11000ms
+E/AndroidRuntime( 3892): FATAL EXCEPTION: AsyncDvrDbTask-0
+E/AndroidRuntime( 3892): Process: com.android.tv, PID: 3892
+E/AndroidRuntime( 3892): java.lang.RuntimeException: An error occurred while executing doInBackground()
+E/AndroidRuntime( 3892): 	at android.os.AsyncTask$3.done(AsyncTask.java:354)
+E/AndroidRuntime( 3892): 	at java.util.concurrent.FutureTask.finishCompletion(FutureTask.java:383)
+E/AndroidRuntime( 3892): 	at java.util.concurrent.FutureTask.setException(FutureTask.java:252)
+E/AndroidRuntime( 3892): 	at java.util.concurrent.FutureTask.run(FutureTask.java:271)
+E/AndroidRuntime( 3892): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+E/AndroidRuntime( 3892): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+E/AndroidRuntime( 3892): 	at java.lang.Thread.run(Thread.java:764)
+E/AndroidRuntime( 3892): Caused by: android.database.sqlite.SQLiteException: no such column: failed_reason (code 1 SQLITE_ERROR): , while compiling: SELECT _id, priority, type, input_id, channel_id, program_id, program_title, start_time_utc_millis, end_time_utc_millis, season_number, episode_number, episode_title, program_description, program_long_description, program_poster_art_uri, program_thumbnail_uri, state, failed_reason, series_recording_id FROM schedules
+E/AndroidRuntime( 3892): 	at android.database.sqlite.SQLiteConnection.nativePrepareStatement(Native Method)
+E/AndroidRuntime( 3892): 	at android.database.sqlite.SQLiteConnection.acquirePreparedStatement(SQLiteConnection.java:903)
+E/AndroidRuntime( 3892): 	at android.database.sqlite.SQLiteConnection.prepare(SQLiteConnection.java:514)
+E/AndroidRuntime( 3892): 	at android.database.sqlite.SQLiteSession.prepare(SQLiteSession.java:588)
+E/AndroidRuntime( 3892): 	at android.database.sqlite.SQLiteProgram.<init>(SQLiteProgram.java:58)
+E/AndroidRuntime( 3892): 	at android.database.sqlite.SQLiteQuery.<init>(SQLiteQuery.java:37)
+E/AndroidRuntime( 3892): 	at android.database.sqlite.SQLiteDirectCursorDriver.query(SQLiteDirectCursorDriver.java:46)
+E/AndroidRuntime( 3892): 	at android.database.sqlite.SQLiteDatabase.rawQueryWithFactory(SQLiteDatabase.java:1408)
+E/AndroidRuntime( 3892): 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:399)
+E/AndroidRuntime( 3892): 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:294)
+E/AndroidRuntime( 3892): 	at com.android.tv.dvr.provider.DvrDatabaseHelper.query(DvrDatabaseHelper.java:276)
+E/AndroidRuntime( 3892): 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:128)
+E/AndroidRuntime( 3892): 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:115)
+E/AndroidRuntime( 3892): 	at com.android.tv.dvr.provider.AsyncDvrDbTask.doInBackground(AsyncDvrDbTask.java:65)
+E/AndroidRuntime( 3892): 	at android.os.AsyncTask$2.call(AsyncTask.java:333)
+E/AndroidRuntime( 3892): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+E/AndroidRuntime( 3892): 	... 3 more
+W/ActivityManager( 1967): Scheduling restart of crashed service com.android.tv/.data.epg.EpgFetchService in 1000ms
+E/AndroidRuntime( 3931): FATAL EXCEPTION: AsyncDvrDbTask-0
+E/AndroidRuntime( 3931): Process: com.android.tv, PID: 3931
+E/AndroidRuntime( 3931): java.lang.RuntimeException: An error occurred while executing doInBackground()
+E/AndroidRuntime( 3931): 	at android.os.AsyncTask$3.done(AsyncTask.java:354)
+E/AndroidRuntime( 3931): 	at java.util.concurrent.FutureTask.finishCompletion(FutureTask.java:383)
+E/AndroidRuntime( 3931): 	at java.util.concurrent.FutureTask.setException(FutureTask.java:252)
+E/AndroidRuntime( 3931): 	at java.util.concurrent.FutureTask.run(FutureTask.java:271)
+E/AndroidRuntime( 3931): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+E/AndroidRuntime( 3931): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+E/AndroidRuntime( 3931): 	at java.lang.Thread.run(Thread.java:764)
+E/AndroidRuntime( 3931): Caused by: android.database.sqlite.SQLiteException: no such column: failed_reason (code 1 SQLITE_ERROR): , while compiling: SELECT _id, priority, type, input_id, channel_id, program_id, program_title, start_time_utc_millis, end_time_utc_millis, season_number, episode_number, episode_title, program_description, program_long_description, program_poster_art_uri, program_thumbnail_uri, state, failed_reason, series_recording_id FROM schedules
+E/AndroidRuntime( 3931): 	at android.database.sqlite.SQLiteConnection.nativePrepareStatement(Native Method)
+E/AndroidRuntime( 3931): 	at android.database.sqlite.SQLiteConnection.acquirePreparedStatement(SQLiteConnection.java:903)
+E/AndroidRuntime( 3931): 	at android.database.sqlite.SQLiteConnection.prepare(SQLiteConnection.java:514)
+E/AndroidRuntime( 3931): 	at android.database.sqlite.SQLiteSession.prepare(SQLiteSession.java:588)
+E/AndroidRuntime( 3931): 	at android.database.sqlite.SQLiteProgram.<init>(SQLiteProgram.java:58)
+E/AndroidRuntime( 3931): 	at android.database.sqlite.SQLiteQuery.<init>(SQLiteQuery.java:37)
+E/AndroidRuntime( 3931): 	at android.database.sqlite.SQLiteDirectCursorDriver.query(SQLiteDirectCursorDriver.java:46)
+E/AndroidRuntime( 3931): 	at android.database.sqlite.SQLiteDatabase.rawQueryWithFactory(SQLiteDatabase.java:1408)
+E/AndroidRuntime( 3931): 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:399)
+E/AndroidRuntime( 3931): 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:294)
+E/AndroidRuntime( 3931): 	at com.android.tv.dvr.provider.DvrDatabaseHelper.query(DvrDatabaseHelper.java:276)
+E/AndroidRuntime( 3931): 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:128)
+E/AndroidRuntime( 3931): 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:115)
+E/AndroidRuntime( 3931): 	at com.android.tv.dvr.provider.AsyncDvrDbTask.doInBackground(AsyncDvrDbTask.java:65)
+E/AndroidRuntime( 3931): 	at android.os.AsyncTask$2.call(AsyncTask.java:333)
+E/AndroidRuntime( 3931): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+E/AndroidRuntime( 3931): 	... 3 more
+W/ActivityManager( 1967): Force removing ActivityRecord{c754e47 u0 co.gomzo.tv/.MainActivity t5}: app died, no saved state
+W/ActivityManager( 1967): setHasOverlayUi called on unknown pid: 3646
+I/GomzoTV ( 4024): pairing code M7LRBJ
+W/ActivityManager( 1967): setHasOverlayUi called on unknown pid: 4024
+W/ActivityManager( 1967): Unable to start service Intent { act=com.google.android.gms.auth.key.retrieval.service.START pkg=com.google.android.gms } U=0: not found
+W/ActivityManager( 1967): Unbind failed: could not find connection for android.os.BinderProxy@c0df1f5
+I/GomzoTV ( 4134): pairing code RZBLBF
+E/ActivityManager( 1967): ANR in com.google.android.katniss:crash_report
+E/ActivityManager( 1967): PID: 3740
+E/ActivityManager( 1967): Reason: Broadcast of Intent { flg=0x10 cmp=com.google.android.katniss/com.google.android.apps.gsa.silentfeedback.SilentFeedbackReceiver (has extras) }
+E/ActivityManager( 1967): Load: 0.0 / 0.0 / 0.0
+E/ActivityManager( 1967): CPU usage from 73460ms to 0ms ago (2026-12-04 13:44:21.735 to 2026-12-04 13:45:35.195):
+E/ActivityManager( 1967):   9.4% 1967/system_server: 6.5% user + 2.8% kernel / faults: 51271 minor 848 major
+E/ActivityManager( 1967):   7.6% 1926/surfaceflinger: 0.6% user + 6.9% kernel / faults: 428 minor 9 major
+E/ActivityManager( 1967):   0.5% 627/kswapd0: 0% user + 0.5% kernel
+E/ActivityManager( 1967):   0.5% 1712/kworker/u5:2: 0% user + 0.5% kernel
+E/ActivityManager( 1967):   0.5% 1787/android.hardware.graphics.composer@2.1-service: 0% user + 0.4% kernel / faults: 115 minor 7 major
+E/ActivityManager( 1967):   0.4% 1843/dhcpclient: 0% user + 0.4% kernel
+E/ActivityManager( 1967):   0.4% 1694/kworker/u5:0: 0% user + 0.4% kernel
+E/ActivityManager( 1967):   0.3% 1522/logd: 0.1% user + 0.2% kernel / faults: 150 minor 2 major
+E/ActivityManager( 1967):   0.2% 1708/jbd2/dm-0-8: 0% user + 0.2% kernel
+E/ActivityManager( 1967):   0.2% 1927/zygote: 0.1% user + 0.1% kernel / faults: 6653 minor 1 major
+E/ActivityManager( 1967):   0.2% 1696/dmcrypt_write: 0% user + 0.2% kernel
+E/ActivityManager( 1967):   0.2% 1585/android.hardware.graphics.allocator@2.0-service: 0% user + 0.2% kernel / faults: 58 minor 3 major
+E/ActivityManager( 1967):   0.1% 1597/logcat: 0% user + 0.1% kernel / faults: 10 minor
+E/ActivityManager( 1967):   0.1% 3/ksoftirqd/0: 0% user + 0.1% kernel
+E/ActivityManager( 1967):   0.1% 1737/media.codec: 0% user + 0% kernel / faults: 1582 minor 93 major
+E/ActivityManager( 1967):   0.1% 16/kworker/u4:1: 0% user + 0.1% kernel
+E/ActivityManager( 1967):   0.1% 1513/kworker/0:1H: 0% user + 0.1% kernel
+E/ActivityManager( 1967):   0.1% 1594/lmkd: 0% user + 0.1% kernel
+E/ActivityManager( 1967):   0% 1//init: 0% user + 0% kernel / faults: 199 minor
+E/ActivityManager( 1967):   0% 7/rcu_preempt: 0% user + 0% kernel
+E/ActivityManager( 1967):   0% 1703/kworker/u5:1: 0% user + 0% kernel
+E/ActivityManager( 1967):   0% 1720/installd: 0% user + 0% kernel / faults: 173 minor 4 major
+E/ActivityManager( 1967):   0% 1930/netd: 0% user + 0% kernel / faults: 500 minor 4 major
+E/ActivityManager( 1967):   0% 1523/servicemanager: 0% user + 0% kernel / faults: 1 minor
+E/ActivityManager( 1967):   0% 1723/media.extractor: 0% user + 0% kernel / faults: 543 minor 13 major
+E/ActivityManager( 1967):   0% 1727/statsd: 0% user + 0% kernel / faults: 43 minor 4 major
+E/ActivityManager( 1967):   0% 4/kworker/0:0: 0% user + 0% kernel
+E/ActivityManager( 1967):   0% 6/kworker/u4:0: 0% user + 0% kernel
+E/ActivityManager( 1967):   0% 12/ksoftirqd/1: 0% user + 0% kernel
+E/ActivityManager( 1967):   0% 796/hwrng: 0% user + 0% kernel
+E/ActivityManager( 1967):   0% 1524/hwservicemanager: 0% user + 0% kernel / faults: 238 minor
+E/ActivityManager( 1967):   0% 1721/keystore: 0% user + 0% kernel / faults: 42 minor 12 major
+E/ActivityManager( 1967):   0% 1899/audioserver: 0% user + 0% kernel / faults: 21 minor 11 major
+E/ActivityManager( 1967):   0% 1929/mediaserver: 0% user + 0% kernel / faults: 123 minor 4 major
+E/ActivityManager( 1967):   0% 1533/android.hardware.keymaster@3.0-service: 0% user + 0% kernel / faults: 42 minor 13 major
+E/ActivityManager( 1967):   0% 1534/vold: 0% user + 0% kernel / faults: 142 minor 1 major
+E/ActivityManager( 1967):   0% 1573/android.hidl.allocator@1.0-service: 0% user + 0% kernel / faults: 3 minor 1 major
+E/ActivityManager( 1967):   0% 1584/android.hardware.gnss@1.0-service: 0% user + 0% kernel / faults: 40 minor
+E/ActivityManager( 1967):   0% 1590/android.hardware.wifi@1.0-service: 0% user + 0% kernel / faults: 65 minor 4 major
+E/ActivityManager( 1967):   0% 1813/netmgr: 0% user + 0% kernel / faults: 1 major
+E/ActivityManager( 1967):   0% 1865/ipv6proxy: 0% user + 0% kernel
+E/ActivityManager( 1967):   0% 1900/android.hardware.audio@2.0-service: 0% user + 0% kernel
+E/ActivityManager( 1967):   0% 1919/kworker/1:2: 0% user + 0% kernel
+E/ActivityManager( 1967):   0% 1931/wificond: 0% user + 0% kernel / faults: 28 minor 3 major
+E/ActivityManager( 1967):  +0% 2167/com.google.android.inputmethod.latin: 0% user + 0% kernel
+E/ActivityManager( 1967):  +0% 2189/com.android.systemui: 0% user + 0% kernel
+E/ActivityManager( 1967):  +0% 2205/webview_zygote: 0% user + 0% kernel
+E/ActivityManager( 1967):  +0% 2252/com.android.tv.settings: 0% user + 0% kernel
+E/ActivityManager( 1967):  +0% 2333/wpa_supplicant: 0% user + 0% kernel
+E/ActivityManager( 1967):  +0% 2414/com.google.android.gms.persistent: 0% user + 0% kernel
+E/ActivityManager( 1967):  +0% 2438/com.google.android.katniss:interactor: 0% user + 0% kernel
+E/ActivityManager( 1967):  +0% 2468/com.android.se: 0% user + 0% kernel
+E/ActivityManager( 1967):  +0% 2515/com.google.android.tvrecommendations: 0% user + 0% kernel
+E/ActivityManager( 1967):  +0% 2532/com.google.process.gapps: 0% user + 0% kernel
+E/ActivityManager( 1967):  +0% 2563/com.google.process.gservices: 0% user + 0% kernel
+E/ActivityManager( 1967):  +0% 2661/com.android.providers.tv: 0% user + 0% kernel
+E/ActivityManager( 1967):  +0% 2689/com.google.android.tvlauncher: 0% user + 0% kernel
+E/ActivityManager( 1967):  +0% 2750/com.google.android.gms: 0% user + 0% kernel
+E/ActivityManager( 1967):  +0% 2793/adbd: 0% user + 0% kernel
+E/ActivityManager( 1967):  +0% 2796/mdnsd: 0% user + 0% kernel
+E/ActivityManager( 1967):  +0% 2812/android.process.media: 0% user + 0% kernel
+E/ActivityManager( 1967):  +0% 2898/com.android.providers.calendar: 0% user + 0% kernel
+E/ActivityManager( 1967):  +0% 301
+W/ActivityManager( 1967): Unable to start service Intent { act=com.google.android.gms.auth.key.retrieval.service.START pkg=com.google.android.gms } U=0: not found
+W/ActivityManager( 1967): Unbind failed: could not find connection for android.os.BinderProxy@789f36b
+W/ActivityManager( 1967): Unable to start service Intent { act=com.google.android.gms.auth.key.retrieval.service.START pkg=com.google.android.gms } U=0: not found
+W/ActivityManager( 1967): Unbind failed: could not find connection for android.os.BinderProxy@e123010
+W/ActivityManager( 1967): Unable to start service Intent { act=com.google.android.gms.auth.key.retrieval.service.START pkg=com.google.android.gms } U=0: not found
+W/ActivityManager( 1967): Unbind failed: could not find connection for android.os.BinderProxy@3b50485
+W/ActivityManager( 1967): Unable to start service Intent { act=com.google.android.gms.auth.key.retrieval.service.START pkg=com.google.android.gms } U=0: not found
+W/ActivityManager( 1967): Unbind failed: could not find connection for android.os.BinderProxy@5353b01
+W/ActivityManager( 1967): Unable to start service Intent { act=com.google.android.gms.auth.key.retrieval.service.START pkg=com.google.android.gms } U=0: not found
+W/ActivityManager( 1967): Unbind failed: could not find connection for android.os.BinderProxy@864a773
