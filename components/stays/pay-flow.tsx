@@ -60,6 +60,7 @@ export function PayFlow({data,onClose,onBookings,onChange}:{data:PayFlowData;onC
  const [showQr,setShowQr]=useState(false);
  const [now,setNow]=useState(()=>Date.now());
  const [busy,setBusy]=useState<''|'paid'|'cancel'>('');
+ const [askLeave,setAskLeave]=useState(false);
  const [error,setError]=useState('');
  const [copied,setCopied]=useState(false);
  const [back,setBack]=useState(false);
@@ -85,7 +86,8 @@ export function PayFlow({data,onClose,onBookings,onChange}:{data:PayFlowData;onC
  function open(key:AppKey){setApp(key);setError('');setBack(false);setStep('waiting');if(platform!=='desktop')window.location.href=APPS[key].scheme[platform==='ios'?'ios':'android']+params}
  async function paid(){if(busy)return;setBusy('paid');setError('');try{if(!utrOk){setError('Enter the UTR / UPI reference number from your payment app.');return}const {ok,status,d}=await post({paid:true,utr:utrClean});if(ok){setStep('review');remember(null);onChange?.();return}if(status===410||(status===409&&/cancel|Time ran out/i.test(d.error||''))){setStep('expired');onChange?.();return}setError(d.error||'Could not reach Gomzo. Check your internet and tap again.')}catch{setError('Could not reach Gomzo. Check your internet and tap again.')}finally{setBusy('')}}
  async function cancel(){if(busy)return;setBusy('cancel');try{await post({action:'cancel'})}catch{}remember(null);onChange?.();setBusy('');onClose()}
- function close(){if(step==='review'||step==='expired')remember(null);onClose()}
+ // While the timer runs, leaving the payment page cancels the booking, so ask first.
+ function close(){if(live){setAskLeave(true);return}remember(null);onClose()}
  async function copy(){try{await navigator.clipboard.writeText(data.upiId);setCopied(true);setTimeout(()=>setCopied(false),1600)}catch{}}
 
  const desktop=platform==='desktop';
@@ -128,7 +130,7 @@ export function PayFlow({data,onClose,onBookings,onChange}:{data:PayFlowData;onC
   <button type="button" className={'pf-app pf-app-qr'+(showQr?' open':'')} style={{'--i':apps.length} as React.CSSProperties} onClick={()=>setShowQr(v=>!v)} aria-expanded={showQr}><span className="pf-mark pf-mark-qr"><QrCode size={20}/></span><span><b>Show QR code</b><small>Pay from another phone</small></span><ChevronRight size={18}/></button>
   {showQr&&<div className="pf-qr-wrap">{qr}{utrBox}{error&&<p className="error" role="alert">{error}</p>}{paidButton}</div>}
   <p className="pf-hint"><ShieldCheck size={15}/><span>After paying, tap <b>Done</b> in your app to come back here.</span></p>
-  <button type="button" className="text-button pf-cancel" disabled={!!busy} onClick={cancel}>{busy==='cancel'?'Cancelling…':'Cancel booking'}</button>
+  <button type="button" className="text-button pf-cancel" disabled={!!busy} onClick={()=>setAskLeave(true)}>Cancel booking</button>
  </div>;
  else if(live&&desktop)body=<div className="pf-step" key="desktop">
   <h2>Scan to pay</h2>
@@ -137,7 +139,7 @@ export function PayFlow({data,onClose,onBookings,onChange}:{data:PayFlowData;onC
   {utrBox}
   {error&&<p className="error" role="alert">{error}</p>}
   {paidButton}
-  <button type="button" className="text-button pf-cancel" disabled={!!busy} onClick={cancel}>{busy==='cancel'?'Cancelling…':'Cancel booking'}</button>
+  <button type="button" className="text-button pf-cancel" disabled={!!busy} onClick={()=>setAskLeave(true)}>Cancel booking</button>
  </div>;
  else if(step==='waiting')body=<div className="pf-step pf-wait" key="wait">
   <TimerRing left={left}>{app&&<span className="pf-ring-app"><AppMark app={app} size={40}/></span>}</TimerRing>
@@ -165,11 +167,20 @@ export function PayFlow({data,onClose,onBookings,onChange}:{data:PayFlowData;onC
  </div>;
 
  return <Dialog.Root open onOpenChange={o=>{if(!o&&!busy)close()}}><Dialog.Portal><Dialog.Overlay className="pf-overlay"/>
-  <Dialog.Content className={'pf-sheet'+(desktop?' pf-desktop':' pf-mobile')} onPointerDownOutside={e=>{if(live)e.preventDefault()}} onEscapeKeyDown={e=>{e.stopPropagation();if(busy)e.preventDefault()}} aria-describedby={undefined}>
+  <Dialog.Content className={'pf-sheet'+(desktop?' pf-desktop':' pf-mobile')} onPointerDownOutside={e=>{if(live)e.preventDefault()}} onEscapeKeyDown={e=>{e.stopPropagation();e.preventDefault();if(!busy){if(askLeave)setAskLeave(false);else close()}}} aria-describedby={undefined}>
    <Dialog.Title className="pf-sr">Pay {money(data.amount)} for {data.home.name}</Dialog.Title>
    {!desktop&&<span className="pf-grip" aria-hidden="true"/>}
    {header}
    <div className="pf-body">{desktop&&summary}<div className="pf-main">{!desktop&&step==='choose'&&<div className="pf-mini"><img src={photo(data.home.image,200)} alt=""/><span><b>{data.home.name}</b><small>{day(data.checkIn)} → {day(data.checkOut)} · {countLabel(data.guests,'guest')}</small></span></div>}{body}</div></div>
+   {askLeave&&<div className="pf-leave" role="alertdialog" aria-modal="true" aria-labelledby="pf-leave-title" aria-describedby="pf-leave-text">
+    <div className="pf-leave-card">
+     <span className="pf-leave-icon" aria-hidden="true"><TimerOff size={22}/></span>
+     <b id="pf-leave-title">Cancel this booking?</b>
+     <p id="pf-leave-text">If you leave the payment page now, your booking for {data.home.name} is cancelled and the dates are released for other guests.</p>
+     <div className="pf-leave-actions"><button type="button" className="primary" autoFocus disabled={!!busy} onClick={()=>setAskLeave(false)}>Keep paying</button><button type="button" className="pf-leave-cancel" disabled={!!busy} onClick={cancel}>{busy==='cancel'?'Cancelling…':'Yes, cancel booking'}</button></div>
+     <small>Already paid? Tap Keep paying and enter your UTR.</small>
+    </div>
+   </div>}
   </Dialog.Content>
  </Dialog.Portal></Dialog.Root>;
 }
