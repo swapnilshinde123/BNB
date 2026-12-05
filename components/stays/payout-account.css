@@ -1,0 +1,30 @@
+.payout-card{border:1px solid var(--line);border-radius:20px;padding:20px 22px;margin-top:22px;background:#fbfcf8;display:flex;flex-direction:column;gap:14px}
+.payout-card.payout-muted{background:#f8f8f5}
+.payout-head{display:flex;gap:12px;align-items:flex-start}
+.payout-head b{display:flex;align-items:center;gap:8px;font-size:15px}
+.payout-head small{display:block;color:var(--muted);font-size:12.5px;line-height:1.5;margin-top:3px}
+.payout-icon,.payout-bank{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#e4efe5;color:#2f6b45;flex:none}
+.payout-test{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:#eef4fb;color:#2b4f7a;border-radius:999px;padding:2px 8px}
+.payout-split{display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px;font-weight:600}
+.payout-split span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 11px;color:#55604f}
+.payout-split .payout-you{background:#e4efe5;border-color:#cfe2d2;color:#24563a}
+.payout-account{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.payout-acct{flex:1;min-width:180px;display:flex;flex-direction:column}
+.payout-acct small{color:var(--muted);font-size:12.5px}
+.payout-pill{display:inline-flex;align-items:center;gap:5px;font-style:normal;font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px}
+.payout-pill.ok{background:#e4efe5;color:#24563a}.payout-pill.wait{background:#fff0d6;color:#7a4f06}.payout-pill.bad{background:#fde8e6;color:#9f2a1d}
+.payout-account .outline{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;font-size:13px}
+.payout-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+.payout-form label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+.payout-form input,.payout-form select{border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;background:#fff}
+.payout-form label.bad input,.payout-form label.bad select{border-color:#d92d20;box-shadow:0 0 0 3px #d92d2018}
+.payout-form .upi-error,.payout-form .payout-actions,.payout-form .hint{grid-column:1/-1}
+.payout-form .hint,.payout-card>.hint{display:flex;gap:6px;align-items:flex-start;font-size:12.5px;color:var(--muted);line-height:1.5;margin:0}
+.payout-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.payout-hosts{display:flex;flex-direction:column;gap:8px}
+.payout-host{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.payout-host span{display:flex;flex-direction:column}.payout-host small{color:var(--muted);font-size:12px}
+.payout-note{display:inline-flex;font-size:12.5px;background:#e4efe5;color:#24563a;border-radius:999px;padding:4px 10px;margin-top:6px}
+.payout-note.payout-done{background:#dff3e5}.payout-note.payout-bad{background:#fde8e6;color:#9f2a1d}
+.payment-utr.payment-online{background:#e4efe5;color:#24563a}
+@media(max-width:640px){.payout-form{grid-template-columns:1fr}.payout-card{padding:16px}}

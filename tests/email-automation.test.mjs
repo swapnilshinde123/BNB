@@ -16,6 +16,7 @@ test('scheduled delivery runs without a website request and reports failures',as
   if(line.includes('host-setup'))return 'const queueHostSetupReminders=async()=>{};';
   if(line.includes('lib/marketing'))return 'const queueFirstBookingOffer=async()=>{};';
   if(line.includes('payment-hold'))return 'const expireHolds=async()=>0;';
+  if(line.includes('lib/gateway'))return 'const releaseDuePayouts=async()=>0;';
   return '';
  });
  const {default:worker}=await import(encode(source));

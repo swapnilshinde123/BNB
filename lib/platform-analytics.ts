@@ -6,7 +6,7 @@ export type PlatformStay={id:string;platform:string;property_id:string;check_in:
 export const PLATFORM_LOOK:Record<string,{name:string;color:string}>={gomzo:{name:'Gomzo',color:'#2f6b45'},airbnb:{name:'Airbnb',color:'#e8705a'},booking:{name:'Booking.com',color:'#3d6fb8'},vrbo:{name:'Vrbo',color:'#8a63c9'},google:{name:'Google Calendar',color:'#b0a37a'},other:{name:'Other',color:'#8f978b'}};
 const ORDER=Object.keys(PLATFORM_LOOK);
 // Pay-now checkouts the guest never finished are not bookings: leave them out of every count.
-const ABANDONED=new Set(['Payment was not completed within 3 minutes.','Guest cancelled before paying.']);
+const ABANDONED=new Set(['Payment was not completed within 3 minutes.','Payment was not completed in time.','Guest cancelled before paying.','Online payment could not start.']);
 export const countsAsBooking=(b:Booking)=>b.status!=='external'&&!(b.status==='cancelled'&&ABANDONED.has((b.resolution_reason||'').trim()));
 export function growth(current:number,previous:number):number|null{return previous?Math.round((current-previous)/previous*100):current?null:0}
 

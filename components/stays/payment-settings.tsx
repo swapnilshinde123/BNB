@@ -3,6 +3,7 @@
 import {useEffect,useState} from 'react';
 import {QRCodeSVG} from 'qrcode.react';
 import {CheckCircle2} from 'lucide-react';
+import {PayoutAccount} from './payout-account';
 
 const validUpi=(v:string)=>/^[a-zA-Z0-9._-]{2,256}@[a-zA-Z][a-zA-Z0-9.-]{1,63}$/.test(v.trim());
 
@@ -25,6 +26,7 @@ export function PaymentSettings(){
  const ready=validUpi(upiId)&&payee.trim().length>=2;
  const sample=ready?'upi://pay?'+new URLSearchParams({pa:upiId.trim(),pn:payee.trim(),cu:'INR'}).toString():'';
  return <section className="panel payment-settings-panel"><div className="panel-title"><div><h3>Payments</h3><small>Guests pay you directly by UPI. They scan this QR in My bookings after you accept their request.</small></div></div>
+  <PayoutAccount/>
   {!configured&&loaded&&<p className="notice">Add your UPI ID before accepting booking requests. Guests can’t pay until it’s set.</p>}
   <div className="payment-settings">
    <form onSubmit={save}>

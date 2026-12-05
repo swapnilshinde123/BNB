@@ -4,15 +4,21 @@ import {useState} from 'react';
 import {QRCodeSVG} from 'qrcode.react';
 import {CheckCircle2,Clock3,LockKeyhole,ScanLine} from 'lucide-react';
 
-type Props={amount:number;bookingId:string;upiId?:string|null;payee?:string|null;utr?:string|null;submitted?:boolean;onSubmitted?:(utr:string)=>void};
+type Props={amount:number;bookingId:string;upiId?:string|null;payee?:string|null;utr?:string|null;submitted?:boolean;online?:boolean;onSubmitted?:(utr:string)=>void};
 
-export function UpiPayment({amount,bookingId,upiId,payee,utr,submitted:claimed,onSubmitted}:Props){
+export function UpiPayment({amount,bookingId,upiId,payee,utr,submitted:claimed,online,onSubmitted}:Props){
  const [step,setStep]=useState<'pay'|'utr'>('pay');
  const [value,setValue]=useState('');
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState('');
  const [submitted,setSubmitted]=useState(utr||'');
  const reference=submitted||utr||'';
+ if(online&&(reference||claimed))return <aside className="upi-payment upi-review" aria-live="polite">
+  <div className="upi-payment-heading"><span><CheckCircle2 size={16}/></span><div><b>Paid online · host is checking your ID</b><small>We’ll email you as soon as it’s confirmed</small></div></div>
+  <p className="upi-amount">₹{amount.toLocaleString('en-IN')}</p>
+  {reference&&<p className="upi-id">Payment ref <b>{reference}</b></p>}
+  <p className="upi-note"><LockKeyhole size={13}/>Paid through Cashfree. If the host declines, you get a full refund.</p>
+ </aside>;
  if(reference||claimed)return <aside className="upi-payment upi-review" aria-live="polite">
   <div className="upi-payment-heading"><span><Clock3 size={16}/></span><div><b>Host is reviewing your payment{reference?'':' & ID'}</b><small>We’ll email you as soon as it’s confirmed</small></div></div>
   <p className="upi-amount">₹{amount.toLocaleString('en-IN')}</p>
