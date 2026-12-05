@@ -137,8 +137,8 @@ export function PayFlow({data,onClose,onBookings,onChange}:{data:PayFlowData;onC
 
  const copyText=async(text:string,what:'id'|'amount')=>{try{await navigator.clipboard.writeText(text)}catch{const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch{}t.remove()}setCopiedWhat(what);setTimeout(()=>setCopiedWhat(''),1800)};
  function open(key:AppKey){setApp(key);setError('');setBack(false);setStep('waiting');if(platform==='desktop')return;const os=platform==='ios'?'ios':'android';
-  if(data.direct){window.location.href=APPS[key].scheme[os]+params;return}
-  void copyText(data.upiId,'id');const home=APPS[key].home[os];if(home)setTimeout(()=>{window.location.href=home},350)}
+  // Personal UPI IDs: the app is not opened from here (apps refuse a filled-in web payment). The guest follows the steps on the timer page.
+  if(data.direct){window.location.href=APPS[key].scheme[os]+params;return}}
  async function paid(){if(busy)return;setBusy('paid');setError('');try{if(!utrOk){setError('Enter the UTR / UPI reference number from your payment app.');return}const {ok,status,d}=await post({paid:true,utr:utrClean});if(ok){setStep('review');remember(null);onChange?.();return}if(status===410||(status===409&&/cancel|Time ran out/i.test(d.error||''))){setStep('expired');onChange?.();return}setError(d.error||'Could not reach Gomzo. Check your internet and tap again.')}catch{setError('Could not reach Gomzo. Check your internet and tap again.')}finally{setBusy('')}}
  async function cancel(){if(busy)return;setBusy('cancel');try{await post({action:'cancel'})}catch{}remember(null);onChange?.();setBusy('');onClose()}
  // While the timer runs, leaving the payment page cancels the booking, so ask first.
@@ -164,7 +164,7 @@ export function PayFlow({data,onClose,onBookings,onChange}:{data:PayFlowData;onC
  </div>;
 
  const qr=<div className="pf-qr-card">
-  <div className="pf-qr"><QRCodeSVG value={upi} size={desktop?168:176} level="M" marginSize={1} title={`Pay ${money(data.amount)} to ${data.payee}`}/><i className="pf-scan" aria-hidden="true"/><span className="pf-corner tl"/><span className="pf-corner tr"/><span className="pf-corner bl"/><span className="pf-corner br"/></div>
+  <div className="pf-qr"><QRCodeSVG value={upi} size={desktop?184:176} level="M" marginSize={1} title={`Pay ${money(data.amount)} to ${data.payee}`}/><i className="pf-scan" aria-hidden="true"/><span className="pf-corner tl"/><span className="pf-corner tr"/><span className="pf-corner bl"/><span className="pf-corner br"/></div>
   <div className="pf-qr-info"><p>Scan with any UPI app. The amount <b>{money(data.amount)}</b> fills in by itself.</p>
   <div className="pf-qr-apps">{(['phonepe','gpay','paytm'] as AppKey[]).map(k=><AppMark key={k} app={k} size={30}/>)}<span>+ any UPI app</span></div>
   <button type="button" className="pf-upi-id" onClick={copy}><span>Pay to {data.payee}<b>{data.upiId}</b></span><em>{copied?<><Check size={15}/>Copied</>:<><Copy size={15}/>Copy</>}</em></button></div>
@@ -205,9 +205,8 @@ export function PayFlow({data,onClose,onBookings,onChange}:{data:PayFlowData;onC
  </div>;
  else if(step==='choose'&&!desktop)body=<div className="pf-step" key="choose">
   <h2>Pay with</h2>
-  <p className="pf-lead">{data.direct?<>Pick your UPI app. It opens with {money(data.amount)} already filled in.</>:<>Quickest: save the QR and scan it from your gallery, so <b>{money(data.amount)}</b> fills in by itself. Or pick an app and pay to our UPI ID.</>}</p>
-  {!data.direct&&<button type="button" className="pf-app pf-app-best" onClick={()=>void saveQr()}><span className="pf-mark pf-mark-qr"><ScanLine size={20}/></span><span><b>Amount filled in · scan from gallery</b><small>Saves a QR to your phone. In PhonePe / Google Pay tap Scan → gallery</small></span><Download size={18}/></button>}
-  <div className="pf-apps">{apps.map((k,i)=><button type="button" key={k} className="pf-app" style={{'--i':i} as React.CSSProperties} onClick={()=>{setViaQr(false);open(k)}}><AppMark app={k}/><span><b>{APPS[k].name}</b><small>{k==='other'?(data.direct?'BHIM, CRED, bank apps…':'Copies the UPI ID'):data.direct?'Opens the app':'Copies UPI ID & opens the app'}</small></span><ChevronRight size={18}/></button>)}</div>
+  <p className="pf-lead">{data.direct?<>Pick your UPI app. It opens with {money(data.amount)} already filled in.</>:<>Pick the app you’ll pay with. We’ll show you the UPI ID and the amount to pay.</>}</p>
+  <div className="pf-apps">{apps.map((k,i)=><button type="button" key={k} className="pf-app" style={{'--i':i} as React.CSSProperties} onClick={()=>{setViaQr(false);open(k)}}><AppMark app={k}/><span><b>{APPS[k].name}</b><small>{k==='other'?'BHIM, CRED, bank apps…':data.direct?'Opens the app':'Pay to our UPI ID'}</small></span><ChevronRight size={18}/></button>)}</div>
   <button type="button" className={'pf-app pf-app-qr'+(showQr?' open':'')} style={{'--i':apps.length} as React.CSSProperties} onClick={()=>setShowQr(v=>!v)} aria-expanded={showQr}><span className="pf-mark pf-mark-qr"><QrCode size={20}/></span><span><b>Show QR code</b><small>Pay from another phone</small></span><ChevronRight size={18}/></button>
   {showQr&&<div className="pf-qr-wrap">{qr}{utrBox}{error&&<p className="error" role="alert">{error}</p>}{paidButton}</div>}
   <p className="pf-hint"><ShieldCheck size={15}/><span>{data.direct?<>After paying, tap <b>Done</b> in your app to come back here.</>:<>After paying, come back to this page and enter the UTR from your app.</>}</span></p>
@@ -215,7 +214,7 @@ export function PayFlow({data,onClose,onBookings,onChange}:{data:PayFlowData;onC
  </div>;
  else if(live&&desktop)body=<div className="pf-step" key="desktop">
   <h2>Scan to pay</h2>
-  <p className="pf-lead">Open any UPI app on your phone and scan. When it shows payment successful, enter the UTR below and confirm.</p>
+  <p className="pf-lead">Scan with any UPI app on your phone, pay, then enter the UTR below.</p>
   {qr}
   {utrBox}
   {error&&<p className="error" role="alert">{error}</p>}
@@ -224,22 +223,23 @@ export function PayFlow({data,onClose,onBookings,onChange}:{data:PayFlowData;onC
  </div>;
  else if(step==='waiting')body=<div className="pf-step pf-wait" key="wait">
   <TimerRing left={left}>{app&&<span className="pf-ring-app"><AppMark app={app} size={40}/></span>}</TimerRing>
-  <h2>{back?'Did your payment go through?':viaQr?'Scan the saved QR in your app':`Finish paying in ${app?APPS[app].name:'your UPI app'}`}</h2>
-  <p className="pf-lead">{viaQr&&!data.direct?<>The QR has the amount and our UPI ID in it, so nothing needs typing. After paying, enter the UTR here before the timer ends.</>:data.direct?<>Pay <b>{money(data.amount)}</b> and tap <b>Done</b> in the app. Back here, enter the UTR and confirm before the timer ends.</>:<>In {app?APPS[app].name:'your UPI app'} choose <b>Pay to UPI ID</b>, paste the ID and pay exactly <b>{money(data.amount)}</b>. Then come back and enter the UTR.</>}</p>
+  <h2>{back?'Did your payment go through?':viaQr?'Scan the saved QR in your app':!data.direct?`Pay ${money(data.amount)} with ${app?APPS[app].name:'your UPI app'}`:`Finish paying in ${app?APPS[app].name:'your UPI app'}`}</h2>
+  <p className="pf-lead">{viaQr&&!data.direct?<>The QR has the amount and our UPI ID in it, so nothing needs typing. After paying, enter the UTR here before the timer ends.</>:data.direct?<>Pay <b>{money(data.amount)}</b> and tap <b>Done</b> in the app. Back here, enter the UTR and confirm before the timer ends.</>:<>Follow these steps before the timer ends.</>}</p>
   {!data.direct&&viaQr&&<div className="pf-qr-steps">
    <ol><li><b>QR saved</b> to your phone (Photos / Downloads).</li><li>Open your UPI app and tap <b>Scan</b>.</li><li>Tap the <b>gallery / photo</b> icon and pick the Gomzo QR.</li><li><b>{money(data.amount)}</b> fills in by itself. Pay, then come back here.</li></ol>
    <div className="pf-qr-open">{(['phonepe','gpay','paytm'] as AppKey[]).map(k=><button type="button" key={k} onClick={()=>openHome(k)}><AppMark app={k} size={30}/><span>Open {APPS[k].name}</span></button>)}</div>
    <button type="button" className="text-button" onClick={()=>void saveQr()}><Download size={14}/>Save the QR again</button>
   </div>}
-  {!data.direct&&!viaQr&&<div className="pf-manual">
-   <button type="button" onClick={()=>void copyText(data.upiId,'id')}><span><small>UPI ID</small><b>{data.upiId}</b></span><em>{copiedWhat==='id'?<><Check size={14}/>Copied</>:<><Copy size={14}/>Copy</>}</em></button>
-   <button type="button" onClick={()=>void copyText(String(data.amount),'amount')}><span><small>Amount</small><b>{money(data.amount)}</b></span><em>{copiedWhat==='amount'?<><Check size={14}/>Copied</>:<><Copy size={14}/>Copy</>}</em></button>
-  </div>}
-  <ol className="pf-guide"><li className="done"><Check size={13}/>App opened</li><li className={back?'done':'now'}>{back?<Check size={13}/>:<span className="pf-dots"><i/><i/><i/></span>}Pay &amp; tap Done</li><li className={back?'now':''}><span className="pf-num">3</span>Enter UTR &amp; confirm</li></ol>
+  {!data.direct&&!viaQr?<ol className="pf-steps">
+   <li><span className="pf-step-n">1</span><div><b>Copy our UPI ID</b><button type="button" className="pf-copy" onClick={()=>void copyText(data.upiId,'id')}><span><small>UPI ID</small><b>{data.upiId}</b></span><em>{copiedWhat==='id'?<><Check size={14}/>Copied</>:<><Copy size={14}/>Copy</>}</em></button></div></li>
+   <li><span className="pf-step-n">2</span><div><b>Open {app&&app!=='other'?APPS[app].name:'your UPI app'} and pay</b><small>Choose <b>Pay to UPI ID</b>, paste the ID and pay exactly this amount:</small><button type="button" className="pf-copy" onClick={()=>void copyText(String(data.amount),'amount')}><span><small>Amount</small><b>{money(data.amount)}</b></span><em>{copiedWhat==='amount'?<><Check size={14}/>Copied</>:<><Copy size={14}/>Copy</>}</em></button></div></li>
+   <li><span className="pf-step-n">3</span><div><b>Copy the UTR</b><small>On the “payment successful” screen, copy the 12-digit UTR / UPI reference number.</small></div></li>
+   <li><span className="pf-step-n">4</span><div><b>Come back, paste it below and tap “Yes, I’ve paid”</b></div></li>
+  </ol>:<ol className="pf-guide"><li className="done"><Check size={13}/>App opened</li><li className={back?'done':'now'}>{back?<Check size={13}/>:<span className="pf-dots"><i/><i/><i/></span>}Pay &amp; tap Done</li><li className={back?'now':''}><span className="pf-num">3</span>Enter UTR &amp; confirm</li></ol>}
   {utrBox}
   {error&&<p className="error" role="alert">{error}</p>}
   {paidButton}
-  <div className="pf-row">{app&&<button type="button" className="outline" disabled={!!busy} onClick={()=>open(app)}><RotateCcw size={15}/>Open {APPS[app].name} again</button>}<button type="button" className="outline" disabled={!!busy} onClick={()=>{setStep('choose');setBack(false)}}>Another app</button></div>
+  <div className="pf-row">{app&&data.direct&&<button type="button" className="outline" disabled={!!busy} onClick={()=>open(app)}><RotateCcw size={15}/>Open {APPS[app].name} again</button>}<button type="button" className="outline" disabled={!!busy} onClick={()=>{setStep('choose');setBack(false)}}>Another app</button></div>
  </div>;
  else if(step==='review')body=<div className="pf-step pf-result" key="review">
   {online?<div className="pf-badge pf-badge-paid"><span><Check size={30}/></span></div>:<div className="pf-badge pf-badge-review"><span><Clock3 size={30}/></span></div>}
