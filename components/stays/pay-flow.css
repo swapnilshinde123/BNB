@@ -147,3 +147,20 @@
 @keyframes pf-shake{20%,60%{transform:rotate(-10deg)}40%,80%{transform:rotate(10deg)}}
 @keyframes pf-tick{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.pf-sheet,.pf-overlay,.pf-step,.pf-app,.pf-scan,.pf-pill-late,.pf-ring-app:before,.pf-ring-app:after,.pf-badge:before,.pf-badge span,.pf-badge svg,.pf-progress li,.pf-nudge,.pf-dots i{animation:none!important}.pf-scan{display:none}}
+/* Desktop: everything fits on one screen, QR beside its details */
+.pf-qr-info{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+.pf-desktop{padding:20px 26px 22px}
+.pf-desktop .pf-head{padding-bottom:12px;margin-bottom:16px}
+.pf-desktop .pf-body{grid-template-columns:270px 1fr;gap:24px}
+.pf-desktop .pf-summary{padding:14px;gap:12px}
+.pf-desktop .pf-home img{aspect-ratio:1.9}
+.pf-desktop .pf-summary dl{gap:10px;padding-top:12px}
+.pf-desktop .pf-step{gap:12px}
+.pf-desktop .pf-step h2{font-size:20px}
+.pf-desktop .pf-qr-card{flex-direction:row;align-items:center;gap:20px;padding:14px 18px;text-align:left}
+.pf-desktop .pf-qr{padding:8px;flex-shrink:0}
+.pf-desktop .pf-qr-info{align-items:flex-start;gap:10px}
+.pf-desktop .pf-qr-info>p{max-width:none}
+.pf-desktop .pf-utr input{height:50px}
+.pf-desktop .pf-paid{min-height:50px}
+.pf-desktop .pf-cancel{padding:2px 0}

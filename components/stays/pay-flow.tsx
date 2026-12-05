@@ -107,10 +107,10 @@ export function PayFlow({data,onClose,onBookings,onChange}:{data:PayFlowData;onC
  </div>;
 
  const qr=<div className="pf-qr-card">
-  <div className="pf-qr"><QRCodeSVG value={upi} size={desktop?208:176} level="M" marginSize={1} title={`Pay ${money(data.amount)} to ${data.payee}`}/><i className="pf-scan" aria-hidden="true"/><span className="pf-corner tl"/><span className="pf-corner tr"/><span className="pf-corner bl"/><span className="pf-corner br"/></div>
-  <p>Scan with any UPI app. The amount <b>{money(data.amount)}</b> fills in by itself.</p>
+  <div className="pf-qr"><QRCodeSVG value={upi} size={desktop?168:176} level="M" marginSize={1} title={`Pay ${money(data.amount)} to ${data.payee}`}/><i className="pf-scan" aria-hidden="true"/><span className="pf-corner tl"/><span className="pf-corner tr"/><span className="pf-corner bl"/><span className="pf-corner br"/></div>
+  <div className="pf-qr-info"><p>Scan with any UPI app. The amount <b>{money(data.amount)}</b> fills in by itself.</p>
   <div className="pf-qr-apps">{(['phonepe','gpay','paytm'] as AppKey[]).map(k=><AppMark key={k} app={k} size={30}/>)}<span>+ any UPI app</span></div>
-  <button type="button" className="pf-upi-id" onClick={copy}><span>Pay to {data.payee}<b>{data.upiId}</b></span><em>{copied?<><Check size={15}/>Copied</>:<><Copy size={15}/>Copy</>}</em></button>
+  <button type="button" className="pf-upi-id" onClick={copy}><span>Pay to {data.payee}<b>{data.upiId}</b></span><em>{copied?<><Check size={15}/>Copied</>:<><Copy size={15}/>Copy</>}</em></button></div>
  </div>;
 
  const utrBox=<div className={'pf-utr'+(utrOk?' ok':'')}>
