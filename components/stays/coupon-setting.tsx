@@ -11,7 +11,7 @@ import './coupon-setting.css';
 const QUICK=[10,15,20,25,30];
 export function CouponSetting({plan,basePrice,busy,onSave}:{plan:RatePlan;basePrice:number;busy:boolean;onSave:(next:RatePlan)=>Promise<boolean>}){
  const on=plan.firstStayEnabled!==false&&(plan.firstStayPercent??20)>0,percent=plan.firstStayPercent||20;
- const [open,setOpen]=useState(false),[draftOn,setDraftOn]=useState(on),[draft,setDraft]=useState(percent),[title,setTitle]=useState(plan.firstStayTitle||''),[message,setMessage]=useState(plan.firstStayMessage||''),[preview,setPreview]=useState(false);
+ const [open,setOpen]=useState(false),[draftOn,setDraftOn]=useState(on),[draft,setDraft]=useState(percent),[title,setTitle]=useState(plan.firstStayTitle||''),[message,setMessage]=useState(plan.firstStayMessage||''),[preview,setPreview]=useState(false),[name,setName]=useState(plan.firstStayName||'');
  const shown=offerWords(draft,title,message);
  const example=(p:number)=>{const nights=2,subtotal=basePrice*nights,off=Math.round(subtotal*p/100),after=subtotal-off,gst=Math.round(after*0.05);return {nights,subtotal,off,after,gst,total:after+gst,full:subtotal+Math.round(subtotal*0.05)}};
  const now=example(percent),ex=example(draftOn?draft:0);
@@ -19,15 +19,16 @@ export function CouponSetting({plan,basePrice,busy,onSave}:{plan:RatePlan;basePr
  return <div className="coupon-card">
   <div className="coupon-card-top">
    <span className="coupon-icon"><TicketPercent size={20}/></span>
-   <div><b>First-stay coupon</b><small>{on?`${percent}% off a guest’s first Gomzo booking`:'Off: guests pay the full price'}</small></div>
-   <button type="button" role="switch" aria-checked={on} aria-label="First-stay coupon on or off" className={'coupon-switch'+(on?' on':'')} disabled={busy} onClick={toggle}><i/></button>
+   <div><b>{plan.firstStayName||'First-stay coupon'}</b><small>{on?`${percent}% off a guest’s first Gomzo booking`:'Off: guests pay the full price'}</small></div>
+   <button type="button" role="switch" aria-checked={on} aria-label={`${plan.firstStayName||'First-stay coupon'} on or off`} className={'coupon-switch'+(on?' on':'')} disabled={busy} onClick={toggle}><i/></button>
   </div>
   {on&&<p className="coupon-example">At {money(basePrice)} a night, 2 nights cost <s>{money(now.full)}</s> <b>{money(now.total)}</b> with GST.</p>}
-  <Dialog.Root open={open} onOpenChange={o=>{setOpen(o);if(o){setDraftOn(on);setDraft(percent);setTitle(plan.firstStayTitle||'');setMessage(plan.firstStayMessage||'')}}}>
+  <Dialog.Root open={open} onOpenChange={o=>{setOpen(o);if(o){setDraftOn(on);setDraft(percent);setName(plan.firstStayName||'');setTitle(plan.firstStayTitle||'');setMessage(plan.firstStayMessage||'')}}}>
    <div className="coupon-buttons"><Dialog.Trigger asChild><button type="button" className="outline coupon-edit"><Pencil size={15}/>Edit coupon</button></Dialog.Trigger>{on&&<button type="button" className="outline coupon-edit" onClick={()=>{setDraft(percent);setTitle(plan.firstStayTitle||'');setMessage(plan.firstStayMessage||'');setPreview(true)}}><Eye size={15}/>View popup</button>}</div>
    <Dialog.Portal><Dialog.Overlay className="coupon-overlay"/><Dialog.Content className="coupon-dialog" aria-describedby={undefined} onInteractOutside={e=>{if(preview)e.preventDefault()}} onEscapeKeyDown={e=>{if(preview){e.preventDefault();setPreview(false)}}}>
     <Dialog.Close className="coupon-x" aria-label="Close"><X size={18}/></Dialog.Close>
-    <Dialog.Title>First-stay coupon</Dialog.Title>
+    <Dialog.Title>Edit coupon</Dialog.Title>
+    <div className="coupon-text"><label>Coupon name<input value={name} maxLength={80} placeholder="First-stay coupon" onChange={e=>setName(e.target.value)}/></label><small>This name appears on your coupon card. Guest popup text can be set below.</small></div>
     <p className="coupon-lead">Guests booking with Gomzo for the first time get this discount on the nightly price.</p>
     <div className="coupon-row"><span><b>Coupon</b><small>{draftOn?'On':'Off'}</small></span><button type="button" role="switch" aria-checked={draftOn} aria-label="Coupon on or off" className={'coupon-switch'+(draftOn?' on':'')} onClick={()=>setDraftOn(v=>!v)}><i/></button></div>
     <fieldset className="coupon-percent" disabled={!draftOn}>
@@ -50,7 +51,7 @@ export function CouponSetting({plan,basePrice,busy,onSave}:{plan:RatePlan;basePr
      <div className="total"><span>Total</span><span>{money(ex.total)}</span></div>
      {draftOn&&<small>Guest saves {money(ex.full-ex.total)} on this stay.</small>}
     </div>
-    <div className="coupon-actions"><Dialog.Close asChild><button type="button" className="outline">Cancel</button></Dialog.Close><button type="button" className="primary" disabled={busy} onClick={async()=>{if(await onSave({...plan,firstStayEnabled:draftOn,firstStayPercent:draft,firstStayTitle:title.trim()||undefined,firstStayMessage:message.trim()||undefined}))setOpen(false)}}>{busy?'Saving…':'Save coupon'}</button></div>
+    <div className="coupon-actions"><Dialog.Close asChild><button type="button" className="outline">Cancel</button></Dialog.Close><button type="button" className="primary" disabled={busy} onClick={async()=>{if(await onSave({...plan,firstStayEnabled:draftOn,firstStayPercent:draft,firstStayName:name.trim()||undefined,firstStayTitle:title.trim()||undefined,firstStayMessage:message.trim()||undefined}))setOpen(false)}}>{busy?'Saving…':'Save coupon'}</button></div>
    </Dialog.Content></Dialog.Portal>
   </Dialog.Root>
   {preview&&<OfferPopup preview percent={draft} homeId="preview" title={title} message={message} onClose={()=>setPreview(false)}/>}
