@@ -2,6 +2,7 @@
 import {useEffect,useMemo,useState} from 'react';
 import {Tv,Wifi,ListChecks,Palette,Plus,Trash2,Save,MonitorSmartphone,UserRound,ExternalLink,Download} from 'lucide-react';
 import {FancySelect} from './controls';
+import {Pager,pageOf} from './pager';
 import {QRCodeSVG} from 'qrcode.react';
 import {FluidPreview} from './tv-welcome';
 import {AirbnbSync} from './tv-airbnb-sync';
@@ -17,13 +18,14 @@ const lines=(v:string)=>v.split('\n').map(x=>x.trim()).filter(Boolean);
 
 // Host section: set up the welcome screen that runs on the TV in each home, preview it, and connect TVs by code.
 export function TvStudio({homes}:{homes:{id:string;name:string;area:string}[]}){
+ const [stayPage,setStayPage]=useState(1);
  const [property,setProperty]=useState(homes[0]?.id||''),[settings,setSettings]=useState<TvSettings|null>(null),[preview,setPreview]=useState<ScreenPayload|null>(null),[devices,setDevices]=useState<Device[]>([]),[stays,setStays]=useState<Stay[]>([]);
  const [rules,setRules]=useState(''),[steps,setSteps]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[code,setCode]=useState(''),[tvName,setTvName]=useState('Living room TV'),[names,setNames]=useState<Record<string,string>>({});
  const [brand,setBrand]=useState(''),[model,setModel]=useState('');const brandInfo=TV_BRANDS.find(b=>b.id===brand),modelInfo=brandInfo?.models.find(m=>m.id===model),guide=modelInfo?TV_GUIDES[modelInfo.platform]:null,apk=apkFor(modelInfo?.platform);
  useEffect(()=>{if(modelInfo)setTvName(brandInfo!.name.split(' /')[0]+' TV')},[model]);
  useEffect(()=>{if(!property&&homes[0])setProperty(homes[0].id)},[homes,property]);
  async function load(id:string){setError('');setNotice('');setSettings(null);try{const r=await fetch('/api/tv?property='+encodeURIComponent(id),{cache:'no-store'}),d:any=await r.json();if(!r.ok)throw Error(d.error);setSettings(d.settings);setRules(d.settings.houseRules.join('\n'));setSteps(d.settings.checkoutSteps.join('\n'));setPreview(d.preview);setDevices(d.devices);setStays(d.stays);setNames({})}catch(e){setError(e instanceof Error?e.message:'Could not load the TV screen.')}}
- useEffect(()=>{if(property)void load(property)},[property]);
+ useEffect(()=>{setStayPage(1);if(property)void load(property)},[property]);
  const draft=useMemo<TvSettings|null>(()=>settings&&{...settings,houseRules:lines(rules),checkoutSteps:lines(steps)},[settings,rules,steps]);
  // The preview reflects unsaved edits straight away.
  const live=useMemo<ScreenPayload|null>(()=>{if(!preview||!draft)return preview;return {...preview,property:{...preview.property,tagline:draft.tagline,checkInTime:draft.checkInTime,checkOutTime:draft.checkOutTime,hostName:draft.hostName,hostWhatsapp:draft.hostWhatsapp||preview.property.hostWhatsapp,quietHours:draft.quietHours,houseRules:draft.houseRules,checkoutSteps:draft.checkoutSteps,colorSet:draft.colorSet,layout:draft.layout},wifi:draft.wifiSsid?{ssid:draft.wifiSsid,password:draft.wifiSecurity==='nopass'?'':draft.wifiPassword,qr:`WIFI:T:${draft.wifiSecurity};S:${draft.wifiSsid};P:${draft.wifiPassword};;`}:null,weather:draft.showWeather?preview.weather:null}},[preview,draft]);
@@ -56,13 +58,6 @@ export function TvStudio({homes}:{homes:{id:string;name:string;area:string}[]}){
     <button className="primary" disabled={busy} onClick={save}><Save size={17}/>{busy?'Saving…':'Save TV screen'}</button>
    </section>
    <div className="tv-side">
-    <section className="panel tv-app"><h3><Download size={18}/>Set up the TV in this home</h3><p className="muted">Easiest: on the TV’s browser open <b>gomzo.co/tv-app</b>. It recognises the TV and shows the right download. Or choose the TV here:</p>
-     <div className="tv-row"><label>TV brand<FancySelect aria-label="TV brand" menuClassName="host-admin-select-menu" value={brand} onChange={e=>{setBrand(e.target.value);const b=TV_BRANDS.find(x=>x.id===e.target.value);setModel(b?.models[0]?.id||'')}}><option value="">Choose brand</option>{TV_BRANDS.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</FancySelect></label>{brandInfo&&<label>Model / type<FancySelect aria-label="TV model" menuClassName="host-admin-select-menu" value={model} onChange={e=>setModel(e.target.value)}>{brandInfo.models.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</FancySelect></label>}</div>
-     {guide&&modelInfo&&<div className="tv-guide"><div className={'tv-guide-badge '+(guide.app?'app':'web')}>{guide.app?'Gomzo TV app works on this TV · '+MIN_ANDROID:modelInfo.platform==='unsupported'?'Needs a streaming stick':'Browser only: this TV cannot install Android apps'}</div><h4>{guide.title}</h4>
-      {guide.app&&<div className="tv-app-row"><QRCodeSVG value={apk.url} size={96} level="M"/><div><b>Download address for the TV</b><code>{apk.short}</code><a className="primary tv-download" href={apk.url} download onClick={()=>setTvName(brandInfo!.name+' TV')}><Download size={16}/>{modelInfo.platform==='aosp'?'Download Gomzo TV app (AOSP)':'Download Gomzo TV app'}</a><small>Or copy the APK to a pen drive and open it on the TV.</small></div></div>}
-      <ol className="tv-steps">{guide.steps.map(x=><li key={x}>{x}</li>)}</ol>
-      <h4>Screensaver</h4><ul className="tv-steps">{guide.screensaver.map(x=><li key={x}>{x}</li>)}</ul>{guide.note&&<p className="muted tv-tip">{guide.note}</p>}</div>}
-    </section>
     <section className="panel"><h3><Tv size={18}/>Connect a TV</h3><ol className="tv-steps"><li>Open the <b>Gomzo TV</b> app, or go to <b>www.gomzo.co/tv</b> in the TV browser</li><li>A 6-letter code appears on the TV</li><li>Type it here and press Connect</li></ol>
      <div className="tv-row"><label>Code on the TV<input value={code} maxLength={7} placeholder="ABC234" className="tv-code" onChange={e=>setCode(e.target.value.toUpperCase())}/></label><label>TV name<input value={tvName} maxLength={40} onChange={e=>setTvName(e.target.value)}/></label></div>
      <button className="primary" disabled={busy||code.replace(/\W/g,'').length!==6} onClick={pair}><Plus size={17}/>Connect TV</button>
@@ -70,7 +65,7 @@ export function TvStudio({homes}:{homes:{id:string;name:string;area:string}[]}){
      {devices.length>0&&<ul className="tv-devices">{devices.map(d=><li key={d.id}><Tv size={18}/><span><b>{d.name}</b><small className={d.last_seen_at&&Date.now()-d.last_seen_at<180000?'on':''}>{ago(d.last_seen_at)}</small></span><button className="text-button" disabled={busy} aria-label={'Disconnect '+d.name} onClick={()=>remove(d.id)}><Trash2 size={16}/></button></li>)}</ul>}
     </section>
     <section className="panel"><h3><UserRound size={18}/>Guest names & stays</h3><p className="muted">Gomzo bookings show the guest’s name on their own. For Airbnb, turn on the automatic sync below, or type a first name here.</p>
-     {stays.length?<ul className="tv-stays">{stays.map(s=><li key={s.checkIn+s.source+(s.blocked?'b':'')} className={s.blocked&&!s.guestName?'blocked':''}><span><b>{fmt(s.checkIn)} → {fmt(s.checkOut)}</b><small>{s.blocked?`${s.source==='airbnb'?'Airbnb':s.source} · marked not available${s.guestName?'':'. Add a name if a guest is staying'}`:s.source==='airbnb'?'Airbnb':s.source}</small></span>{s.source==='Gomzo'||s.source==='Direct'?<em>{s.guestName}</em>:<span className="tv-name"><input aria-label={'Guest name for '+fmt(s.checkIn)} placeholder="First name" maxLength={40} value={names[s.checkIn]??s.guestName??''} onChange={e=>setNames(n=>({...n,[s.checkIn]:e.target.value}))}/><button className="outline" disabled={busy||(names[s.checkIn]??s.guestName??'')===(s.guestName??'')} onClick={()=>saveName(s)}>Save</button></span>}</li>)}</ul>:<p className="muted">No upcoming stays.</p>}
+     {stays.length?<><ul className="tv-stays">{pageOf(stays,stayPage,5).items.map(s=><li key={s.checkIn+s.source+(s.blocked?'b':'')} className={s.blocked&&!s.guestName?'blocked':''}><span><b>{fmt(s.checkIn)} → {fmt(s.checkOut)}</b><small>{s.blocked?`${s.source==='airbnb'?'Airbnb':s.source} · marked not available${s.guestName?'':'. Add a name if a guest is staying'}`:s.source==='airbnb'?'Airbnb':s.source}</small></span>{s.source==='Gomzo'||s.source==='Direct'?<em>{s.guestName}</em>:<span className="tv-name"><input aria-label={'Guest name for '+fmt(s.checkIn)} placeholder="First name" maxLength={40} value={names[s.checkIn]??s.guestName??''} onChange={e=>setNames(n=>({...n,[s.checkIn]:e.target.value}))}/><button className="outline" disabled={busy||(names[s.checkIn]??s.guestName??'')===(s.guestName??'')} onClick={()=>saveName(s)}>Save</button></span>}</li>)}</ul><Pager page={pageOf(stays,stayPage,5).page} pages={pageOf(stays,stayPage,5).pages} total={stays.length} size={5} label="stays" onPage={setStayPage}/></>:<p className="muted">No upcoming stays.</p>}
     </section>
     <AirbnbSync/>
    </div>

@@ -31,3 +31,9 @@ test('analytics: Gomzo and platform bookings, awaiting, cancellations and abando
  assert.equal(s.bars.reduce((n,x)=>n+x.total,0),3);
  const rejected=A.dashboardAnalytics([b('9','rejected','2026-12-05',{resolution_reason:'.C'})],[],{kind:'month',months:['2026-12']});assert.equal(rejected.total,0);assert.equal(rejected.rejected,1);assert.equal(rejected.bars.reduce((n,x)=>n+x.total,0),0);
 });
+test('pages: slices and clamps',async()=>{
+ const src=readFileSync(new URL('../components/stays/pager.tsx',import.meta.url),'utf8').replace(/^import .*$/gm,'');
+ const m=await import('data:text/javascript;base64,'+Buffer.from(ts.transpile(src.split('/** Page numbers')[0],{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext})).toString('base64'));
+ const xs=Array.from({length:23},(_,i)=>i+1);
+ assert.deepEqual(m.pageOf(xs,1,10).items,[1,2,3,4,5,6,7,8,9,10]);assert.equal(m.pageOf(xs,3,10).items.length,3);assert.equal(m.pageOf(xs,9,10).page,3);assert.equal(m.pageOf([],1,5).pages,1);
+});
