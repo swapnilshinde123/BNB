@@ -80,3 +80,13 @@
 .availability-day.confirmed{background:#ffe3cc;border-color:#f4b585}
 .availability-day.confirmed small,.availability-day.confirmed .stay-who{color:#b0501c}
 .availability-legend .booked-dot{background:#f4a46a!important}
+
+/* One stay = one band: the bridge across the grid gap matches the host calendar's gap at each width,
+   so no seam shows between the nights, and the first night's label runs across the whole stay. */
+.host-layout .availability-panel .availability-dates .availability-day.join-left::before{left:-13px;width:14px}
+@media(max-width:1050px){.host-layout .availability-panel .availability-dates .availability-day.join-left::before{left:-9px;width:10px}}
+@media(max-width:760px){.host-layout .availability-panel .availability-dates .availability-day.join-left::before{left:-7px;width:8px}}
+.availability-dates .availability-day.join-right:not(.join-left){overflow:visible;z-index:2}
+.availability-dates .availability-day.join-right:not(.join-left)>small{overflow:visible}
+.availability-dates .availability-day.join-right:not(.join-left) .stay-who{width:max-content;max-width:calc(var(--stay-span,1) * 100% + (var(--stay-span,1) - 1) * 20px);overflow:hidden;text-overflow:ellipsis}
+.availability-dates .availability-day.join-left>small{visibility:hidden}
