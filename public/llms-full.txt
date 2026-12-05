@@ -1,9 +1,8 @@
-# Gomzo
+# GOMZO
+> Stay a Little. Live a Lot.
 > Official website: [https://www.gomzo.co/](https://www.gomzo.co/) — Discover welcoming homestays and short stays across cities, with host-reviewed booking requests.
 
 ## About Gomzo
-
-Gomzo is a multi-city accommodation discovery and booking-request platform in India. Available homes vary by city; consult published listings for current locations and availability.
 
 Gomzo is a multi-city accommodation discovery and booking-request platform for travellers, families and work trips. Guests can explore published homes, compare details and request dates; hosts review requests, and a stay is confirmed after payment verification. Live listings vary by city. The platform supports company hosts whose property submissions require Super Admin approval before publication.
 

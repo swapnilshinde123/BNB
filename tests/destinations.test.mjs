@@ -18,6 +18,6 @@ test('only cities and areas with live homes appear, Pune areas use their landing
  assert.ok(labels.includes('1 BHK short stays in Pune'));assert.ok(labels.includes('Design-led homestays in Pune'));assert.ok(!labels.includes('Studio apartments in Pune'));
  assert.equal(g[0].all,'/stays/pune');
  assert.deepEqual(g[1].links,[{label:'Homestays in Anjuna',href:'/s/Anjuna--Goa--Goa/homes',count:1}]);
- assert.equal(g[1].all,'/s/Goa--Goa/homes');
+ assert.equal(g[1].all,'/stays/goa-goa');
 });
 test('no live homes means no directory',()=>{assert.deepEqual(destinationGroups([]),[])});

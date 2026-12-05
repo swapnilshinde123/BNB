@@ -1,3 +1,4 @@
+import {propertyPath} from '@/lib/seo-paths';
 import {stayCategoryContent} from '@/lib/stay-category-content';
 import {origin,jsonLd} from '@/lib/seo';
 import {countLabel} from '@/lib/count-label';
@@ -6,7 +7,7 @@ import {destinationGroups} from '@/lib/destinations';
 import {notFound} from 'next/navigation';
 import {SeoPage,Answer} from '@/components/stays/seo-page';
 import {pageMetadata,areaPath} from '@/lib/seo';
-import {seoHomes,propertySlug,areaPages,matchingHomes} from '@/lib/seo-inventory';
+import {seoHomes,areaPages,matchingHomes} from '@/lib/seo-inventory';
 import {money} from '@/lib/properties';
 import {absolutePhotoUrl} from '@/lib/photo-url';
 import {photoUrl,photoAlt} from '@/lib/photo-url';
@@ -20,14 +21,14 @@ export async function staysMetadata(slug:string){
  const g=areaPages[slug],from=fromPrice(homes),what=g.area?`a host-confirmed ${homes.length===1?homes[0].type.toLowerCase()==='studio'?'studio':homes[0].type+' apartment':'homestay or apartment'} in ${g.area}, Pune`:`a ${typeNoun[slug]||'stay'} in Pune for a night or longer`;
  return pageMetadata((g.area?`Homestays & Short Stay Apartments in ${g.area}, Pune`:`${g.title} · Book by the Night`)+' | Gomzo',`Book ${what} from ${from}/night. Exact total before you book; free cancellation until 24 hours before check-in.`,areaPath(slug),homes[0]?{url:absolutePhotoUrl(homes[0],0,1200,origin),alt:(g.area?`Homestays in ${g.area}, Pune`:g.title)+' on Gomzo'}:undefined)}
 export async function StaysPage({slug}:{slug:string}){
- const all=(await seoHomes()).filter(p=>(p.city||'Pune').trim().toLowerCase()==='pune'),homes=slug==='pune'?all:matchingHomes(all,slug);if(slug!=='pune'&&!homes.length)notFound();
+ const all=(await seoHomes()).filter(p=>(p.city||'Pune').trim().toLowerCase()==='pune'),homes=slug==='pune'?all:matchingHomes(all,slug);if(!homes.length)notFound();
  const title=slug==='pune'?'Homestays & short stay apartments in Pune':areaPages[slug].title;
  const place=slug==='pune'?'Pune':areaPages[slug].area||areaPages[slug].title;
  const g=slug==='pune'?puneGuide:areaGuides[slug];
  const areas=Object.keys(areaPages).filter(key=>areaPages[key].area&&matchingHomes(all,key).length);
- return <SeoPage collection title={title} description={`${countLabel(homes.length,'home')} ${slug==='pune'?'in Pune':areaPages[slug].area?`in ${areaPages[slug].area}, Pune`:'available'}. Pick a home, choose your dates and send a booking request; your host reviews it before payment and confirmation.`} path={slug==='pune'?'/stays/pune':areaPath(slug)} crumbs={slug==='pune'?[]:[{name:'Stays in Pune',path:'/stays/pune'}]}>
+ return <SeoPage collection mainEntity={origin+(slug==='pune'?'/stays/pune':areaPath(slug))+'#homes'} title={title} description={`${countLabel(homes.length,'home')} ${slug==='pune'?'in Pune':areaPages[slug].area?`in ${areaPages[slug].area}, Pune`:'available'}. Pick a home, choose your dates and send a booking request; your host reviews it before payment and confirmation.`} path={slug==='pune'?'/stays/pune':areaPath(slug)} crumbs={slug==='pune'?[]:[{name:'Stays in Pune',path:'/stays/pune'}]}>
   <nav aria-label="Pune neighbourhoods" className="sp-chips"><a href="/stays/pune" className={slug==='pune'?'active':''}>All of Pune</a>{areas.map(key=><a key={key} href={areaPath(key)} className={key===slug?'active':''}>{areaPages[key].area}</a>)}</nav>
-  {homes.length?<section aria-label={'Homes in '+place}><ul className="sp-homes">{homes.map(p=><li key={p.id} className="sp-home"><a href={'/stays/pune/'+propertySlug(p)}><div className="sp-home-img"><img src={photoUrl(p,0,700)} alt={photoAlt(p,0)} width={700} height={625} loading="lazy"/><span className="sp-home-tag">{p.area}</span></div><div className="sp-home-top"><b>{p.type} in {p.area}</b><span>★ {p.rating}{p.reviews?` (${p.reviews})`:''}</span></div><div className="sp-home-sub">{p.name}</div><div className="sp-home-sub">{countLabel(p.beds,'bedroom')} · up to {countLabel(p.guests,'guest')}</div></a><div className="sp-home-foot"><div><b>{money(p.price)}</b> / night</div><a href={'/stays/pune/'+propertySlug(p)}>About this home →</a></div></li>)}</ul><p><a href="/guides/where-to-stay-in-pune">Read the full guide: where to stay in Pune</a></p></section>:<Answer question="Where can I see the current collection?">Open <a href="/">Explore stays</a> for the current collection. Confirm the property details and available dates with the host before making travel plans.</Answer>}
+  {homes.length?<section aria-label={'Homes in '+place}><ul className="sp-homes">{homes.map(p=><li key={p.id} className="sp-home"><a href={propertyPath(p)}><div className="sp-home-img"><img src={photoUrl(p,0,700)} alt={photoAlt(p,0)} width={700} height={625} loading="lazy"/><span className="sp-home-tag">{p.area}</span></div><div className="sp-home-top"><b>{p.type} in {p.area}</b><span>★ {p.rating}{p.reviews?` (${p.reviews})`:''}</span></div><div className="sp-home-sub">{p.name}</div><div className="sp-home-sub">{countLabel(p.beds,'bedroom')} · up to {countLabel(p.guests,'guest')}</div></a><div className="sp-home-foot"><div><b>{money(p.price)}</b> / night</div><a href={propertyPath(p)}>About this home →</a></div></li>)}</ul><p><a href="/guides/where-to-stay-in-pune">Read the full guide: where to stay in Pune</a></p></section>:<Answer question="Where can I see the current collection?">Open <a href="/">Explore stays</a> for the current collection. Confirm the property details and available dates with the host before making travel plans.</Answer>}
   <p className="sp-note">Prices are base nightly rates. Date-specific rates and 5% GST are shown before you request.</p>
   <h2 className="sp-section-title">Good to know about <em>{place}</em></h2>{g&&<><Answer question={slug==='pune'?'Where to stay in Pune':`Staying in ${place}`}>{g.intro}</Answer><Answer question={(g.travelQuestion||"Getting around")+" (approximate travel times)"}>{g.gettingAround}</Answer><Answer question={`Who ${place} suits best`}>{g.goodFor}</Answer><Answer question="Close by">{g.nearby.join(' · ')}</Answer></>}
   {slug==='pune'&&homes.length>0&&<>
@@ -40,6 +41,6 @@ export async function StaysPage({slug}:{slug:string}){
   <Answer question="How do I choose a Pune stay?">{stayCategoryContent[slug]?.choose||'Start with the neighbourhood, your dates and the number of guests. Check the home’s listed amenities, capacity and date-specific quote. Ask the host about special requirements, arrival arrangements and cancellation conditions before paying.'}</Answer>
   <Answer question="What happens after I request?">A request is pending until reviewed. If the host accepts, payment is pending; the stay becomes confirmed after the host verifies payment. Learn more about <a href="/how-it-works">how booking works</a>.</Answer>
   <a className="sp-btn dark" href="/">Explore current stays</a>
-  {homes.length>0&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLd({'@context':'https://schema.org','@type':'ItemList','@id':origin+(slug==='pune'?'/stays/pune':areaPath(slug))+'#homes',name:title,numberOfItems:homes.length,itemListElement:homes.map((p,i)=>({'@type':'ListItem',position:i+1,name:p.name,url:origin+'/stays/pune/'+propertySlug(p)}))})}}/>}
+  {homes.length>0&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLd({'@context':'https://schema.org','@type':'ItemList','@id':origin+(slug==='pune'?'/stays/pune':areaPath(slug))+'#homes',name:title,numberOfItems:homes.length,itemListElement:homes.map((p,i)=>({'@type':'ListItem',position:i+1,name:p.name,url:origin+propertyPath(p)}))})}}/>}
   <DestinationDirectory groups={destinationGroups(all)}/>
  </SeoPage>}

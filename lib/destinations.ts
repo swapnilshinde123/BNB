@@ -1,3 +1,4 @@
+import {cityPath} from './seo-paths';
 import {areaPages} from './seo';
 import {cityOf,stateOf,cityKey,areaKey,searchPath} from './location';
 // Footer destination directory, built only from live homes: a city tab appears as soon as a home is
@@ -22,6 +23,6 @@ export function destinationGroups(homes:Home[]):Destination[]{
   }
   // Pune also has curated stay-type pages; list only those with at least one live home.
   if(isPune(city))for(const [slug,g] of Object.entries(areaPages)){if(g.area)continue;const count=homes.filter(h=>(!g.type||h.type===g.type)&&(!g.category||h.category===g.category)).length;if(count)links.push({label:g.title,href:'/stays/pune/'+slug,count})}
-  return {city,state,count:homes.length,links,all:isPune(city)?'/stays/pune':searchPath(cityKey(city,state))};
+  return {city,state,count:homes.length,links,all:cityPath({area:'',city,state})};
  }).sort((a,b)=>b.count-a.count||a.city.localeCompare(b.city));
 }

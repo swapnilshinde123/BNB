@@ -1,5 +1,8 @@
+import {brand} from '@/lib/brand';
+import {propertyPath,cityCollections} from '@/lib/seo-paths';
+import {cityOf} from '@/lib/location';
 import {origin,areaPages,areaPath} from '@/lib/seo';
-import {seoHomes,propertySlug,matchingHomes} from '@/lib/seo-inventory';
+import {seoHomes,matchingHomes} from '@/lib/seo-inventory';
 import {money} from '@/lib/properties';
 import {countLabel} from '@/lib/count-label';
 import {POLICY_TEXT} from '@/lib/cancellation';
@@ -9,17 +12,20 @@ const link=(name:string,path:string,note:string)=>`- [${name}](${origin}${path})
 export async function GET(){
  let homes:Awaited<ReturnType<typeof seoHomes>>=[];try{homes=await seoHomes()}catch{}
  const areas=Object.entries(areaPages).map(([slug,g])=>({slug,g,list:matchingHomes(homes,slug)})).filter(a=>a.list.length);
- const body=`# Gomzo
-> Official website: [${origin}/](${origin}/) — Homestays, private apartments and short stays, starting with a host-confirmed collection in Pune, India.
+ const body=`# ${brand.name}
+> ${brand.tagline} Official website: [${origin}/](${origin}/) — ${brand.description} Available locations come from the published collection in India.
 
-## About Gomzo
+## About ${brand.name}
 Gomzo is an online accommodation discovery and booking platform for travellers, families and work trips. Guests browse published homes, see the exact total for their dates (nightly price plus 5% GST), add guest details and ID, and book. A real host reviews and confirms every stay. Payment is by UPI. Available cities and homes depend on the current published collection.
 
 ## Homes
-${homes.length?homes.map(p=>link(`${p.name}, ${p.area}`,'/stays/pune/'+propertySlug(p),`${p.type||'Home'} in ${p.area}, Pune for up to ${countLabel(p.guests,'guest')}, from ${money(p.price)}/night plus GST.`)).join('\n'):'- See the live collection on the home page.'}
+${homes.length?homes.map(p=>link(`${p.name}, ${p.area}`,propertyPath(p),`${p.type||'Home'} in ${p.area}, ${cityOf(p)} for up to ${countLabel(p.guests,'guest')}, from ${money(p.price)}/night plus GST.`)).join('\n'):'- See the live collection on the home page.'}
+
+## Published cities
+${cityCollections(homes).map(g=>link(g.city+', '+g.state,g.path,countLabel(g.homes.length,'published home'))).join('\n')}
 
 ## Pune areas and collections
-${[link('All Pune stays','/stays/pune','Every published home in Pune.'),...areas.map(a=>link(a.g.title,areaPath(a.slug),countLabel(a.list.length,'home')+' on Gomzo.'))].join('\n')}
+${[...(homes.some(p=>cityOf(p).toLowerCase()==='pune')?[link('All Pune stays','/stays/pune','Every published home in Pune.')]:[]),...areas.map(a=>link(a.g.title,areaPath(a.slug),countLabel(a.list.length,'home')+' on Gomzo.'))].join('\n')}
 
 ## Guides and help
 ${[link('Where to stay in Pune','/guides/where-to-stay-in-pune','Neighbourhood guide for short stays.'),link('How booking works','/how-it-works','Booking, host review, payment and confirmation.'),link('Booking FAQs','/faq','Dates, guests, ID, prices, coupons and cancellations.'),link('About Gomzo','/about','The platform, guests and hosts.'),link('List your property','/list-your-property','Host enquiry.'),link('Host plan','/host-plan','Hosting terms and fees.'),link('Contact Gomzo','/contact','Booking and hosting help.'),link('Privacy','/privacy','Personal data information.'),link('Sitemap','/sitemap.xml','Every public URL.'),link('Full information','/llms-full.txt','More detail on booking and pricing.')].join('\n')}
