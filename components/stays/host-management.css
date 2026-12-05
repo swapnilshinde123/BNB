@@ -267,3 +267,6 @@
 @media(max-width:760px){.host-layout .performance-stats.dash-stats,.performance-stats.dash-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.performance-stats.dash-stats .dash-value{grid-column:1/-1}}
 .host-site-switch{white-space:nowrap;justify-content:center;font-size:13px;padding:11px 12px}
 .host-site-switch>span{overflow:hidden;text-overflow:ellipsis}
+.performance-stat .dash-split{display:flex;align-items:stretch;justify-content:flex-start;gap:3px;font-size:0}
+.performance-stat .dash-split>span{display:block;align-self:stretch;height:100%;flex-basis:0;min-width:6px}
+.performance-stat .dash-split>span:first-child{border-radius:99px 0 0 99px}.performance-stat .dash-split>span:last-child{border-radius:0 99px 99px 0}.performance-stat .dash-split>span:only-child{border-radius:99px}

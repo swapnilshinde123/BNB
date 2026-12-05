@@ -88,6 +88,7 @@
  .booking-list .booking-card-content>div:first-child>*{grid-column:1}
  .booking-list .booking-card-content>div:first-child>.booking-actions{grid-column:2;grid-row:1 / span 6;align-self:center;flex-wrap:nowrap;margin-top:0}
  .booking-list .booking-card-content>div:first-child>.badge{justify-self:start}
- .booking-list .booking-card-content>div:first-child>.booking-actions{justify-self:end}
+ .booking-list .booking-card-content>div:first-child>.booking-actions{justify-self:end;flex-direction:column;align-items:stretch;width:220px;gap:8px}
+ .booking-list .booking-card-content>div:first-child>.booking-actions>*{width:100%;justify-content:flex-start}
  .booking-list .booking-card-content:has(>div:only-child){grid-template-columns:minmax(0,1fr)}
 }
