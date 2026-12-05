@@ -22,7 +22,7 @@ Gomzo is a multi-city accommodation discovery and booking-request platform for t
 - **What services does Gomzo offer?**
   Gomzo offers a searchable collection of published accommodation, property details, date and guest selection, booking requests, and booking-status updates. Hosts can manage listings and availability. The cities and homes available at a given time are shown in the live collection and may change.
 - **How can customers get started with Gomzo?**
-  Visit Gomzo, browse the published stays, choose a property and dates, and review the quote and property details. Sign in to submit a booking request. The host reviews it; after acceptance, follow the payment instructions. The host confirms the stay after verifying payment.
+  Visit Gomzo, browse the published stays, choose a property and dates, and review the quote and property details. Sign in, add guest details and ID, and send the booking. Payment is by UPI: some homes take it right after you review the booking, others show the payment steps in My bookings once the host accepts. The host confirms the stay after verifying payment.
 
 ## Locations and accommodation
 Gomzo is intended to serve guests and hosts across cities. The live collection shows which homes are currently published and bookable; do not assume every city has available inventory. The project includes a city-specific Pune guide and neighbourhood references for Koregaon Park, Viman Nagar, Kalyani Nagar, Baner, Wakad and Hinjewadi. These are location details for that city, not a limit on Gomzo's intended service area. Consult the live sitemap and property pages for currently published locations.
@@ -33,11 +33,11 @@ Rates depend on the selected property and dates. Weekend, festival and manual da
 ## Booking process and policies
 1. Browse the currently published collection and review the property's details and notices.
 2. Select dates and guest count; check amenities, capacity and the date-specific quote.
-3. Sign in and provide requested contact details to send a booking request. No upfront payment is required to submit a request.
-4. Wait for host review. Acceptance moves a request to payment pending; acceptance alone is not confirmation.
-5. Follow the payment instructions in My bookings. The host verifies payment before confirming the stay.
+3. Sign in, provide contact details and guest ID, and send the booking. Coupons for the home (first stay, weekend, festival) come off only when you tap Apply; one coupon per booking.
+4. Pay by UPI when the booking shows the payment step (straight away for some homes, after host acceptance for others), then enter the UTR.
+5. The host verifies payment and confirms the stay. Track the status in My bookings.
 
-Standard listed check-in is 12:00 noon and check-out is 10:00 AM. Confirm any exception or arrival arrangement with the host. An unreviewed pending request can be cancelled through My bookings. For accepted or confirmed bookings, contact the host about cancellation and refund conditions. Gomzo does not publish a universal refund promise.
+Standard listed check-in is 12:00 noon and check-out is 10:00 AM. Confirm any exception or arrival arrangement with the host. Cancellation policy: free cancellation until 24 hours before check-in (12 PM the day before) with a full refund; after that, the booking can't be cancelled or refunded. Cancel from My bookings.
 
 ## Contact
 - Email: [customer@gomzo.co](mailto:customer@gomzo.co)

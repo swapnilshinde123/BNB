@@ -22,7 +22,7 @@ const faqs:[string,string][]=[
  ['Is Koregaon Park a good area to stay in Pune?','Yes, if you want to be close to cafés, restaurants and green, tree-lined lanes. It is about 6–8 km from the airport and around 4 km from Pune railway station. It can be busier and pricier than the outer neighbourhoods.'],
  ['How much does a short stay in Pune cost?','On Gomzo, homestays and short-stay apartments in Pune currently start from the lowest nightly rate shown below, before 5% GST. Weekends and festivals can cost more, and you see the exact total for your dates before you send a request.'],
  ['Are homestays in Pune couple-friendly?','House rules are set by each host and differ from home to home. On Gomzo, message the host or the Gomzo team before you request if you are travelling as a couple, and get their answer in writing.'],
- ['Can I book a short stay in Pune for one night?','Yes. On Gomzo you can request one night or longer stays of up to 90 nights, and sending a request costs ₹0; you pay by UPI only after the host accepts.'],
+ ['Can I book a short stay in Pune for one night?','Yes. On Gomzo you can request one night or longer stays of up to 90 nights, and you see the exact total, including 5% GST, before you book. Cancellation is free until 24 hours before check-in.'],
 ];
 export default async function WhereToStayInPune(){
  const homes=await seoHomes();

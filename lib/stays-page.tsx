@@ -8,16 +8,17 @@ import {SeoPage,Answer} from '@/components/stays/seo-page';
 import {pageMetadata,areaPath} from '@/lib/seo';
 import {seoHomes,propertySlug,areaPages,matchingHomes} from '@/lib/seo-inventory';
 import {money} from '@/lib/properties';
+import {absolutePhotoUrl} from '@/lib/photo-url';
 import {photoUrl,photoAlt} from '@/lib/photo-url';
 import {areaGuides,puneGuide} from '@/lib/area-guides';
 const fromPrice=(homes:{price:number}[])=>homes.length?money(Math.min(...homes.map(h=>h.price))):'';
 const typeNoun:Record<string,string>={'studio-apartments':'studio apartment','1bhk':'1 BHK apartment','family-friendly':'family-friendly home','work-friendly':'work-friendly apartment','design-led':'design-led homestay','city-views':'home with city views'};
 export async function staysMetadata(slug:string){
  const all=(await seoHomes()).filter(p=>(p.city||'Pune').trim().toLowerCase()==='pune');
- if(slug==='pune'){const from=fromPrice(all);return pageMetadata('Homestays & Short Stay Apartments in Pune | Gomzo',`Host-confirmed homestays and short stay apartments in Pune${from?' from '+from+'/night':''}. ₹0 to request; pay by UPI only after the host accepts.`,'/stays/pune')}
+ if(slug==='pune'){const from=fromPrice(all);return pageMetadata('Homestays & Short Stay Apartments in Pune | Gomzo',`Host-confirmed homestays and short stay apartments in Pune${from?' from '+from+'/night':''}. Exact total before you book; free cancellation until 24 hours before check-in.`,'/stays/pune',all[0]?{url:absolutePhotoUrl(all[0],0,1200,origin),alt:'Homestays in Pune on Gomzo'}:undefined)}
  const homes=matchingHomes(all,slug);if(!homes.length)return {title:'Page not found | Gomzo',robots:{index:false,follow:false}};
  const g=areaPages[slug],from=fromPrice(homes),what=g.area?`a host-confirmed ${homes.length===1?homes[0].type.toLowerCase()==='studio'?'studio':homes[0].type+' apartment':'homestay or apartment'} in ${g.area}, Pune`:`a ${typeNoun[slug]||'stay'} in Pune for a night or longer`;
- return pageMetadata((g.area?`Homestays & Short Stay Apartments in ${g.area}, Pune`:`${g.title} · Book by the Night`)+' | Gomzo',`Book ${what} from ${from}/night. ₹0 to request; your host confirms first and you pay by UPI only after they accept.`,areaPath(slug))}
+ return pageMetadata((g.area?`Homestays & Short Stay Apartments in ${g.area}, Pune`:`${g.title} · Book by the Night`)+' | Gomzo',`Book ${what} from ${from}/night. Exact total before you book; free cancellation until 24 hours before check-in.`,areaPath(slug),homes[0]?{url:absolutePhotoUrl(homes[0],0,1200,origin),alt:(g.area?`Homestays in ${g.area}, Pune`:g.title)+' on Gomzo'}:undefined)}
 export async function StaysPage({slug}:{slug:string}){
  const all=(await seoHomes()).filter(p=>(p.city||'Pune').trim().toLowerCase()==='pune'),homes=slug==='pune'?all:matchingHomes(all,slug);if(slug!=='pune'&&!homes.length)notFound();
  const title=slug==='pune'?'Homestays & short stay apartments in Pune':areaPages[slug].title;

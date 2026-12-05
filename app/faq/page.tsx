@@ -22,15 +22,15 @@ const answers = [
   },
   {
     question: 'Is payment needed to send a request?',
-    answer: 'No upfront payment is needed to submit a booking request. After the host accepts, the request becomes payment pending. Confirmation follows host verification of payment.',
+    answer: 'It depends on the home. Some homes take UPI payment right after you review your booking; for others you send the request first and the payment steps appear in My bookings once the host accepts. Either way you see the exact total before you book, and your stay is confirmed after the host checks the payment.',
   },
   {
     question: 'How do I pay, and is GST extra?',
-    answer: 'You pay by UPI, and only after the host accepts your request. My bookings then shows the exact amount and a UPI QR code; after paying, you enter the UTR (transaction reference) so the host can verify it. Prices are shown as a nightly base rate, and 5% GST is added in the quote you see before sending the request.',
+    answer: 'You pay by UPI to the UPI ID or QR code shown with the exact amount. After paying, you paste the UTR (transaction reference) so the host can verify it. Prices are shown as a nightly base rate, and 5% GST is added in the quote you see before sending the request.',
   },
   {
     question: 'How is Gomzo different from Airbnb or OYO?',
-    answer: 'Gomzo is a small, curated collection of homestays and short-stay apartments in Pune. Every booking is a request first: sending it costs ₹0, a real host reviews it, and you pay by UPI only after the host says yes. Once you have booked, you can message your host on WhatsApp, and the Gomzo team is reachable any time through Contact us.',
+    answer: 'Gomzo is a small, curated collection of homestays and short-stay apartments in Pune. A real host reviews and confirms every booking, you see the exact total before you book, you pay by UPI, and cancellation is free until 24 hours before check-in. Once you have booked, you can message your host on WhatsApp, and the Gomzo team is reachable any time through Contact us.',
   },
   {
     question: 'What happens if the host declines my request?',
@@ -62,7 +62,7 @@ const answers = [
   },
   {
     question: 'How do cancellations and refunds work?',
-    answer: 'An unreviewed pending request can be cancelled through My bookings. For an accepted or confirmed booking, contact the host. Refund eligibility and conditions need to be confirmed with the host; Gomzo does not publish a universal refund promise.',
+    answer: 'Cancel from My bookings. Cancellation is free until 24 hours before check-in (12 PM the day before) with a full refund. After that, the booking can’t be cancelled or refunded.',
   },
   {
     question: 'What time are check-in and check-out?',
