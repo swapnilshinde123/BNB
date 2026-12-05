@@ -42,3 +42,9 @@
 .gg-switch input{width:18px;height:18px;margin-top:2px;accent-color:#2f6b45}
 .gg-switch span{display:flex;flex-direction:column;gap:2px}.gg-switch small{font-weight:400;color:var(--muted);font-size:12.5px}
 .gg-example{grid-column:1/-1;margin:0;font-size:12.5px;color:#55604f;background:#fff;border:1px dashed var(--line);border-radius:12px;padding:10px 12px}
+.payout-details{display:inline-block}.payout-details>summary{cursor:pointer;list-style:none}.payout-details>summary::-webkit-details-marker{display:none}
+.payout-details>summary:after{content:' ▾';font-size:10px}.payout-details[open]>summary:after{content:' ▴'}
+.payout-breakdown{margin:8px 0 0;min-width:250px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px 12px;font-size:12.5px}
+.payout-breakdown div{display:flex;justify-content:space-between;gap:16px;padding:6px 0;border-bottom:1px dashed var(--line)}.payout-breakdown div:last-child{border-bottom:0}
+.payout-breakdown dt{color:var(--muted)}.payout-breakdown dd{margin:0;font-weight:600;white-space:nowrap}
+.payout-breakdown .payout-breakdown-you dt,.payout-breakdown .payout-breakdown-you dd{color:#24563a;font-weight:700}

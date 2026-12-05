@@ -6,22 +6,20 @@ import ts from 'typescript';
 const src=readFileSync(new URL('../lib/cashfree.ts',import.meta.url),'utf8');
 const m=await import('data:text/javascript;base64,'+Buffer.from(ts.transpile(src,{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext})).toString('base64'));
 
-test('host share carries Gomzo’s ₹100, the 5% GST and Cashfree’s charge',()=>{
- // ₹3,000 stay + ₹150 GST, 2.3% charge on ₹3,150 = ₹72.45
- assert.deepEqual(m.splitFor(3150,{fee:100,gst:150,gstTo:'gomzo',chargePct:2.3},true),{gomzo:322.45,host:2827.55,fee:100,gst:150,charge:72.45});
- // GST filed by the host: only the fee and the charge are kept back.
- assert.deepEqual(m.splitFor(3150,{fee:100,gst:150,gstTo:'host',chargePct:2.3},true),{gomzo:172.45,host:2977.55,fee:100,gst:0,charge:72.45});
- // During Cashfree's offer only GST on the fee is charged (0.351%).
+test('host share carries Gomzo’s fee, GST on the fee, the 5% booking GST and Cashfree’s charge',()=>{
+ // ₹3,000 stay + ₹150 GST; fee ₹100 + 18% GST ₹18; 2.3% charge on ₹3,150 = ₹72.45
+ assert.deepEqual(m.splitFor(3150,{fee:100,feeGstPct:18,gst:150,gstTo:'gomzo',chargePct:2.3},true),{gomzo:340.45,host:2809.55,fee:100,feeGst:18,gst:150,charge:72.45});
+ // GST filed by the host, Gomzo not GST-registered: only the fee and the charge are kept back.
+ assert.deepEqual(m.splitFor(3150,{fee:100,feeGstPct:0,gst:150,gstTo:'host',chargePct:2.3},true),{gomzo:172.45,host:2977.55,fee:100,feeGst:0,gst:0,charge:72.45});
  assert.equal(m.splitFor(2000,{fee:100,gst:0,chargePct:0},true).host,1900);
  // Gomzo's own homes have no host vendor: Gomzo keeps it all.
- assert.deepEqual(m.splitFor(2000,{fee:100,gst:95.24},false),{gomzo:2000,host:0,fee:0,gst:0,charge:0});
- // A booking smaller than the deductions leaves nothing to split.
+ assert.deepEqual(m.splitFor(2000,{fee:100,gst:95.24},false),{gomzo:2000,host:0,fee:0,feeGst:0,gst:0,charge:0});
  assert.equal(m.splitFor(80,{fee:100},true).host,0);
 });
 
 test('config reads secrets, defaults to sandbox and a ₹100 fee',()=>{
  assert.equal(m.cashfreeConfig({}),null);
- assert.deepEqual(m.cashfreeConfig({CASHFREE_APP_ID:'a',CASHFREE_SECRET_KEY:'s'}),{appId:'a',secret:'s',env:'sandbox',fee:100,gstTo:'gomzo',chargePct:2.3});
+ assert.deepEqual(m.cashfreeConfig({CASHFREE_APP_ID:'a',CASHFREE_SECRET_KEY:'s'}),{appId:'a',secret:'s',env:'sandbox',fee:100,feeGstPct:18,gstTo:'gomzo',chargePct:2.3});
  assert.equal(m.cashfreeConfig({CASHFREE_APP_ID:'a',CASHFREE_SECRET_KEY:'s',CASHFREE_CHARGE_PCT:'0.351',GOMZO_GST_TO:'host'}).chargePct,0.351);
  assert.equal(m.cashfreeConfig({CASHFREE_APP_ID:'a',CASHFREE_SECRET_KEY:'s',CASHFREE_ENV:'production',GOMZO_BOOKING_FEE:'150'}).fee,150);
  assert.equal(m.cashfreeConfig({CASHFREE_APP_ID:'a',CASHFREE_SECRET_KEY:'s',CASHFREE_ENV:'production'}).env,'production');

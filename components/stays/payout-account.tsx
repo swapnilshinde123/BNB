@@ -6,7 +6,7 @@ import {GomzoGateway} from './gomzo-gateway';
 import './payout-account.css';
 
 type Account={method:'bank'|'upi';upiId:string;holder:string;accountLast4:string;ifsc:string;panLast4:string;accountType:string;phone:string;status:string;remarks:string;env:string;updatedAt:number};
-type Info={enabled:boolean;mode:'sandbox'|'production'|null;fee:number|null;gstTo?:'gomzo'|'host';chargePct?:number|null;platform:boolean;upiId?:string;account?:Account|null;hosts?:(Account&{company:string})[]};
+type Info={enabled:boolean;mode:'sandbox'|'production'|null;fee:number|null;feeGstPct?:number;gstTo?:'gomzo'|'host';chargePct?:number|null;platform:boolean;upiId?:string;account?:Account|null;hosts?:(Account&{company:string})[]};
 const STATUS:Record<string,{label:string;tone:string}>={ACTIVE:{label:'Active',tone:'ok'},IN_BENE_CREATION:{label:'Verifying',tone:'wait'},BLOCKED:{label:'Blocked',tone:'bad'},DELETED:{label:'Removed',tone:'bad'}};
 const statusOf=(s:string)=>STATUS[s]||{label:s?s.toLowerCase().replace(/_/g,' '):'Verifying',tone:'wait'};
 
@@ -19,7 +19,7 @@ export function PayoutAccount(){
  useEffect(()=>{fetch('/api/payments/payout-account',{cache:'no-store'}).then(r=>r.json()).then((d:any)=>{if(d.error)throw new Error(d.error);setInfo(d);setF(x=>({...x,upiId:d.account?.upiId||d.upiId||'',...(d.account?{method:d.account.method==='upi'?'upi':'bank',holder:d.account.holder,ifsc:d.account.ifsc,phone:d.account.phone,accountType:d.account.accountType||'INDIVIDUAL'}:{})}))}).catch(e=>setError(e instanceof Error?e.message:'Could not load payout details.'))},[]);
  if(error)return <p className="error" role="alert">{error}</p>;
  if(!info)return null;
- const fee=info.fee??100,stay=3000,total=stay*1.05,gst=info.gstTo==='host'?0:stay*.05,charge=Math.round(total*(info.chargePct??2.3))/100,you=Math.max(0,total-fee-gst-charge);
+ const fee=info.fee??100,stay=3000,total=stay*1.05,gst=info.gstTo==='host'?0:stay*.05,charge=Math.round(total*(info.chargePct??2.3))/100,feeGst=Math.round(fee*(info.feeGstPct??18))/100,you=Math.max(0,total-fee-feeGst-gst-charge);
  const set=(k:keyof typeof f)=>(e:React.ChangeEvent<HTMLInputElement|HTMLSelectElement>)=>{setF({...f,[k]:k==='ifsc'||k==='pan'?e.target.value.toUpperCase():e.target.value});setFormError('');setField('');setSaved(false)};
  async function save(e:React.FormEvent){e.preventDefault();setBusy(true);setFormError('');setField('');
   try{const r=await fetch('/api/payments/payout-account',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(f)});const d:any=await r.json().catch(()=>({}));if(!r.ok){setField(d.field||'');throw new Error(d.error||'Could not save.')}setInfo(i=>i&&{...i,account:d.account});setEditing(false);setSaved(true);setF(x=>({...x,accountNumber:'',confirmAccount:'',pan:''}))}
@@ -36,8 +36,8 @@ export function PayoutAccount(){
 
  const a=info.account,s=a?statusOf(a.status):null;
  return <section className="payout-card">
-  <div className="payout-head"><span className="payout-icon"><Banknote size={18}/></span><div><b>Get paid online {test}</b><small>Guests pay on Gomzo by UPI, card or net banking. From each booking Gomzo keeps {money(fee)}{gst?', the 5% GST (Gomzo files it)':''} and Cashfree’s payment charge; the rest reaches you after the guest checks out.</small></div></div>
-  <div className="payout-split" aria-label="Example"><span>Booking {money(total)}</span><span>− Gomzo {money(fee)}</span>{gst?<span>− GST {money(gst)}</span>:null}<span>− Cashfree {money(charge)}</span><span className="payout-you">= You {money(you)}</span></div>
+  <div className="payout-head"><span className="payout-icon"><Banknote size={18}/></span><div><b>Get paid online {test}</b><small>Guests pay on Gomzo by UPI, card or net banking. From each booking: Gomzo’s service fee {money(fee)}{feeGst?` + ${money(feeGst)} GST on it`:''}{gst?', the 5% booking GST (Gomzo files it)':''} and Cashfree’s payment charge. The rest reaches you after the guest checks out.</small></div></div>
+  <div className="payout-split" aria-label="Example"><span>Booking {money(total)}</span><span>− Gomzo fee {money(fee)}</span>{feeGst?<span>− GST on fee {money(feeGst)}</span>:null}{gst?<span>− Booking GST {money(gst)}</span>:null}<span>− Cashfree {money(charge)}</span><span className="payout-you">= You {money(you)}</span></div>
   {a&&!editing?<div className="payout-account">
    <span className="payout-bank"><Landmark size={18}/></span>
    <span className="payout-acct"><b>{a.holder}</b><small>{a.method==='upi'?<>UPI {a.upiId}</>:<>A/c ••••{a.accountLast4} · {a.ifsc}</>} · PAN ••••{a.panLast4}</small></span>

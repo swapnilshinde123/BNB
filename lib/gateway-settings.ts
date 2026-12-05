@@ -1,16 +1,16 @@
 import {config,database} from './server';
 import {ensureTenancy} from './tenancy';
-import {cashfreeConfig,cleanPct,type CashfreeConfig,type CashfreeEnv} from './cashfree';
+import {cashfreeConfig,cleanPct,DEFAULT_FEE_GST_PCT,type CashfreeConfig,type CashfreeEnv} from './cashfree';
 
 // Gomzo's own Cashfree account, set by the super admin in Host → Payments.
 // The secret key is stored encrypted (AES-GCM) with a key derived from a worker secret
 // (SETTINGS_ENCRYPTION_KEY, or ID_FILE_SIGNING_KEY), so the database alone never reveals it.
 // Without such a worker secret the key can only be given as the CASHFREE_SECRET_KEY worker secret.
 
-export type GatewayRow={app_id:string;secret_enc:string;secret_last4:string;env:string;fee:number;gst_to:string;charge_pct:number;enabled:number;updated_at:number;updated_by:string};
+export type GatewayRow={app_id:string;secret_enc:string;secret_last4:string;env:string;fee:number;fee_gst_pct:number;gst_to:string;charge_pct:number;enabled:number;updated_at:number;updated_by:string};
 
 let tableReady=false;
-async function ensureTable(){if(tableReady)return;await ensureTenancy();await database().prepare('CREATE TABLE IF NOT EXISTS gateway_settings(id TEXT PRIMARY KEY,app_id TEXT NOT NULL,secret_enc TEXT NOT NULL,secret_last4 TEXT NOT NULL,env TEXT NOT NULL,fee REAL NOT NULL,enabled INTEGER NOT NULL,updated_at INTEGER NOT NULL,updated_by TEXT NOT NULL)').run();for(const sql of ["ALTER TABLE gateway_settings ADD COLUMN gst_to TEXT NOT NULL DEFAULT 'gomzo'",'ALTER TABLE gateway_settings ADD COLUMN charge_pct REAL NOT NULL DEFAULT 2.3']){try{await database().prepare(sql).run()}catch{}}tableReady=true}
+async function ensureTable(){if(tableReady)return;await ensureTenancy();await database().prepare('CREATE TABLE IF NOT EXISTS gateway_settings(id TEXT PRIMARY KEY,app_id TEXT NOT NULL,secret_enc TEXT NOT NULL,secret_last4 TEXT NOT NULL,env TEXT NOT NULL,fee REAL NOT NULL,enabled INTEGER NOT NULL,updated_at INTEGER NOT NULL,updated_by TEXT NOT NULL)').run();for(const sql of ["ALTER TABLE gateway_settings ADD COLUMN gst_to TEXT NOT NULL DEFAULT 'gomzo'",'ALTER TABLE gateway_settings ADD COLUMN charge_pct REAL NOT NULL DEFAULT 2.3','ALTER TABLE gateway_settings ADD COLUMN fee_gst_pct REAL NOT NULL DEFAULT 18']){try{await database().prepare(sql).run()}catch{}}tableReady=true}
 
 const masterSecret=()=>{const c=config();const k=(c.SETTINGS_ENCRYPTION_KEY||c.ID_FILE_SIGNING_KEY||'');return k.length>=32?k:''};
 export const canStoreSecret=()=>!!masterSecret();
@@ -44,17 +44,17 @@ export async function gatewayConfig():Promise<CashfreeConfig|null>{
   if(row){
    if(row.enabled){const secret=row.secret_enc?await openSecret(row.secret_enc):'';const fallback=cashfreeConfig(config());
     const s=secret||(fallback&&fallback.appId===row.app_id?fallback.secret:'')||(config().CASHFREE_SECRET_KEY||'').trim();
-    if(row.app_id&&s)value={appId:row.app_id,secret:s,env:row.env==='production'?'production':'sandbox',fee:Number(row.fee),gstTo:row.gst_to==='host'?'host':'gomzo',chargePct:cleanPct(row.charge_pct)};}
+    if(row.app_id&&s)value={appId:row.app_id,secret:s,env:row.env==='production'?'production':'sandbox',fee:Number(row.fee),feeGstPct:cleanPct(row.fee_gst_pct,DEFAULT_FEE_GST_PCT,30),gstTo:row.gst_to==='host'?'host':'gomzo',chargePct:cleanPct(row.charge_pct)};}
   }else value=cashfreeConfig(config());
  }catch{value=cashfreeConfig(config())}
  cache={at:Date.now(),value};return value;
 }
 
-export async function saveGatewayRow(r:{appId:string;secret:string|null;env:CashfreeEnv;fee:number;gstTo:'gomzo'|'host';chargePct:number;enabled:boolean;by:string}){
+export async function saveGatewayRow(r:{appId:string;secret:string|null;env:CashfreeEnv;fee:number;feeGstPct:number;gstTo:'gomzo'|'host';chargePct:number;enabled:boolean;by:string}){
  await ensureTable();const db=database();const prev=await gatewayRow();
  const secret_enc=r.secret?await sealSecret(r.secret):(prev?.secret_enc||'');
  const last4=r.secret?r.secret.slice(-4):(prev?.secret_last4||'');
- await db.prepare("INSERT INTO gateway_settings(id,app_id,secret_enc,secret_last4,env,fee,enabled,updated_at,updated_by,gst_to,charge_pct) VALUES('cashfree',?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET gst_to=excluded.gst_to,charge_pct=excluded.charge_pct,app_id=excluded.app_id,secret_enc=excluded.secret_enc,secret_last4=excluded.secret_last4,env=excluded.env,fee=excluded.fee,enabled=excluded.enabled,updated_at=excluded.updated_at,updated_by=excluded.updated_by")
-  .bind(r.appId,secret_enc,last4,r.env,r.fee,r.enabled?1:0,Date.now(),r.by,r.gstTo,r.chargePct).run();
+ await db.prepare("INSERT INTO gateway_settings(id,app_id,secret_enc,secret_last4,env,fee,enabled,updated_at,updated_by,gst_to,charge_pct,fee_gst_pct) VALUES('cashfree',?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET fee_gst_pct=excluded.fee_gst_pct,gst_to=excluded.gst_to,charge_pct=excluded.charge_pct,app_id=excluded.app_id,secret_enc=excluded.secret_enc,secret_last4=excluded.secret_last4,env=excluded.env,fee=excluded.fee,enabled=excluded.enabled,updated_at=excluded.updated_at,updated_by=excluded.updated_by")
+  .bind(r.appId,secret_enc,last4,r.env,r.fee,r.enabled?1:0,Date.now(),r.by,r.gstTo,r.chargePct,r.feeGstPct).run();
  forgetGatewayConfig();
 }

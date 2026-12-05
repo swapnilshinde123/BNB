@@ -19,7 +19,7 @@ export async function ensureGateway(){
   db.prepare('CREATE TABLE IF NOT EXISTS gateway_orders(booking_id TEXT PRIMARY KEY,order_id TEXT NOT NULL UNIQUE,session_id TEXT NOT NULL,env TEXT NOT NULL,amount REAL NOT NULL,gomzo_amount REAL NOT NULL,host_amount REAL NOT NULL,vendor_id TEXT,status TEXT NOT NULL,cf_payment_id TEXT,bank_reference TEXT,paid_at INTEGER,release_at INTEGER,released_at INTEGER,release_error TEXT,release_attempts INTEGER NOT NULL DEFAULT 0,refund_id TEXT,refund_status TEXT,refunded_at INTEGER,refund_error TEXT,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL)'),
   db.prepare('CREATE TABLE IF NOT EXISTS payout_accounts(company_id TEXT PRIMARY KEY,vendor_id TEXT NOT NULL UNIQUE,holder TEXT NOT NULL,account_last4 TEXT NOT NULL,ifsc TEXT NOT NULL,pan_last4 TEXT NOT NULL,account_type TEXT NOT NULL,phone TEXT NOT NULL,email TEXT NOT NULL,status TEXT NOT NULL,remarks TEXT NOT NULL DEFAULT \'\',env TEXT NOT NULL,checked_at INTEGER NOT NULL,updated_at INTEGER NOT NULL,updated_by TEXT NOT NULL)'),
  ]);
- for(const sql of ["ALTER TABLE payout_accounts ADD COLUMN method TEXT NOT NULL DEFAULT 'bank'","ALTER TABLE payout_accounts ADD COLUMN upi_vpa TEXT NOT NULL DEFAULT ''",'ALTER TABLE gateway_orders ADD COLUMN fee_amount REAL NOT NULL DEFAULT 0','ALTER TABLE gateway_orders ADD COLUMN gst_amount REAL NOT NULL DEFAULT 0','ALTER TABLE gateway_orders ADD COLUMN charge_amount REAL NOT NULL DEFAULT 0']){try{await db.prepare(sql).run()}catch{}}
+ for(const sql of ["ALTER TABLE payout_accounts ADD COLUMN method TEXT NOT NULL DEFAULT 'bank'","ALTER TABLE payout_accounts ADD COLUMN upi_vpa TEXT NOT NULL DEFAULT ''",'ALTER TABLE gateway_orders ADD COLUMN fee_amount REAL NOT NULL DEFAULT 0','ALTER TABLE gateway_orders ADD COLUMN gst_amount REAL NOT NULL DEFAULT 0','ALTER TABLE gateway_orders ADD COLUMN charge_amount REAL NOT NULL DEFAULT 0','ALTER TABLE gateway_orders ADD COLUMN fee_gst_amount REAL NOT NULL DEFAULT 0']){try{await db.prepare(sql).run()}catch{}}
  ready=true;
 }
 
@@ -66,7 +66,7 @@ export async function gatewayOrder(bookingId:string){
 export async function startOrder(b:{id:string;total:number;gst:number;name:string;email:string;phone:string;userId:string;propertyName:string;checkIn:string;checkOut:string},plan:{vendorId:string|null},origin:string){
  const g=(await gatewaySetup());if(!g)throw new CashfreeError('Online payment is not set up.',0);
  await ensureGateway();
- const split=splitFor(b.total,{fee:g.cfg.fee,gst:b.gst,gstTo:g.cfg.gstTo,chargePct:g.cfg.chargePct},!!plan.vendorId);
+ const split=splitFor(b.total,{fee:g.cfg.fee,feeGstPct:g.cfg.feeGstPct,gst:b.gst,gstTo:g.cfg.gstTo,chargePct:g.cfg.chargePct},!!plan.vendorId);
  const phone=cfPhone(b.phone);if(!phone)throw new CashfreeError('Enter a 10-digit Indian mobile number to pay online.',400,'phone');
  const orderId=cfId(b.id);
  const customerId=cfId('g'+(await shortHash(b.email.toLowerCase())),50);
@@ -76,8 +76,8 @@ export async function startOrder(b:{id:string;total:number;gst:number;name:strin
   split:plan.vendorId&&split.host>0?{vendorId:plan.vendorId,amount:split.host}:null,tags:{booking:b.id}});
  if(!o.payment_session_id)throw new CashfreeError('Cashfree did not start the payment.',502);
  const now=Date.now();
- await database().prepare('INSERT INTO gateway_orders(booking_id,order_id,session_id,env,amount,gomzo_amount,host_amount,vendor_id,status,release_at,created_at,updated_at,fee_amount,gst_amount,charge_amount) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(booking_id) DO UPDATE SET session_id=excluded.session_id,updated_at=excluded.updated_at')
-  .bind(b.id,orderId,o.payment_session_id,g.cfg.env,b.total,split.gomzo,split.host,plan.vendorId&&split.host>0?plan.vendorId:null,'created',plan.vendorId&&split.host>0?releaseAt(b.checkOut):null,now,now,split.fee,split.gst,split.charge).run();
+ await database().prepare('INSERT INTO gateway_orders(booking_id,order_id,session_id,env,amount,gomzo_amount,host_amount,vendor_id,status,release_at,created_at,updated_at,fee_amount,gst_amount,charge_amount,fee_gst_amount) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(booking_id) DO UPDATE SET session_id=excluded.session_id,updated_at=excluded.updated_at')
+  .bind(b.id,orderId,o.payment_session_id,g.cfg.env,b.total,split.gomzo,split.host,plan.vendorId&&split.host>0?plan.vendorId:null,'created',plan.vendorId&&split.host>0?releaseAt(b.checkOut):null,now,now,split.fee,split.gst,split.charge,split.feeGst).run();
  return {orderId,sessionId:o.payment_session_id,mode:g.cfg.env,split};
 }
 
