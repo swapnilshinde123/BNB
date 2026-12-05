@@ -27,7 +27,8 @@ export async function POST(req:Request){
  if(row.status!=='payment_pending')return json({error:row.status==='cancelled'?'Time ran out, so this booking was cancelled and the dates were freed.':'This booking is not waiting for payment.'},409);
  if(hold&&!holdOpen(hold.expires_at))return json({error:'Time ran out for this payment. Please book again.'},410);
  const utr=cleanUtr(b.utr);
- if(!hold&&!utr){const done=await db.prepare('SELECT utr,submitted_at FROM booking_payments WHERE booking_id=?').bind(row.id).first<{utr:string;submitted_at:number}>();if(done)return json({ok:true,utr:done.utr,submittedAt:done.submitted_at})}
+ // A repeated tap (or a retry after a dropped connection) with the same reference changes nothing and alerts nobody twice.
+ if(!hold){const done=await db.prepare('SELECT utr,submitted_at FROM booking_payments WHERE booking_id=?').bind(row.id).first<{utr:string;submitted_at:number}>();if(done&&(!utr||done.utr===utr))return json({ok:true,utr:done.utr,submittedAt:done.submitted_at})}
  if(!validUtr(utr))return json({error:'Enter the UTR / UPI transaction ID from your payment app (6–35 letters or numbers).'},400);
  const home=await findProperty(row.property_id,true),now=Date.now();
  const booking={...row,property_name:home?.name||row.property_id,utr};
