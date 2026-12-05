@@ -25,3 +25,6 @@
 .qa-list summary:focus-visible{outline:2px solid #bcad70;outline-offset:3px;border-radius:18px}
 .qa-all{align-self:flex-start;margin-top:14px;font-size:14px;font-weight:600;color:#1f2b25;text-decoration:none;border-bottom:1.5px solid #1f2b25;padding-bottom:2px}
 @media(max-width:900px){.homepage-help{grid-template-columns:1fr;gap:32px;width:auto;margin:56px 20px 48px}.qa-chat{margin-top:26px}.qa-list summary{padding:17px 18px}.qa-list summary h3{font-size:15px}.qa-list details>p{padding:0 18px 18px;font-size:14px}}
+.qa-list details>p.qa-source{margin-top:-12px;font-size:12.5px;color:#8b9289}
+.qa-list details>p.qa-source cite{font-style:normal}
+.qa-list details>p.qa-source a{color:#5d675f}
