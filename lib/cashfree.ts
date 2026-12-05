@@ -11,14 +11,18 @@
 
 export const API_VERSION='2025-01-01';
 export type CashfreeEnv='sandbox'|'production';
-export type CashfreeConfig={appId:string;secret:string;env:CashfreeEnv;fee:number};
+/** gstTo: who files the booking's 5% GST (its amount is kept back from the host when it is Gomzo).
+ * chargePct: Cashfree's charge as % of the booking (1.95% + 18% GST = 2.3%), taken from the host's share. */
+export type CashfreeConfig={appId:string;secret:string;env:CashfreeEnv;fee:number;gstTo:'gomzo'|'host';chargePct:number};
+export const DEFAULT_CHARGE_PCT=2.3;
+export const cleanPct=(v:unknown,fallback=DEFAULT_CHARGE_PCT)=>{const n=Number(v);return Number.isFinite(n)&&n>=0&&n<=10?Math.round(n*1000)/1000:fallback};
 
 /** Reads the Cashfree settings from the environment; null when online payment is not set up. */
 export function cashfreeConfig(env:Record<string,string|undefined>):CashfreeConfig|null{
  const appId=(env.CASHFREE_APP_ID||'').trim(),secret=(env.CASHFREE_SECRET_KEY||'').trim();
  if(!appId||!secret)return null;
  const fee=Number(env.GOMZO_BOOKING_FEE);
- return {appId,secret,env:env.CASHFREE_ENV==='production'?'production':'sandbox',fee:Number.isFinite(fee)&&fee>=0?Math.round(fee*100)/100:100};
+ return {appId,secret,env:env.CASHFREE_ENV==='production'?'production':'sandbox',fee:Number.isFinite(fee)&&fee>=0?Math.round(fee*100)/100:100,gstTo:env.GOMZO_GST_TO==='host'?'host':'gomzo',chargePct:cleanPct(env.CASHFREE_CHARGE_PCT)};
 }
 
 export const pgBase=(e:CashfreeEnv)=>e==='production'?'https://api.cashfree.com/pg':'https://sandbox.cashfree.com/pg';
@@ -27,13 +31,19 @@ export const v2Base=(e:CashfreeEnv)=>e==='production'?'https://api.cashfree.com/
 
 const round2=(n:number)=>Math.round(n*100)/100;
 
-/** ₹2,000 booking with a ₹100 fee → Gomzo 100, host 1,900. No host vendor (Gomzo's own homes) → Gomzo keeps it all. */
-export function splitFor(total:number,fee:number,hasVendor:boolean){
+/**
+ * Who gets what from one booking. The host's share carries every deduction:
+ * Gomzo's fixed fee, the booking's GST (when Gomzo files it) and Cashfree's charge.
+ * ₹3,150 (₹3,000 + ₹150 GST), fee ₹100, charge 2.3% → GST 150, charge 72.45, host 2,827.55, Gomzo 322.45 (= 100 + 150 + 72.45).
+ * No host vendor (Gomzo's own homes) → Gomzo keeps it all.
+ */
+export function splitFor(total:number,o:{fee:number;gst?:number;gstTo?:'gomzo'|'host';chargePct?:number},hasVendor:boolean){
  const t=round2(total);
- if(!hasVendor)return {gomzo:t,host:0};
- const host=round2(Math.max(0,t-fee));
- if(host<1)return {gomzo:t,host:0};
- return {gomzo:round2(t-host),host};
+ if(!hasVendor)return {gomzo:t,host:0,fee:0,gst:0,charge:0};
+ const fee=round2(o.fee),gst=o.gstTo==='host'?0:round2(o.gst||0),charge=round2(t*(o.chargePct??DEFAULT_CHARGE_PCT)/100);
+ const host=round2(Math.max(0,t-fee-gst-charge));
+ if(host<1)return {gomzo:t,host:0,fee:0,gst:0,charge:0};
+ return {gomzo:round2(t-host),host,fee,gst,charge};
 }
 
 /** Cashfree IDs: letters, digits, _ and - only. */

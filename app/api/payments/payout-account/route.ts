@@ -11,7 +11,7 @@ const view=(a:any)=>a&&{method:a.method==='upi'?'upi':'bank',upiId:a.upi_vpa||''
 export async function GET(){
  const s=await scope();if(!s?.company)return json({error:'Host access required.'},403);
  const g=(await gatewaySetup());await ensureGateway();
- const base={enabled:!!g,mode:g?.cfg.env||null,fee:g?.cfg.fee??null,platform:s.company===PLATFORM_COMPANY};
+ const base={enabled:!!g,mode:g?.cfg.env||null,fee:g?.cfg.fee??null,gstTo:g?.cfg.gstTo||'gomzo',chargePct:g?.cfg.chargePct??null,platform:s.company===PLATFORM_COMPANY};
  if(s.superAdmin){const rows=(await database().prepare('SELECT p.*,c.name AS company_name FROM payout_accounts p LEFT JOIN host_companies c ON c.id=p.company_id ORDER BY p.updated_at DESC').all<any>()).results;return json({...base,hosts:rows.map(r=>({company:r.company_name||r.company_id,...view(r)}))})}
  const upi=await paymentSettings(s.company).catch(()=>null);
  return json({...base,account:view(await payoutAccount(s.company)),upiId:upi?.upiId||''});
