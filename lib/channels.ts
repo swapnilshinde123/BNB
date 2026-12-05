@@ -22,8 +22,11 @@ export async function ensureChannels(){await ensureTenancy();const db=database()
 ]);
  if(!reservationLog){await db.prepare("INSERT OR IGNORE INTO channel_reservations(id,calendar_id,property_id,platform,reference,start_date,end_date,first_seen,last_seen) SELECT id,calendar_id,property_id,platform,reference,start_date,end_date,first_seen,first_seen FROM channel_events WHERE kind='reservation'").run().catch(()=>null);reservationLog=true}
  // Added later: last 4 digits of the guest phone that Airbnb puts in its calendar feed.
- if(!contactColumn){try{await db.prepare("ALTER TABLE channel_events ADD COLUMN contact TEXT NOT NULL DEFAULT ''").run()}catch{}contactColumn=true}}
-let contactColumn=false,reservationLog=false;
+ if(!contactColumn){try{await db.prepare("ALTER TABLE channel_events ADD COLUMN contact TEXT NOT NULL DEFAULT ''").run()}catch{}contactColumn=true}
+ // Added later: keep the reservation link and phone digits with the history, so a past stay still shows them
+ // after the platform drops it from its feed.
+ if(!historyColumns){for(const c of ['link','contact'])try{await db.prepare(`ALTER TABLE channel_reservations ADD COLUMN ${c} TEXT NOT NULL DEFAULT ''`).run()}catch{}historyColumns=true}}
+let contactColumn=false,reservationLog=false,historyColumns=false;
 export function validImportUrl(v:unknown):v is string{if(typeof v!=='string'||v.length>2000)return false;try{const u=new URL(v.trim().replace(/^webcal:/i,'https:'));return u.protocol==='https:'&&!!u.hostname.includes('.')&&!/^(localhost|127\.|10\.|192\.168\.|169\.254\.)/.test(u.hostname)}catch{return false}}
 export const normaliseUrl=(v:string)=>v.trim().replace(/^webcal:/i,'https:');
 /** Minimal RFC 5545 reader: unfolds lines and returns all-day or timed VEVENTs as date ranges. */
@@ -55,8 +58,8 @@ export async function syncCalendar(c:ChannelCalendar,fetcher:typeof fetch=fetch)
   for(const d of dates)cmds.push(db.prepare('INSERT INTO blocked_dates(id,property_id,date,created_at) SELECT ?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM nights WHERE property_id=? AND date=?) AND NOT EXISTS(SELECT 1 FROM blocked_dates WHERE property_id=? AND date=?)').bind(`CH-${c.id}-${d}`,c.property_id,d,new Date().toISOString(),c.property_id,d,c.property_id,d));
   // Reservation history: refresh what the feed still shows, past stays included (a platform may keep
   // recent stays in its feed); one that vanished before it ended was cancelled.
-  for(const e of all){if(e.start>=to)continue;const {reference}=classify(e);// "Not available" ranges count as bookings too: the host uses them for stays without a code.
-cmds.push(db.prepare('INSERT INTO channel_reservations(id,calendar_id,property_id,platform,reference,start_date,end_date,first_seen,last_seen) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET start_date=excluded.start_date,end_date=excluded.end_date,reference=excluded.reference,last_seen=excluded.last_seen,cancelled_at=NULL').bind(c.id+':'+e.uid,c.id,c.property_id,c.platform,reference,e.start,e.end,existing.get(c.id+':'+e.uid)||now,now))}
+  for(const e of all){if(e.start>=to)continue;const {reference,link,contact}=classify(e);// "Not available" ranges count as bookings too: the host uses them for stays without a code.
+cmds.push(db.prepare('INSERT INTO channel_reservations(id,calendar_id,property_id,platform,reference,start_date,end_date,first_seen,last_seen,link,contact) VALUES(?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET start_date=excluded.start_date,end_date=excluded.end_date,reference=excluded.reference,last_seen=excluded.last_seen,link=excluded.link,contact=CASE WHEN excluded.contact<>\'\' THEN excluded.contact ELSE channel_reservations.contact END,cancelled_at=NULL').bind(c.id+':'+e.uid,c.id,c.property_id,c.platform,reference,e.start,e.end,existing.get(c.id+':'+e.uid)||now,now,link.slice(0,500),contact))}
   cmds.push(db.prepare('UPDATE channel_reservations SET cancelled_at=? WHERE calendar_id=? AND cancelled_at IS NULL AND last_seen<? AND end_date>? AND start_date<?').bind(now,c.id,now,from,to));
   for(let i=0;i<cmds.length;i+=90)await db.batch(cmds.slice(i,i+90));
   const conflicts=(await db.prepare("SELECT DISTINCT n.date,b.id FROM nights n JOIN bookings b ON b.id=n.booking_id WHERE n.property_id=? AND n.date>=? AND b.status IN ('pending','payment_pending','confirmed') ORDER BY n.date").bind(c.property_id,from).all<{date:string;id:string}>()).results.filter(x=>dates.has(x.date));
