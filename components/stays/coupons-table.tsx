@@ -2,7 +2,9 @@
 import {useState} from 'react';
 import {Dialog,Popover} from 'radix-ui';
 import {DayPicker} from 'react-day-picker';
-import {CalendarDays,Eye,Pencil,Plus,TicketPercent,Trash2,TriangleAlert,X} from 'lucide-react';
+import {CalendarDays,Eye,Pencil,Plus,Search,TicketPercent,Trash2,TriangleAlert,X} from 'lucide-react';
+import {FancySelect} from './controls';
+import {HostTable} from './host-table';
 import {money} from '@/lib/properties';
 import {couponConflicts,KIND_LABEL,MAX_COUPON_PERCENT,offerText,shortDate,type Coupon,type CouponKind} from '@/lib/coupons';
 import type {RatePlan} from '@/lib/date-pricing';
@@ -18,6 +20,7 @@ export function CouponsTable({plan,today,busy,basePrice,onSave}:{plan:RatePlan;t
  const coupons=plan.coupons||[];
  const [draft,setDraft]=useState<Coupon|null>(null),[error,setError]=useState(''),[clash,setClash]=useState<{coupon:Coupon;list:ReturnType<typeof couponConflicts>}|null>(null);
  const [removing,setRemoving]=useState<Coupon|null>(null),[preview,setPreview]=useState<Coupon|null>(null);
+ const [query,setQuery]=useState(''),[kindFilter,setKindFilter]=useState('all'),[statusFilter,setStatusFilter]=useState('all');
  async function store(next:Coupon[]){return onSave({...plan,coupons:next})}
  function conflictsOf(c:Coupon){return c.enabled?couponConflicts(c,coupons.filter(x=>x.id!==c.id)):[]}
  async function submit(){
@@ -35,19 +38,25 @@ export function CouponsTable({plan,today,busy,basePrice,onSave}:{plan:RatePlan;t
   await store(coupons.map(x=>x.id===c.id?next:x));
  }
  const status=(c:Coupon)=>!c.enabled?'Off':c.end<today?'Ended':c.start>today?'Upcoming':'Running';
+ const shown=coupons.filter(c=>(kindFilter==='all'||c.kind===kindFilter)&&(statusFilter==='all'||status(c).toLowerCase()===statusFilter)&&(!query.trim()||c.name.toLowerCase().includes(query.trim().toLowerCase())));
  const example=(c:Coupon)=>{const night=basePrice;return `${money(night)} → ${money(Math.round(night*(100-c.percent))/100)} a night`};
  return <section className="coupons-table">
   <header><div><h3><TicketPercent size={19}/> Coupons &amp; offers <span className="count">{coupons.length}</span></h3><p>Only for this home. Date offers apply automatically; the first-stay offer is claimed by the guest from the popup. One offer per night, the bigger one.</p></div><button type="button" className="primary" disabled={busy} onClick={()=>{setDraft(blank(today));setError('')}}><Plus size={16}/>Add coupon</button></header>
   {!coupons.length?<p className="muted coupons-empty">No coupons yet. Add a weekend, festival or first-stay offer, and guests see it in a popup on this home’s page.</p>:
-  <div className="coupons-scroll"><table><thead><tr><th>Coupon</th><th>Discount</th><th>Valid nights</th><th>Status</th><th aria-label="Actions"/></tr></thead><tbody>
-   {coupons.map(c=><tr key={c.id} className={c.enabled?'':'off'}>
-    <td><b>{c.name}</b><small className={'coupon-kind '+c.kind}>{KIND_LABEL[c.kind]}</small></td>
+  <><div className="coupon-toolbar">
+   <label className="coupon-search"><Search size={16}/><input type="search" aria-label="Search coupons" placeholder="Search coupon name" value={query} onChange={e=>setQuery(e.target.value)}/></label>
+   <FancySelect aria-label="Filter coupon type" value={kindFilter} onChange={e=>setKindFilter(e.target.value)}><option value="all">All types</option><option value="festival">Festival / special dates</option><option value="weekend">Weekend</option><option value="first">First stay</option></FancySelect>
+   <FancySelect aria-label="Filter coupon status" value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="all">All statuses</option><option value="running">Running</option><option value="upcoming">Upcoming</option><option value="off">Off</option><option value="ended">Ended</option></FancySelect>
+  </div>
+  {!shown.length?<p className="muted coupons-empty">No coupons match these filters.</p>:<div className="table-wrap coupons-scroll"><HostTable className="coupon-host-table"><thead><tr><th>Coupon</th><th>Discount</th><th>Valid nights</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+   {shown.map(c=><tr key={c.id} className={c.enabled?'':'off'}>
+    <td><b>{c.name}</b><span className={'coupon-kind '+c.kind}>{KIND_LABEL[c.kind]}</span></td>
     <td><b>{c.percent}%</b><small>{example(c)}</small></td>
     <td>{shortDate(c.start)} → {shortDate(c.end)}<small>{c.kind==='weekend'?'Saturday & Sunday nights':c.kind==='first'?'First booking only':'Every night'}</small></td>
     <td><label className="coupon-switch" title={c.enabled?'Turn off':'Turn on'}><input type="checkbox" checked={c.enabled} disabled={busy} onChange={()=>void toggle(c)}/><span aria-hidden="true"/><em className={'coupon-status '+status(c).toLowerCase()}>{status(c)}</em></label></td>
     <td className="coupon-actions"><button type="button" className="icon-btn" aria-label={'Preview popup for '+c.name} onClick={()=>setPreview(c)}><Eye size={16}/></button><button type="button" className="icon-btn" aria-label={'Edit '+c.name} disabled={busy} onClick={()=>{setDraft(c);setError('')}}><Pencil size={16}/></button><button type="button" className="icon-btn danger" aria-label={'Delete '+c.name} disabled={busy} onClick={()=>setRemoving(c)}><Trash2 size={16}/></button></td>
    </tr>)}
-  </tbody></table></div>}
+  </tbody></HostTable></div>}</>}
 
   {draft&&<Dialog.Root open onOpenChange={o=>{if(!o&&!busy)setDraft(null)}}><Dialog.Portal><Dialog.Overlay className="coupon-overlay"/><Dialog.Content className="coupon-dialog" aria-describedby={undefined} onInteractOutside={e=>{if(preview)e.preventDefault()}} onEscapeKeyDown={e=>{if(preview){e.preventDefault();setPreview(null)}}}>
    <Dialog.Close className="coupon-x" aria-label="Close"><X size={18}/></Dialog.Close>
