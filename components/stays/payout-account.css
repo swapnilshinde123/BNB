@@ -28,3 +28,16 @@
 .payout-note.payout-done{background:#dff3e5}.payout-note.payout-bad{background:#fde8e6;color:#9f2a1d}
 .payment-utr.payment-online{background:#e4efe5;color:#24563a}
 @media(max-width:640px){.payout-form{grid-template-columns:1fr}.payout-card{padding:16px}}
+.payout-method{grid-column:1/-1;display:inline-flex;gap:4px;background:#eef1e8;border-radius:12px;padding:4px;justify-self:start}
+.payout-method button{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;border-radius:9px;padding:8px 14px;font:inherit;font-size:13px;font-weight:600;color:#55604f;cursor:pointer}
+.payout-method button.on{background:#fff;color:#24563a;box-shadow:0 1px 2px #0000001a}
+.payout-form .payout-wide{grid-column:1/-1}
+.payout-form .payout-wide .hint{font-weight:400}
+.gomzo-gateway .payout-head b .payout-pill{margin-left:2px}
+.gg-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.gg-sum>div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 13px;display:flex;flex-direction:column;gap:2px}
+.gg-sum small{font-size:12px;color:var(--muted)}.gg-sum b{font-size:18px}.gg-sum span{font-size:11.5px;color:var(--muted)}
+.gg-sum .gg-gomzo{background:#e4efe5;border-color:#cfe2d2}.gg-sum .gg-gomzo b{color:#24563a}
+.gg-switch{grid-column:1/-1;flex-direction:row!important;align-items:flex-start;gap:10px!important;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer}
+.gg-switch input{width:18px;height:18px;margin-top:2px;accent-color:#2f6b45}
+.gg-switch span{display:flex;flex-direction:column;gap:2px}.gg-switch small{font-weight:400;color:var(--muted);font-size:12.5px}

@@ -1,6 +1,7 @@
-import {config,database} from './server';
+import {database} from './server';
 import {ensureTenancy} from './tenancy';
-import {cashfreeConfig,cashfreeClient,CashfreeError,splitFor,cfId,cfPhone,releaseAt,vendorIdFor} from './cashfree';
+import {gatewayConfig} from './gateway-settings';
+import {cashfreeClient,CashfreeError,splitFor,cfId,cfPhone,releaseAt,vendorIdFor} from './cashfree';
 import {PLATFORM_COMPANY} from './payments';
 import {paidBatch} from './booking-paid';
 
@@ -18,18 +19,20 @@ export async function ensureGateway(){
   db.prepare('CREATE TABLE IF NOT EXISTS gateway_orders(booking_id TEXT PRIMARY KEY,order_id TEXT NOT NULL UNIQUE,session_id TEXT NOT NULL,env TEXT NOT NULL,amount REAL NOT NULL,gomzo_amount REAL NOT NULL,host_amount REAL NOT NULL,vendor_id TEXT,status TEXT NOT NULL,cf_payment_id TEXT,bank_reference TEXT,paid_at INTEGER,release_at INTEGER,released_at INTEGER,release_error TEXT,release_attempts INTEGER NOT NULL DEFAULT 0,refund_id TEXT,refund_status TEXT,refunded_at INTEGER,refund_error TEXT,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL)'),
   db.prepare('CREATE TABLE IF NOT EXISTS payout_accounts(company_id TEXT PRIMARY KEY,vendor_id TEXT NOT NULL UNIQUE,holder TEXT NOT NULL,account_last4 TEXT NOT NULL,ifsc TEXT NOT NULL,pan_last4 TEXT NOT NULL,account_type TEXT NOT NULL,phone TEXT NOT NULL,email TEXT NOT NULL,status TEXT NOT NULL,remarks TEXT NOT NULL DEFAULT \'\',env TEXT NOT NULL,checked_at INTEGER NOT NULL,updated_at INTEGER NOT NULL,updated_by TEXT NOT NULL)'),
  ]);
+ for(const sql of ["ALTER TABLE payout_accounts ADD COLUMN method TEXT NOT NULL DEFAULT 'bank'","ALTER TABLE payout_accounts ADD COLUMN upi_vpa TEXT NOT NULL DEFAULT ''"]){try{await db.prepare(sql).run()}catch{}}
  ready=true;
 }
 
-export function gatewaySetup(){const c=cashfreeConfig(config());return c?{cfg:c,cf:cashfreeClient(c)}:null}
+/** Cashfree settings: saved by the super admin in Payments (preferred), else the CASHFREE_* worker secrets. */
+export async function gatewaySetup(){const c=await gatewayConfig();return c?{cfg:c,cf:cashfreeClient(c)}:null}
 
-export type PayoutAccount={company_id:string;vendor_id:string;holder:string;account_last4:string;ifsc:string;pan_last4:string;account_type:string;phone:string;email:string;status:string;remarks:string;env:string;checked_at:number;updated_at:number};
+export type PayoutAccount={method:string;upi_vpa:string;company_id:string;vendor_id:string;holder:string;account_last4:string;ifsc:string;pan_last4:string;account_type:string;phone:string;email:string;status:string;remarks:string;env:string;checked_at:number;updated_at:number};
 
 /** The host's payout account, refreshing its Cashfree status while it is still being verified. */
 export async function payoutAccount(companyId:string,refresh=true):Promise<PayoutAccount|null>{
  await ensureGateway();const db=database();
  const row=await db.prepare('SELECT * FROM payout_accounts WHERE company_id=?').bind(companyId).first<PayoutAccount>();
- const g=gatewaySetup();
+ const g=(await gatewaySetup());
  if(!row||!g||row.env!==g.cfg.env)return row||null;
  if(refresh&&row.status!=='ACTIVE'&&Date.now()-row.checked_at>60_000){
   try{const v=await g.cf.getVendor(row.vendor_id);const status=String(v.status||row.status).toUpperCase(),remarks=String(v.remarks||'');
@@ -44,7 +47,7 @@ export async function payoutAccount(companyId:string,refresh=true):Promise<Payou
  * A host company's home: only once its payout account is ACTIVE in Cashfree (otherwise the UPI flow is used).
  */
 export async function gatewayPlan(companyId:string|null|undefined){
- const g=gatewaySetup();if(!g)return null;
+ const g=(await gatewaySetup());if(!g)return null;
  const company=companyId||PLATFORM_COMPANY;
  if(company===PLATFORM_COMPANY)return {vendorId:null as string|null,cfg:g.cfg};
  const acct=await payoutAccount(company).catch(()=>null);
@@ -61,7 +64,7 @@ export async function gatewayOrder(bookingId:string){
 
 /** Creates the Cashfree order (with the host's split) for a booking that is already saved and holding its dates. */
 export async function startOrder(b:{id:string;total:number;name:string;email:string;phone:string;userId:string;propertyName:string;checkIn:string;checkOut:string},plan:{vendorId:string|null},origin:string){
- const g=gatewaySetup();if(!g)throw new CashfreeError('Online payment is not set up.',0);
+ const g=(await gatewaySetup());if(!g)throw new CashfreeError('Online payment is not set up.',0);
  await ensureGateway();
  const split=splitFor(b.total,g.cfg.fee,!!plan.vendorId);
  const phone=cfPhone(b.phone);if(!phone)throw new CashfreeError('Enter a 10-digit Indian mobile number to pay online.',400,'phone');
@@ -87,7 +90,7 @@ async function shortHash(s:string){const d=new Uint8Array(await crypto.subtle.di
 export async function syncOrder(bookingId:string):Promise<'paid'|'pending'|'failed'>{
  const order=await gatewayOrder(bookingId);if(!order)return 'failed';
  if(order.status==='paid'||order.status==='refunded')return 'paid';
- const g=gatewaySetup();if(!g)return 'pending';
+ const g=(await gatewaySetup());if(!g)return 'pending';
  const payments=await g.cf.orderPayments(order.order_id);
  const ok=(Array.isArray(payments)?payments:[]).find(p=>String(p.payment_status).toUpperCase()==='SUCCESS');
  if(!ok)return (Array.isArray(payments)&&payments.length&&payments.every(p=>['FAILED','USER_DROPPED','CANCELLED'].includes(String(p.payment_status).toUpperCase())))?'failed':'pending';
@@ -112,14 +115,14 @@ async function markPaid(order:GatewayOrder,cfPaymentId:string,bankRef:string){
 
 /** Stops a cancelled booking's order from being paid later. Best effort. */
 export async function closeOrder(bookingId:string){
- const order=await gatewayOrder(bookingId);const g=gatewaySetup();if(!order||!g||order.status!=='created')return;
+ const order=await gatewayOrder(bookingId);const g=(await gatewaySetup());if(!order||!g||order.status!=='created')return;
  try{await g.cf.terminateOrder(order.order_id)}catch{}
  await database().prepare("UPDATE gateway_orders SET status='closed',updated_at=? WHERE booking_id=? AND status='created'").bind(Date.now(),bookingId).run();
 }
 
 /** Full refund to the guest (host's split is taken back from their held share). */
 export async function refundBooking(bookingId:string,note:string){
- const order=await gatewayOrder(bookingId);const g=gatewaySetup();
+ const order=await gatewayOrder(bookingId);const g=(await gatewaySetup());
  if(!order||!g||order.status!=='paid'||order.refund_id)return null;
  const refundId=cfId('rf_'+order.order_id);
  const db=database();
@@ -136,7 +139,7 @@ export async function refundBooking(bookingId:string,note:string){
 
 /** Cron: once a guest has checked out, release the host's held share. */
 export async function releaseDuePayouts(now=Date.now()){
- const g=gatewaySetup();if(!g)return 0;await ensureGateway();const db=database();
+ const g=(await gatewaySetup());if(!g)return 0;await ensureGateway();const db=database();
  const due=(await db.prepare("SELECT o.* FROM gateway_orders o JOIN bookings b ON b.id=o.booking_id WHERE o.status='paid' AND o.vendor_id IS NOT NULL AND o.released_at IS NULL AND o.release_attempts<8 AND o.release_at<=? AND b.status='confirmed' AND o.env=? LIMIT 25").bind(now,g.cfg.env).all<GatewayOrder>()).results;
  let done=0;
  for(const o of due){

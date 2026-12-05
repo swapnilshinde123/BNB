@@ -5,7 +5,7 @@ import {database} from '@/lib/server';
 // Cashfree payment webhook (order_meta.notify_url). The signature proves it came from Cashfree;
 // even then the payment is read back from Cashfree's API before anything is recorded.
 export async function POST(req:Request){
- const g=gatewaySetup();if(!g)return json({ok:false},503);
+ const g=(await gatewaySetup());if(!g)return json({ok:false},503);
  const raw=await req.text();
  if(!await webhookValid(g.cfg.secret,req.headers.get('x-webhook-timestamp'),raw,req.headers.get('x-webhook-signature')))return json({error:'Bad signature.'},401);
  let event:any;try{event=JSON.parse(raw)}catch{return json({error:'Bad payload.'},400)}

@@ -40,3 +40,5 @@
 .booking-review-dialog .booking-review-actions .primary{box-shadow:0 8px 22px #263f3330;letter-spacing:.1px}
 .booking-review-dialog .booking-review-actions .primary:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 12px 26px #263f3338}
 @media(max-width:520px){.booking-review-dialog .booking-review-actions{grid-template-columns:minmax(0,1fr)}.booking-review-dialog .booking-review-actions .primary{order:-1}}
+.booking-review-policy{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;padding:11px 13px;border-radius:12px;background:#e9f3ea;color:#24563a;font-size:12.5px;line-height:1.5}
+.booking-review-policy svg{flex:none;margin-top:1px}

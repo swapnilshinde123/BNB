@@ -194,3 +194,8 @@
 .pf-online-apps{display:flex;gap:6px}
 .pf-online-apps .pf-mark{border-radius:9px}
 .pf-note.pf-test{background:#eef4fb;color:#2b4f7a;text-align:center}
+.pf-badge-fail{background:#fde8e6}.pf-badge-fail span{background:#c8372d;animation:pf-pop-in .55s cubic-bezier(.3,1.6,.5,1) both,pf-shake .5s .55s ease both}.pf-badge-fail:before{border:2px solid #c8372d44}
+.pf-badge-paid{background:#e4f2e7}.pf-badge-paid span{background:#2f7d4f;animation:pf-pop-in .55s cubic-bezier(.3,1.6,.5,1) both}.pf-badge-paid:before{border:2px solid #2f7d4f44}
+.pf-receipt{width:100%;margin:0;border:1px solid #e3e8dc;border-radius:16px;background:#fff;padding:4px 14px}
+.pf-receipt div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed #e3e8dc;font-size:13px}.pf-receipt div:last-child{border-bottom:0}
+.pf-receipt dt{color:#6b7166}.pf-receipt dd{margin:0;font-weight:700;color:#24352c;text-align:right}

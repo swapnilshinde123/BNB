@@ -103,13 +103,14 @@ export function cashfreeClient(c:CashfreeConfig,f:Fetcher=fetch){
   releaseVendor:(orderId:string,vendorId:string,at:number)=>call('PUT',`${v2Base(c.env)}/easy-split/orders/${encodeURIComponent(orderId)}/settlement-eligibility/vendors/${encodeURIComponent(vendorId)}`,{settlementEligibilityDateUpdate:istStamp(at)},{'X-Client-Id':c.appId,'X-Client-Secret':c.secret}),
  };
 }
-export type VendorInput={vendorId:string;name:string;email:string;phone:string;accountHolder:string;accountNumber:string;ifsc:string;pan:string;accountType:'INDIVIDUAL'|'BUSINESS'};
+export type VendorInput={vendorId:string;name:string;email:string;phone:string;accountHolder:string;pan:string;accountType:'INDIVIDUAL'|'BUSINESS'}&({method:'bank';accountNumber:string;ifsc:string}|{method:'upi';vpa:string});
 function vendorBody(v:VendorInput){
  return {vendor_id:v.vendorId,status:'ACTIVE',name:v.name,email:v.email,phone:v.phone,verify_account:true,dashboard_access:false,schedule_option:1,
-  bank:{account_number:v.accountNumber,account_holder:v.accountHolder,ifsc:v.ifsc},
+  ...(v.method==='upi'?{upi:{vpa:v.vpa,account_holder:v.accountHolder}}:{bank:{account_number:v.accountNumber,account_holder:v.accountHolder,ifsc:v.ifsc}}),
   kyc_details:{account_type:v.accountType,pan:v.pan}};
 }
 
 export const validIfsc=(v:string)=>/^[A-Z]{4}0[A-Z0-9]{6}$/.test(v);
 export const validPan=(v:string)=>/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(v);
 export const validAccount=(v:string)=>/^\d{9,18}$/.test(v);
+export const validVpa=(v:string)=>/^[a-zA-Z0-9._-]{2,256}@[a-zA-Z][a-zA-Z0-9.-]{1,63}$/.test(v);

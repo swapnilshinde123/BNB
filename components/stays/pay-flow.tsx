@@ -5,11 +5,12 @@ import {QRCodeSVG,QRCodeCanvas} from 'qrcode.react';
 import {ArrowLeft,ArrowRight,Download,ScanLine,CalendarDays,Check,ChevronRight,Clock3,Copy,LockKeyhole,MessageCircle,QrCode,RotateCcw,ShieldCheck,Smartphone,TimerOff,Users,X} from 'lucide-react';
 import {money,photo} from '@/lib/properties';
 import {countLabel} from '@/lib/count-label';
+import {deadlineLabel} from '@/lib/cancellation';
 import './pay-flow.css';
 
 export type Gateway={sessionId:string;orderId:string;mode:'sandbox'|'production'};
 export type PayFlowData={gateway?:Gateway;holdSeconds?:number;direct?:boolean;qr?:boolean;bookingId:string;amount:number;upiId:string;payee:string;expiresAt:number;skew:number;hostWhatsapp:string;home:{name:string;area:string;image:string};checkIn:string;checkOut:string;guests:number;guestName:string;app?:AppKey|null;step?:Step};
-type Step='choose'|'waiting'|'checking'|'review'|'expired';
+type Step='choose'|'waiting'|'checking'|'failed'|'review'|'expired';
 type AppKey='phonepe'|'gpay'|'paytm'|'other';
 type Platform='android'|'ios'|'desktop';
 const STORE='gomzo-pay-flow';
@@ -102,7 +103,8 @@ export function PayFlow({data,onClose,onBookings,onChange}:{data:PayFlowData;onC
  const expiring=useRef(false);
  useEffect(()=>{setPlatform(detectPlatform())},[]);
  const left=Math.max(0,Math.ceil((data.expiresAt-(now+data.skew))/1000));
- const live=step==='choose'||step==='waiting'||step==='checking';
+ const live=step==='choose'||step==='waiting'||step==='checking'||step==='failed';
+ const [failReason,setFailReason]=useState('');
  useEffect(()=>{if(!live)return;const t=setInterval(()=>setNow(Date.now()),250);return()=>clearInterval(t)},[live]);
  useEffect(()=>{remember({...data,step,app,qr:viaQr})},[data,step,app,viaQr]);
  // Coming back from the UPI app: nudge the "Yes, I've paid" button.
@@ -110,7 +112,7 @@ export function PayFlow({data,onClose,onBookings,onChange}:{data:PayFlowData;onC
  const post=useCallback(async(body:Record<string,unknown>)=>{const r=await fetch('/api/bookings/payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:data.bookingId,...body})});const d:any=await r.json().catch(()=>({}));return {ok:r.ok,status:r.status,d}},[data.bookingId]);
  useEffect(()=>{if(!live||left>0||expiring.current||busy||inCheckout)return;expiring.current=true;setStep('expired');void post({action:'expire'}).then(r=>{if(r.d?.status==='paid'){setStep('review');remember(null)}}).catch(()=>{}).finally(()=>onChange?.())},[left,live,busy,inCheckout,post,onChange]);
  // Online: ask Gomzo (which asks Cashfree) whether the payment went through.
- const verify=useCallback(async()=>{try{const {ok,d}=await post({action:'verify'});if(!ok)return 'pending';if(d.status==='paid'){setStep('review');remember(null);onChange?.();return 'paid'}if(d.booking==='cancelled'){setStep('expired');onChange?.();return 'cancelled'}return d.status as string}catch{return 'pending'}},[post,onChange]);
+ const verify=useCallback(async()=>{try{const {ok,d}=await post({action:'verify'});if(!ok)return 'pending';if(d.status==='paid'){setStep('review');remember(null);onChange?.();return 'paid'}if(d.booking==='cancelled'){setStep('expired');onChange?.();return 'cancelled'}if(d.status==='failed'){setFailReason('');setStep('failed')}return d.status as string}catch{return 'pending'}},[post,onChange]);
  // Back on the page after paying (or after a reload while checking): keep checking for a minute.
  useEffect(()=>{if(!online||step!=='checking')return;let n=0,stop=false;const tick=async()=>{if(stop)return;const s=await verify();if(stop||s==='paid'||s==='cancelled')return;if(++n<20)timer=setTimeout(tick,3000)};let timer=setTimeout(tick,600);return()=>{stop=true;clearTimeout(timer)}},[online,step,verify]);
  async function payOnline(){
@@ -122,8 +124,8 @@ export function PayFlow({data,onClose,onBookings,onChange}:{data:PayFlowData;onC
   setInCheckout(false);setBusy('');
   const s=await verify();
   if(s==='paid'||s==='cancelled')return;
-  if(s==='failed'){setStep('choose');setError('Payment didn’t go through. Tap Pay to try again.');return}
-  if(res.error){setStep('choose');setError(res.error.message&&!/closed|cancel/i.test(res.error.message)?res.error.message:'Payment wasn’t completed. Tap Pay to try again.');return}
+  if(s==='failed')return;
+  if(res.error){const msg=res.error.message||'';if(!msg||/closed|cancel|dropped/i.test(msg)){setStep('choose');setError('Payment wasn’t completed. Tap Pay to try again.')}else{setFailReason(msg);setStep('failed')}return}
   setStep('checking');
  }
 
@@ -193,6 +195,14 @@ export function PayFlow({data,onClose,onBookings,onChange}:{data:PayFlowData;onC
   {error&&<p className="error" role="alert">{error}</p>}
   <div className="pf-row"><button type="button" className="outline" disabled={!!busy} onClick={()=>void verify()}><RotateCcw size={15}/>Check again</button><button type="button" className="outline" disabled={!!busy} onClick={()=>void payOnline()}>Pay now</button></div>
  </div>;
+ else if(online&&step==='failed')body=<div className="pf-step pf-result" key="failed">
+  <div className="pf-badge pf-badge-fail"><span><X size={30}/></span></div>
+  <h2>Payment failed</h2>
+  <p className="pf-lead">{failReason?<>{failReason}. </>:null}Your payment didn’t go through, so no money was taken. If any amount was debited, it comes back to you automatically.</p>
+  <p className="pf-note pf-test">Your dates are still held for <b>{clock(left)}</b>. Try again with the same or another app or card.</p>
+  {error&&<p className="error" role="alert">{error}</p>}
+  <div className="pf-actions"><button type="button" className="primary" disabled={!!busy} onClick={()=>{setError('');void payOnline()}}>{busy?<><span className="pf-spin" aria-hidden="true"/>Opening payment…</>:<><RotateCcw size={17}/>Try again</>}</button><button type="button" className="outline" disabled={!!busy} onClick={()=>setAskLeave(true)}>Cancel booking</button></div>
+ </div>;
  else if(step==='choose'&&!desktop)body=<div className="pf-step" key="choose">
   <h2>Pay with</h2>
   <p className="pf-lead">{data.direct?<>Pick your UPI app. It opens with {money(data.amount)} already filled in.</>:<>Quickest: save the QR and scan it from your gallery, so <b>{money(data.amount)}</b> fills in by itself. Or pick an app and pay to our UPI ID.</>}</p>
@@ -232,9 +242,10 @@ export function PayFlow({data,onClose,onBookings,onChange}:{data:PayFlowData;onC
   <div className="pf-row">{app&&<button type="button" className="outline" disabled={!!busy} onClick={()=>open(app)}><RotateCcw size={15}/>Open {APPS[app].name} again</button>}<button type="button" className="outline" disabled={!!busy} onClick={()=>{setStep('choose');setBack(false)}}>Another app</button></div>
  </div>;
  else if(step==='review')body=<div className="pf-step pf-result" key="review">
-  <div className="pf-badge pf-badge-review"><span><Clock3 size={30}/></span></div>
+  {online?<div className="pf-badge pf-badge-paid"><span><Check size={30}/></span></div>:<div className="pf-badge pf-badge-review"><span><Clock3 size={30}/></span></div>}
   <h2>{online?'Payment received':'Payment sent for review'}</h2>
   <p className="pf-lead">{online?<>We got your {money(data.amount)} payment. Your host will now check your ID and confirm the booking. If they decline, the full amount is refunded.</>:<>Your host will check the {money(data.amount)} payment and your ID. We’ll message you as soon as they approve the booking.</>}</p>
+  {online&&<dl className="pf-receipt"><div><dt>Amount paid</dt><dd>{money(data.amount)}</dd></div><div><dt>Booking ref</dt><dd>{data.bookingId}</dd></div><div><dt>Free cancellation until</dt><dd>{deadlineLabel(data.checkIn)}</dd></div></dl>}
   <ol className="pf-progress"><li className="done"><span><Check size={13}/></span>{online?'Paid online':'Paid by UPI'}</li><li className="now"><span/>{online?'Host checks your ID':'Host checks payment & ID'}</li><li><span/>Booking confirmed</li></ol>
   <div className="pf-actions"><button type="button" className="primary" onClick={()=>{remember(null);onBookings()}}>OK<ArrowRight size={17}/></button><a className="outline pf-wa" href={whatsapp} target="_blank" rel="noreferrer"><MessageCircle size={17}/>Contact host on WhatsApp</a></div>
  </div>;
