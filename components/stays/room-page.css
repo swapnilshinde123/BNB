@@ -79,13 +79,28 @@
 .wizard-fields .optional{font-style:normal;font-weight:500;color:#8a918b}
 .price-summary .offer-line{color:#1f8a4c;font-weight:600}.price-summary .offer-line b{color:#1f8a4c}
 .reservation .offer-was{color:#8a918b;font-weight:600;font-size:.7em;margin-right:4px}
-.offer-coupon{display:flex;align-items:center;gap:12px;margin:4px 0 14px;padding:12px 12px 12px 14px;border:1.5px dashed #e4b29f;border-radius:16px;background:#fdf5f1}
+.offer-coupon{margin:4px 0 14px;border:1.5px dashed #e4b29f;border-radius:16px;background:#fdf5f1;overflow:hidden}
 .offer-coupon.on{border-style:solid;border-color:#9cc8ad;background:#eef7f1}
+.offer-coupon-main,.offer-coupon-list li{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px}
 .offer-coupon-tag{flex:none;width:36px;height:36px;border-radius:50%;background:#dd643f;color:#fff;font-weight:800;display:grid;place-items:center;font-size:16px}
 .offer-coupon.on .offer-coupon-tag{background:#1f8a4c}
-.offer-coupon div{flex:1;min-width:0;line-height:1.3}.offer-coupon b{display:block;font-size:14px;color:#1d2420}.offer-coupon small{display:block;font-size:12.5px;color:#6d736e;margin-top:2px}
-.offer-coupon button{flex:none;height:36px;padding:0 14px;border-radius:18px;border:0;background:#263f33;color:#fff;font-weight:700;font-size:13.5px;cursor:pointer}
-.offer-coupon.on button{background:#fff;color:#263f33;border:1px solid #cfd8d0}
+.offer-coupon-main>div,.offer-coupon-list li>div{flex:1;min-width:0;line-height:1.3}
+.offer-coupon b{display:block;font-size:14px;color:#1d2420}.offer-coupon small{display:block;font-size:12.5px;color:#6d736e;margin-top:2px}
+.offer-coupon-btn{flex:none;height:36px;padding:0 14px;border-radius:18px;border:0;background:#263f33;color:#fff;font-weight:700;font-size:13.5px;cursor:pointer}
+.offer-coupon.on .offer-coupon-main .offer-coupon-btn,.offer-coupon-list li.on .offer-coupon-btn{background:#fff;color:#263f33;border:1px solid #cfd8d0}
+.offer-coupon-auto{flex:none;display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 11px;border-radius:14px;background:#fff;border:1px solid #ead2c7;color:#9a5a42;font-size:12.5px;font-weight:700}
+.offer-coupon-auto.on{border-color:#9cc8ad;color:#1f7a45;background:#fff}
+.offer-coupon-more{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border:0;border-top:1px dashed #e4b29f;background:transparent;font:inherit;font-size:13px;color:#4f5651;cursor:pointer;text-align:left}
+.offer-coupon.on .offer-coupon-more{border-top-color:#b9d9c5}
+.offer-coupon-more-cta{display:inline-flex;align-items:center;gap:4px;font-weight:700;color:#263f33}
+.offer-coupon-more-cta svg{transition:transform .2s}
+.offer-coupon-more[aria-expanded="true"] .offer-coupon-more-cta svg{transform:rotate(180deg)}
+.offer-coupon-list{list-style:none;margin:0;padding:0 8px 8px;display:grid;gap:6px}
+.offer-coupon-list li{background:#fff;border:1px solid #f0ddd4;border-radius:12px;padding:10px 10px 10px 12px}
+.offer-coupon-list li.on{border-color:#b9d9c5;background:#f6fbf8}
+.offer-coupon-dot{flex:none;width:28px;height:28px;border-radius:50%;background:#fbe3d9;color:#c4532f;font-weight:800;display:grid;place-items:center;font-size:13px}
+.offer-coupon-list li.on .offer-coupon-dot{background:#d9efe2;color:#1f7a45}
+.offer-coupon-list b{font-size:13.5px}
 .room-reserve-bar .offer-was{color:#8a918b;font-size:13px;margin-right:6px}
 .room-reserve-bar small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:100%}
 .room-reserve-bar>div{min-width:0}
