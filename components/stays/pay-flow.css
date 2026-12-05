@@ -209,3 +209,5 @@
 .pf-copy{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:1px dashed #cfd8c8;background:#f8faf5;border-radius:12px;padding:8px 12px;font:inherit;cursor:pointer;text-align:left}
 .pf-copy span{display:flex;flex-direction:column;min-width:0}.pf-copy span small{font-size:11px}.pf-copy span b{font-size:15px;color:#24352c;overflow-wrap:anywhere}
 .pf-copy em{flex:none;display:inline-flex;align-items:center;gap:5px;font-style:normal;font-size:13px;font-weight:700;color:#2f6b45}
+.pf-step-apps{display:flex;align-items:center;gap:6px}.pf-step-apps .pf-mark{border-radius:8px}.pf-step-apps small{margin-left:2px}
+.pf-wait .pf-app-qr{width:100%;text-align:left}
