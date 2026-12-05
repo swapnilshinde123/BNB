@@ -67,13 +67,13 @@ export type ChannelNight={date:string;platform:string;platformName:string;kind:s
 const longDay=(d:string)=>new Date(d+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
 /** Calendar → click an Airbnb (or other platform) night: everything the platform shares, in the same layout as a Gomzo booking. */
 export function ChannelBookingDialog({night,homeName,onClose}:{night:ChannelNight|null;homeName:string;onClose:()=>void}){
- const n=night,reservation=n?.kind==='reservation',nights=n?.start_date&&n.end_date?Math.round((Date.parse(n.end_date)-Date.parse(n.start_date))/86400000):0;
+ const n=night,reservation=!!n,nights=n?.start_date&&n.end_date?Math.round((Date.parse(n.end_date)-Date.parse(n.start_date))/86400000):0;
  return <Dialog.Root open={!!n} onOpenChange={o=>{if(!o)onClose()}}><Dialog.Portal><Dialog.Overlay className="host-invite-overlay"/><Dialog.Content className="host-invite-dialog calendar-booking-dialog">
   <Dialog.Close className="host-invite-close" aria-label="Close booking details"><X size={20}/></Dialog.Close>
   <span className={'source-badge source-badge-lg '+(n?.platform||'')} aria-hidden="true">{n?.platform==='airbnb'?<img src="/brand/airbnb-badge.png" alt="" width={48} height={48}/>:n?.platformName.charAt(0)}</span>
   <Dialog.Title>{reservation?'Booking details':'Blocked night'}</Dialog.Title>
   <Dialog.Description>{homeName} · {n?longDay(n.date):''}</Dialog.Description>
-  {n&&<><div className="calendar-booking-summary"><span className="badge external">{reservation?'Booked on ':'Blocked on '}{n.platformName}</span>{n.reference&&<span>{n.reference}</span>}</div>
+  {n&&<><div className="calendar-booking-summary"><span className="badge external">{reservation?'Booked on ':'Blocked on '}{n.platformName}</span>{n.reference?<span>{n.reference}</span>:<span className="muted">No booking ID shared</span>}</div>
    <div className="calendar-booking-guest"><h3>{reservation?n.platformName+' guest':n.summary||'Not available'}</h3>{n.contact&&<span className="channel-contact"><Phone size={16}/>Phone ends in {n.contact}</span>}</div>
    <dl className="calendar-booking-facts">
     {n.start_date&&<div><dt>Check in</dt><dd>{longDay(n.start_date)}</dd></div>}
