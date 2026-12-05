@@ -1,13 +1,13 @@
 'use client';
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {Dialog} from 'radix-ui';
-import {QRCodeSVG} from 'qrcode.react';
-import {ArrowLeft,ArrowRight,CalendarDays,Check,ChevronRight,Clock3,Copy,LockKeyhole,MessageCircle,QrCode,RotateCcw,ShieldCheck,Smartphone,TimerOff,Users,X} from 'lucide-react';
+import {QRCodeSVG,QRCodeCanvas} from 'qrcode.react';
+import {ArrowLeft,ArrowRight,Download,ScanLine,CalendarDays,Check,ChevronRight,Clock3,Copy,LockKeyhole,MessageCircle,QrCode,RotateCcw,ShieldCheck,Smartphone,TimerOff,Users,X} from 'lucide-react';
 import {money,photo} from '@/lib/properties';
 import {countLabel} from '@/lib/count-label';
 import './pay-flow.css';
 
-export type PayFlowData={direct?:boolean;bookingId:string;amount:number;upiId:string;payee:string;expiresAt:number;skew:number;hostWhatsapp:string;home:{name:string;area:string;image:string};checkIn:string;checkOut:string;guests:number;guestName:string;app?:AppKey|null;step?:Step};
+export type PayFlowData={direct?:boolean;qr?:boolean;bookingId:string;amount:number;upiId:string;payee:string;expiresAt:number;skew:number;hostWhatsapp:string;home:{name:string;area:string;image:string};checkIn:string;checkOut:string;guests:number;guestName:string;app?:AppKey|null;step?:Step};
 type Step='choose'|'waiting'|'review'|'expired';
 type AppKey='phonepe'|'gpay'|'paytm'|'other';
 type Platform='android'|'ios'|'desktop';
@@ -64,6 +64,24 @@ export function PayFlow({data,onClose,onBookings,onChange}:{data:PayFlowData;onC
  const [busy,setBusy]=useState<''|'paid'|'cancel'>('');
  const [askLeave,setAskLeave]=useState(false);
  const [copiedWhat,setCopiedWhat]=useState<''|'id'|'amount'>('');
+ const [viaQr,setViaQr]=useState(!!data.qr);
+ const qrCanvas=useRef<HTMLCanvasElement>(null);
+ // Personal UPI IDs: apps refuse a web link with the amount filled in, but a scanned QR is fine.
+ // Save the QR (with the amount in it) to the phone, then scan it from the gallery in any UPI app.
+ async function saveQr(){
+  const src=qrCanvas.current;if(!src)return;
+  const W=900,H=1180,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');if(!g)return;
+  g.fillStyle='#ffffff';g.fillRect(0,0,W,H);g.fillStyle='#263f33';g.font='800 46px system-ui,sans-serif';g.textAlign='center';
+  g.fillText('Pay '+money(data.amount)+' to '+(data.payee||'Gomzo'),W/2,110);g.font='500 30px system-ui,sans-serif';g.fillStyle='#5f6a5c';g.fillText(data.home.name+' · '+data.bookingId,W/2,160);
+  g.drawImage(src,90,210,720,720);g.font='600 30px system-ui,sans-serif';g.fillStyle='#24352c';g.fillText(data.upiId,W/2,1000);
+  g.font='500 26px system-ui,sans-serif';g.fillStyle='#7f8879';g.fillText('Scan with any UPI app · amount fills in by itself',W/2,1060);g.fillText('gomzo.co',W/2,1110);
+  const blob:Blob|null=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob)return;
+  const file=new File([blob],`Gomzo-pay-${data.bookingId}.png`,{type:'image/png'});
+  setViaQr(true);setStep('waiting');setApp(null);setBack(false);
+  try{if(platform==='ios'&&(navigator as any).canShare?.({files:[file]})){await (navigator as any).share({files:[file],title:'Gomzo payment QR'});return}}catch{}
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+ }
+ const openHome=(key:AppKey)=>{setApp(key);const h=APPS[key].home[platform==='ios'?'ios':'android'];if(h)window.location.href=h};
  const [error,setError]=useState('');
  const [copied,setCopied]=useState(false);
  const [back,setBack]=useState(false);
@@ -74,7 +92,7 @@ export function PayFlow({data,onClose,onBookings,onChange}:{data:PayFlowData;onC
  const left=Math.max(0,Math.ceil((data.expiresAt-(now+data.skew))/1000));
  const live=step==='choose'||step==='waiting';
  useEffect(()=>{if(!live)return;const t=setInterval(()=>setNow(Date.now()),250);return()=>clearInterval(t)},[live]);
- useEffect(()=>{remember({...data,step,app})},[data,step,app]);
+ useEffect(()=>{remember({...data,step,app,qr:viaQr})},[data,step,app,viaQr]);
  // Coming back from the UPI app: nudge the "Yes, I've paid" button.
  useEffect(()=>{const seen=()=>{if(document.visibilityState==='visible'&&step==='waiting'){setNow(Date.now());setBack(true)}};document.addEventListener('visibilitychange',seen);window.addEventListener('pageshow',seen);return()=>{document.removeEventListener('visibilitychange',seen);window.removeEventListener('pageshow',seen)}},[step]);
  const post=useCallback(async(body:Record<string,unknown>)=>{const r=await fetch('/api/bookings/payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:data.bookingId,...body})});const d:any=await r.json().catch(()=>({}));return {ok:r.ok,status:r.status,d}},[data.bookingId]);
@@ -131,8 +149,9 @@ export function PayFlow({data,onClose,onBookings,onChange}:{data:PayFlowData;onC
  let body:React.ReactNode;
  if(step==='choose'&&!desktop)body=<div className="pf-step" key="choose">
   <h2>Pay with</h2>
-  <p className="pf-lead">{data.direct?<>Pick your UPI app. It opens with {money(data.amount)} already filled in.</>:<>Pick your UPI app. We copy our UPI ID and open the app: choose <b>Pay to UPI ID</b>, paste it and pay <b>{money(data.amount)}</b>.</>}</p>
-  <div className="pf-apps">{apps.map((k,i)=><button type="button" key={k} className="pf-app" style={{'--i':i} as React.CSSProperties} onClick={()=>open(k)}><AppMark app={k}/><span><b>{APPS[k].name}</b><small>{k==='other'?(data.direct?'BHIM, CRED, bank apps…':'Copies the UPI ID'):data.direct?'Opens the app':'Copies UPI ID & opens the app'}</small></span><ChevronRight size={18}/></button>)}</div>
+  <p className="pf-lead">{data.direct?<>Pick your UPI app. It opens with {money(data.amount)} already filled in.</>:<>Quickest: save the QR and scan it from your gallery, so <b>{money(data.amount)}</b> fills in by itself. Or pick an app and pay to our UPI ID.</>}</p>
+  {!data.direct&&<button type="button" className="pf-app pf-app-best" onClick={()=>void saveQr()}><span className="pf-mark pf-mark-qr"><ScanLine size={20}/></span><span><b>Amount filled in · scan from gallery</b><small>Saves a QR to your phone. In PhonePe / Google Pay tap Scan → gallery</small></span><Download size={18}/></button>}
+  <div className="pf-apps">{apps.map((k,i)=><button type="button" key={k} className="pf-app" style={{'--i':i} as React.CSSProperties} onClick={()=>{setViaQr(false);open(k)}}><AppMark app={k}/><span><b>{APPS[k].name}</b><small>{k==='other'?(data.direct?'BHIM, CRED, bank apps…':'Copies the UPI ID'):data.direct?'Opens the app':'Copies UPI ID & opens the app'}</small></span><ChevronRight size={18}/></button>)}</div>
   <button type="button" className={'pf-app pf-app-qr'+(showQr?' open':'')} style={{'--i':apps.length} as React.CSSProperties} onClick={()=>setShowQr(v=>!v)} aria-expanded={showQr}><span className="pf-mark pf-mark-qr"><QrCode size={20}/></span><span><b>Show QR code</b><small>Pay from another phone</small></span><ChevronRight size={18}/></button>
   {showQr&&<div className="pf-qr-wrap">{qr}{utrBox}{error&&<p className="error" role="alert">{error}</p>}{paidButton}</div>}
   <p className="pf-hint"><ShieldCheck size={15}/><span>{data.direct?<>After paying, tap <b>Done</b> in your app to come back here.</>:<>After paying, come back to this page and enter the UTR from your app.</>}</span></p>
@@ -149,9 +168,14 @@ export function PayFlow({data,onClose,onBookings,onChange}:{data:PayFlowData;onC
  </div>;
  else if(step==='waiting')body=<div className="pf-step pf-wait" key="wait">
   <TimerRing left={left}>{app&&<span className="pf-ring-app"><AppMark app={app} size={40}/></span>}</TimerRing>
-  <h2>{back?'Did your payment go through?':`Finish paying in ${app?APPS[app].name:'your UPI app'}`}</h2>
-  <p className="pf-lead">{data.direct?<>Pay <b>{money(data.amount)}</b> and tap <b>Done</b> in the app. Back here, enter the UTR and confirm before the timer ends.</>:<>In {app?APPS[app].name:'your UPI app'} choose <b>Pay to UPI ID</b>, paste the ID and pay exactly <b>{money(data.amount)}</b>. Then come back and enter the UTR.</>}</p>
-  {!data.direct&&<div className="pf-manual">
+  <h2>{back?'Did your payment go through?':viaQr?'Scan the saved QR in your app':`Finish paying in ${app?APPS[app].name:'your UPI app'}`}</h2>
+  <p className="pf-lead">{viaQr&&!data.direct?<>The QR has the amount and our UPI ID in it, so nothing needs typing. After paying, enter the UTR here before the timer ends.</>:data.direct?<>Pay <b>{money(data.amount)}</b> and tap <b>Done</b> in the app. Back here, enter the UTR and confirm before the timer ends.</>:<>In {app?APPS[app].name:'your UPI app'} choose <b>Pay to UPI ID</b>, paste the ID and pay exactly <b>{money(data.amount)}</b>. Then come back and enter the UTR.</>}</p>
+  {!data.direct&&viaQr&&<div className="pf-qr-steps">
+   <ol><li><b>QR saved</b> to your phone (Photos / Downloads).</li><li>Open your UPI app and tap <b>Scan</b>.</li><li>Tap the <b>gallery / photo</b> icon and pick the Gomzo QR.</li><li><b>{money(data.amount)}</b> fills in by itself. Pay, then come back here.</li></ol>
+   <div className="pf-qr-open">{(['phonepe','gpay','paytm'] as AppKey[]).map(k=><button type="button" key={k} onClick={()=>openHome(k)}><AppMark app={k} size={30}/><span>Open {APPS[k].name}</span></button>)}</div>
+   <button type="button" className="text-button" onClick={()=>void saveQr()}><Download size={14}/>Save the QR again</button>
+  </div>}
+  {!data.direct&&!viaQr&&<div className="pf-manual">
    <button type="button" onClick={()=>void copyText(data.upiId,'id')}><span><small>UPI ID</small><b>{data.upiId}</b></span><em>{copiedWhat==='id'?<><Check size={14}/>Copied</>:<><Copy size={14}/>Copy</>}</em></button>
    <button type="button" onClick={()=>void copyText(String(data.amount),'amount')}><span><small>Amount</small><b>{money(data.amount)}</b></span><em>{copiedWhat==='amount'?<><Check size={14}/>Copied</>:<><Copy size={14}/>Copy</>}</em></button>
   </div>}
@@ -182,6 +206,7 @@ export function PayFlow({data,onClose,onBookings,onChange}:{data:PayFlowData;onC
    {!desktop&&<span className="pf-grip" aria-hidden="true"/>}
    {header}
    <div className="pf-body">{desktop&&summary}<div className="pf-main">{!desktop&&step==='choose'&&<div className="pf-mini"><img src={photo(data.home.image,200)} alt=""/><span><b>{data.home.name}</b><small>{day(data.checkIn)} → {day(data.checkOut)} · {countLabel(data.guests,'guest')}</small></span></div>}{body}</div></div>
+   <div aria-hidden="true" style={{position:'absolute',left:-9999,top:0,width:1,height:1,overflow:'hidden'}}><QRCodeCanvas ref={qrCanvas} value={upi} size={720} level="M" marginSize={2} bgColor="#ffffff" fgColor="#111111"/></div>
    {askLeave&&<div className="pf-leave" role="alertdialog" aria-modal="true" aria-labelledby="pf-leave-title" aria-describedby="pf-leave-text">
     <div className="pf-leave-card">
      <span className="pf-leave-icon" aria-hidden="true"><TimerOff size={22}/></span>
