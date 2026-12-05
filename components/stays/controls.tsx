@@ -42,3 +42,44 @@ export function StayRangePicker({start,end,min,blocked=[],onChange}:{start:strin
   </Dialog.Content></Dialog.Portal></Dialog.Root>
 }
 export function MonthPicker({value,onChange}:{value:string;onChange:(value:string)=>void}){const [open,setOpen]=useState(false),[year,setYear]=useState(Number(value.slice(0,4)));return <Popover.Root open={open} onOpenChange={next=>{setOpen(next);if(next)setYear(Number(value.slice(0,4)))}}><Popover.Trigger className="month-picker-trigger" aria-label="Reporting month" type="button">{asDate(value+'-01').toLocaleDateString('en-IN',{month:'long',year:'numeric'})}<ChevronDown size={14}/></Popover.Trigger><Popover.Portal><Popover.Content className="date-popover month-popover" sideOffset={10} collisionPadding={12} onEscapeKeyDown={e=>e.stopPropagation()}><div className="month-year-nav"><button type="button" aria-label="Previous year" onClick={()=>setYear(year-1)}><ChevronLeft size={17}/></button><b>{year}</b><button type="button" aria-label="Next year" onClick={()=>setYear(year+1)}><ChevronRight size={17}/></button></div><p>CHOOSE A MONTH TO EXPLORE</p><div className="month-options">{Array.from({length:12},(_,i)=>{const v=`${year}-${String(i+1).padStart(2,'0')}`;return <button type="button" aria-pressed={v===value} className={v===value?'selected':''} key={v} onClick={()=>{onChange(v);setOpen(false)}}>{new Date(year,i,1).toLocaleDateString('en-IN',{month:'short'})}</button>})}</div></Popover.Content></Popover.Portal></Popover.Root>}
+
+/** Date range for reports, in the same calendar dialog as the booking picker. `to` is the last day shown (inclusive). */
+export function ReportRangePicker({from,to,max,children,onChange}:{from:string;to:string;max:string;children:React.ReactNode;onChange:(from:string,to:string)=>void}){
+ const [open,setOpen]=useState(false),[month,setMonth]=useState(asDate(from)),[phase,setPhase]=useState<'from'|'to'>('from'),[draft,setDraft]=useState({from,to});
+ const days=draft.from&&draft.to?Math.round((asDate(draft.to).getTime()-asDate(draft.from).getTime())/86400000)+1:0;
+ const pick=(date?:Date)=>{if(!date)return;const d=key(date);if(phase==='from'||!draft.from||d<draft.from){setDraft({from:d,to:''});setPhase('to')}else{setDraft({from:draft.from,to:d});setPhase('from')}};
+ const long=(v:string)=>v?asDate(v).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'}):'Pick a date';
+ const quick=(label:string,a:string,b:string)=><button type="button" className={'report-quick'+(draft.from===a&&draft.to===b?' on':'')} onClick={()=>{setDraft({from:a,to:b});setMonth(asDate(a));setPhase('from')}}>{label}</button>;
+ const today=max,dow=(asDate(today).getDay()+6)%7,monday=nextDate(today,-dow);
+ return <Dialog.Root open={open} onOpenChange={next=>{setOpen(next);if(next){setDraft({from,to});setMonth(asDate(from));setPhase('from')}}}>
+  <Dialog.Trigger asChild>{children}</Dialog.Trigger>
+  <Dialog.Portal><Dialog.Overlay className="range-overlay"/><Dialog.Content className="range-dialog report-range-dialog" aria-describedby={undefined} onEscapeKeyDown={e=>e.stopPropagation()}>
+   <Dialog.Close className="range-x" aria-label="Close"><X size={18}/></Dialog.Close>
+   <div className="range-head"><button type="button" className={phase==='from'?'on':''} onClick={()=>setPhase('from')}><small>From</small><b>{long(draft.from)}</b></button><button type="button" className={phase==='to'?'on':''} onClick={()=>draft.from&&setPhase('to')}><small>To</small><b>{long(draft.to)}</b></button></div>
+   <Dialog.Title className="range-title">{phase==='from'?'Show bookings from…':'…until which day?'}</Dialog.Title>
+   <div className="report-quicks">{quick('This week',monday,nextDate(monday,6))}{quick('Last week',nextDate(monday,-7),nextDate(monday,-1))}{quick('Last 30 days',nextDate(today,-29),today)}</div>
+   <DayPicker mode="single" selected={undefined} month={month} onMonthChange={setMonth} weekStartsOn={1} startMonth={asDate('2025-01-01')} endMonth={asDate(nextDate(max,365))} onSelect={pick} modifiers={{stayStart:date=>!!draft.from&&key(date)===draft.from,stayEnd:date=>!!draft.to&&key(date)===draft.to,stayBand:date=>!!draft.from&&!!draft.to&&key(date)>draft.from&&key(date)<draft.to,bandStart:date=>!!draft.from&&!!draft.to&&draft.from!==draft.to&&key(date)===draft.from,bandEnd:date=>!!draft.from&&!!draft.to&&draft.from!==draft.to&&key(date)===draft.to}} modifiersClassNames={{stayStart:'r-edge',stayEnd:'r-edge',stayBand:'r-band',bandStart:'r-band-start',bandEnd:'r-band-end'}} showOutsideDays fixedWeeks/>
+   <div className="range-foot"><span>{days?`${days} day${days>1?'s':''} selected`:'Now pick the last day'}</span><button type="button" onClick={()=>{setDraft({from,to});setPhase('from')}}>Reset</button><button type="button" className="range-done" disabled={!days} onClick={()=>{onChange(draft.from,draft.to);setOpen(false)}}>Show</button></div>
+  </Dialog.Content></Dialog.Portal></Dialog.Root>
+}
+
+/** Several months at once (Month tab), in the same popover as the month picker. */
+export function MultiMonthPicker({value,years,children,onChange}:{value:string[];years:number[];children:React.ReactNode;onChange:(months:string[])=>void}){
+ const last=years[years.length-1],[open,setOpen]=useState(false),[year,setYear]=useState(Number((value[value.length-1]||String(last)).slice(0,4))),[draft,setDraft]=useState<string[]>(value);
+ const toggle=(m:string)=>setDraft(d=>d.includes(m)?d.filter(x=>x!==m):[...d,m].sort());
+ return <Popover.Root open={open} onOpenChange={next=>{setOpen(next);if(next){setDraft(value);setYear(Number((value[value.length-1]||String(last)).slice(0,4)))}}}><Popover.Trigger asChild>{children}</Popover.Trigger><Popover.Portal><Popover.Content className="date-popover month-popover report-month-popover" sideOffset={10} collisionPadding={12} onEscapeKeyDown={e=>e.stopPropagation()}>
+  <div className="month-year-nav"><button type="button" aria-label="Previous year" disabled={year<=years[0]} onClick={()=>setYear(year-1)}><ChevronLeft size={17}/></button><b>{year}</b><button type="button" aria-label="Next year" disabled={year>=last} onClick={()=>setYear(year+1)}><ChevronRight size={17}/></button></div>
+  <p>TAP ONE OR MORE MONTHS</p>
+  <div className="month-options">{Array.from({length:12},(_,i)=>{const v=`${year}-${String(i+1).padStart(2,'0')}`,on=draft.includes(v);return <button type="button" aria-pressed={on} className={on?'selected':''} key={v} onClick={()=>toggle(v)}>{new Date(year,i,1).toLocaleDateString('en-IN',{month:'short'})}</button>})}</div>
+  <div className="report-pop-foot"><span>{draft.length?`${draft.length} month${draft.length>1?'s':''} selected`:'Pick at least one month'}</span><button type="button" className="range-done" disabled={!draft.length} onClick={()=>{onChange(draft);setOpen(false)}}>Show</button></div>
+ </Popover.Content></Popover.Portal></Popover.Root>
+}
+
+/** One year (Year tab), from the first year Gomzo took bookings. */
+export function YearPicker({value,years,children,onChange}:{value:number;years:number[];children:React.ReactNode;onChange:(year:number)=>void}){
+ const [open,setOpen]=useState(false);
+ return <Popover.Root open={open} onOpenChange={setOpen}><Popover.Trigger asChild>{children}</Popover.Trigger><Popover.Portal><Popover.Content className="date-popover month-popover report-month-popover" sideOffset={10} collisionPadding={12} onEscapeKeyDown={e=>e.stopPropagation()}>
+  <p>CHOOSE A YEAR</p>
+  <div className="month-options report-years">{years.map(y=><button type="button" key={y} aria-pressed={y===value} className={y===value?'selected':''} onClick={()=>{onChange(y);setOpen(false)}}>{y}</button>)}</div>
+ </Popover.Content></Popover.Portal></Popover.Root>
+}
