@@ -76,3 +76,7 @@
 .availability-dates .availability-day.past small,.availability-dates .availability-day.past .stay-who{color:#9a9d99!important}
 .availability-dates .availability-day.past:disabled{cursor:default}
 .availability-dates .availability-day.past:hover{transform:none}
+/* Confirmed Gomzo bookings in Gomzo orange */
+.availability-day.confirmed{background:#ffe3cc;border-color:#f4b585}
+.availability-day.confirmed small,.availability-day.confirmed .stay-who{color:#b0501c}
+.availability-legend .booked-dot{background:#f4a46a!important}
