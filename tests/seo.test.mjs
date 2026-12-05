@@ -93,12 +93,12 @@ test('rental schema uses only public facts and does not claim availability or un
  const {propertySchema}=await import(embed('../lib/property-schema.ts'));
  const p={id:'p1',name:'One Home',area:'Baner',city:'Pune',state:'Maharashtra',type:'Studio',description:'Real home',price:2500,guests:2,beds:1,baths:1,lat:18.5,lng:73.8,photos:['https://example.com/home.jpg'],image:'https://example.com/home.jpg',amenities:['Wi-Fi'],address:'PRIVATE STREET',email:'private@example.com',rating:'5',reviews:100};
  const s=propertySchema(p),raw=JSON.stringify(s);
- assert.equal(s.geo['@type'],'GeoCoordinates');assert.equal(s.offers.price,2500);assert.equal(s.containsPlace.occupancy.value,2);
+ assert.equal(s.geo['@type'],'GeoCoordinates');assert.equal(s.makesOffer.price,2500);assert.equal(s.containsPlace.occupancy.value,2);
  assert.equal(s.url,seo.origin+'/stays/pune/one-home-p1');
  assert.equal(s.mainEntityOfPage['@id'],s.url+'#webpage');
  assert.doesNotMatch(raw,/PRIVATE STREET|private@example|aggregateRating|reviewCount|InStock/);
  assert.equal(propertySchema({...p,lat:NaN}).geo,undefined);
- assert.equal(propertySchema({...p,price:NaN}).offers,undefined);
+ assert.equal(propertySchema({...p,price:NaN}).makesOffer,undefined);
 });
 
 test('sitemap and machine-readable summaries use actual city URLs and no empty location entries',async()=>{
