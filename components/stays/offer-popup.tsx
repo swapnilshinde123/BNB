@@ -16,11 +16,11 @@ export function OfferPopup({percent,homeId,title,message,preview,onClose,offers}
  useEffect(()=>{setMounted(true);if(preview){setOpen(true);return}setOpen(false);if(percent<=0&&!(offers&&offers.length))return;const t=setTimeout(()=>setOpen(true),2500);return()=>clearTimeout(t)},[percent,homeId,preview,offers?.length]);
  const close=()=>{setOpen(false);onClose?.()};
  const words=offerWords(percent,title,message);
- const claim=()=>{if(preview){close();return}try{localStorage.setItem('gomzo-offer-claimed','1')}catch{}window.dispatchEvent(new Event('gomzo-offer-claimed'));setOpen(false);document.querySelector('form.reservation')?.scrollIntoView({behavior:'smooth',block:'center'})};
+ const claim=()=>{if(preview){close();return}try{localStorage.setItem('gomzo-coupon:'+homeId,main?.id||'first-stay')}catch{}window.dispatchEvent(new Event('gomzo-coupon'));setOpen(false);document.querySelector('form.reservation')?.scrollIntoView({behavior:'smooth',block:'center'})};
  if(!mounted||!open)return null;
  return createPortal(<div className={'offer-pop'+(preview?' offer-pop-preview':'')} role="dialog" aria-modal="false" aria-labelledby="offer-pop-title">
   <button type="button" className="offer-pop-x" aria-label="Close offer" onClick={close}><X size={20}/></button>
   <div className="offer-pop-body"><span className="offer-pop-tag" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M6 24 24 6h14a4 4 0 0 1 4 4v14L24 42a3 3 0 0 1-4.2 0L6 28.2a3 3 0 0 1 0-4.2Z" fill="#DD643F"/><path d="M6 24 24 6h7L10 27Z" fill="#fff" opacity=".18"/><circle cx="33.5" cy="14.5" r="3.2" fill="#fff"/><text x="21" y="30" fill="#fff" fontSize="9.5" fontWeight="800" fontFamily="Arial" transform="rotate(-45 21 30)">{percent}%</text></svg></span>
   <div><h2 id="offer-pop-title">{main?main.title:words.title}</h2><p>{main?main.message:words.message} <span>Terms apply.</span></p>{rest.length>0&&<ul className="offer-pop-more">{rest.map(o=><li key={o.id}><b>{o.percent}% off</b> · {o.kind==='first'?'your first stay':o.kind==='weekend'?'weekend nights':o.name} · till {till(o.end)}</li>)}</ul>}</div></div>
-  <button type="button" className="offer-pop-claim" onClick={main&&main.kind!=='first'&&!list.some(o=>o.kind==='first')?()=>{setOpen(false);document.querySelector('form.reservation')?.scrollIntoView({behavior:'smooth',block:'center'})}:claim}>{main&&main.kind!=='first'&&!list.some(o=>o.kind==='first')?'Choose dates':'Claim'}</button>
+  <button type="button" className="offer-pop-claim" onClick={claim}>{preview?'Claim':'Apply'}</button>
  </div>,document.body)}

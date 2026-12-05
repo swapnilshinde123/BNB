@@ -6,7 +6,7 @@ import {money,photo} from '@/lib/properties';
 import {countLabel} from '@/lib/count-label';
 import type {DateQuote} from '@/lib/date-pricing';
 import './booking-review.css';
-export type BookingReviewData={propertyName:string;area:string;image:string;pricing:DateQuote;body:{propertyId:string;checkIn:string;checkOut:string;guests:number;adultGuests:number;name:string;phone:string;email:string;manual:boolean;expectedTotal:number;pricingVersion:number;offer?:boolean;payNow?:boolean}};
+export type BookingReviewData={propertyName:string;area:string;image:string;pricing:DateQuote;body:{propertyId:string;checkIn:string;checkOut:string;guests:number;adultGuests:number;name:string;phone:string;email:string;manual:boolean;expectedTotal:number;pricingVersion:number;offer?:boolean;coupon?:string|null;payNow?:boolean}};
 const date=(value:string)=>new Date(value+'T12:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
 export function BookingReview({data,busy,error,onClose,onConfirm}:{data:BookingReviewData|null;busy:boolean;error:string;onClose:()=>void;onConfirm:()=>void}){
  if(!data)return null;const b=data.body,pay=!!b.payNow;

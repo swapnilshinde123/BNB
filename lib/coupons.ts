@@ -83,13 +83,13 @@ type Night={date:string;amount:number};
 type Quote={nights:Night[];subtotal:number;gst:number;total:number};
 export type AppliedOffer={id:string;kind:CouponKind;name:string;percent:number;nights:number;discount:number};
 /**
- * Applies the home's coupons to a quote, night by night: date offers always, the first-stay offer only
- * when the guest claimed it and qualifies. One discount per night, the biggest. GST is worked out again.
+ * Applies the one coupon the guest chose (by tapping Apply) to the nights it covers. Nothing comes off
+ * on its own. The first-stay coupon only when the guest qualifies. GST is worked out again.
  */
-export function applyCoupons<T extends Quote>(q:T,coupons:Coupon[],{firstStay}:{firstStay:boolean}){
+export function applyCoupons<T extends Quote>(q:T,coupons:Coupon[],{coupon,firstStay}:{coupon:string|null;firstStay:boolean}){
  const used=new Map<string,AppliedOffer>();let discountPaise=0;
  for(const n of q.nights){
-  const best=coupons.filter(c=>covers(c,n.date)&&(c.kind!=='first'||firstStay)).sort((a,b)=>b.percent-a.percent)[0];
+  const best=coupons.filter(c=>c.id===coupon&&covers(c,n.date)&&(c.kind!=='first'||firstStay)).sort((a,b)=>b.percent-a.percent)[0];
   if(!best)continue;
   const d=Math.round(Math.round(n.amount*100)*best.percent/100);discountPaise+=d;
   const u=used.get(best.id)||{id:best.id,kind:best.kind,name:best.name,percent:best.percent,nights:0,discount:0};u.nights++;u.discount+=d/100;used.set(best.id,u);

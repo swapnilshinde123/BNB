@@ -18,8 +18,10 @@ import {applyCoupons,couponsOf,validateCoupons,type Coupon} from './coupons';
 import {indiaToday} from './date-pricing';
 export const homeCoupons=(plan:Parameters<typeof couponsOf>[0])=>couponsOf(plan,indiaToday());
 export const checkCoupons=(input:unknown):Coupon[]=>validateCoupons(input);
-export async function quoteWithCoupons<T extends DateQuote>(q:T,plan:Parameters<typeof couponsOf>[0],{claimed,user}:{claimed:boolean;user:{userId:string;email:string}|null}){
+// Only the coupon the guest applied counts. `claimed` is the older first-stay flag from pages opened before this change.
+export async function quoteWithCoupons<T extends DateQuote>(q:T,plan:Parameters<typeof couponsOf>[0],{coupon,claimed,user}:{coupon?:string|null;claimed?:boolean;user:{userId:string;email:string}|null}){
  const coupons=homeCoupons(plan);if(!coupons.length)return q;
- const firstStay=claimed&&coupons.some(c=>c.kind==='first')&&(!user||await offerEligible(user));
- return applyCoupons(q,coupons,{firstStay});
+ const chosen=coupons.find(c=>c.id===coupon)||(claimed?coupons.find(c=>c.kind==='first'):undefined);if(!chosen)return q;
+ const firstStay=chosen.kind==='first'&&(!user||await offerEligible(user));
+ return applyCoupons(q,coupons,{coupon:chosen.id,firstStay});
 }

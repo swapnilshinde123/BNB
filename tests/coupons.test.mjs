@@ -21,17 +21,19 @@ test('date offers may not share a night; first-stay runs alongside them',()=>{
  assert.equal(m.validateCoupons([diwali,weekend,first]).length,3);
  assert.throws(()=>m.validateCoupons([c({percent:60})]),/1 to 50%/);
 });
-test('applies one discount per night, the biggest; first-stay only when claimed',()=>{
+test('only the coupon the guest applied comes off, on the nights it covers',()=>{
  const quote={nights:[{date:'2026-12-19',amount:3000},{date:'2026-12-21',amount:2000}],subtotal:5000,gst:250,total:5250};
  const weekend=c({id:'w',kind:'weekend',name:'Weekend',percent:10,start:'2026-12-01',end:'2026-12-31'});
  const first=c({id:'f',kind:'first',name:'First',percent:20,start:'2026-12-01',end:'2026-12-31'});
- const a=m.applyCoupons(quote,[weekend,first],{firstStay:false});
+ assert.equal(m.applyCoupons(quote,[weekend,first],{coupon:null,firstStay:true}),quote,'nothing comes off on its own');
+ const a=m.applyCoupons(quote,[weekend,first],{coupon:'w',firstStay:false});
  assert.equal(a.offer.discount,300);assert.equal(a.subtotal,4700);assert.equal(a.gst,235);assert.equal(a.total,4935);
  assert.deepEqual(a.offer.items.map(i=>[i.name,i.nights,i.discount]),[['Weekend',1,300]]);
- const b=m.applyCoupons(quote,[weekend,first],{firstStay:true});
- assert.equal(b.offer.discount,1000,'20% first-stay beats 10% weekend on Saturday too');
+ const b=m.applyCoupons(quote,[weekend,first],{coupon:'f',firstStay:true});
+ assert.equal(b.offer.discount,1000,'the applied first-stay coupon covers every night');
+ assert.equal(m.applyCoupons(quote,[weekend,first],{coupon:'f',firstStay:false}),quote,'first stay needs a first booking');
  assert.deepEqual(b.offer.items.map(i=>[i.name,i.nights]),[['First',2]]);
- assert.equal(m.applyCoupons(quote,[{...weekend,enabled:false}],{firstStay:false}),quote);
+ assert.equal(m.applyCoupons(quote,[{...weekend,enabled:false}],{coupon:'w',firstStay:false}),quote);
 });
 test('an older first-stay setting becomes a coupon; homes with no setting have none',()=>{
  assert.deepEqual(m.couponsOf({},'2026-12-05'),[]);
