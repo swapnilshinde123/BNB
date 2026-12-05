@@ -9,7 +9,7 @@ import {deadlineLabel} from '@/lib/cancellation';
 import './pay-flow.css';
 
 export type Gateway={sessionId:string;orderId:string;mode:'sandbox'|'production'};
-export type PayFlowData={gateway?:Gateway;holdSeconds?:number;direct?:boolean;qr?:boolean;bookingId:string;amount:number;upiId:string;payee:string;expiresAt:number;skew:number;hostWhatsapp:string;home:{name:string;area:string;image:string};checkIn:string;checkOut:string;guests:number;guestName:string;app?:AppKey|null;step?:Step};
+export type PayFlowData={propertyId?:string;gateway?:Gateway;holdSeconds?:number;direct?:boolean;qr?:boolean;bookingId:string;amount:number;upiId:string;payee:string;expiresAt:number;skew:number;hostWhatsapp:string;home:{name:string;area:string;image:string};checkIn:string;checkOut:string;guests:number;guestName:string;app?:AppKey|null;step?:Step};
 type Step='choose'|'waiting'|'checking'|'failed'|'review'|'expired';
 type AppKey='phonepe'|'gpay'|'paytm'|'other';
 type Platform='android'|'ios'|'desktop';
@@ -66,7 +66,9 @@ function TimerRing({left,total=HOLD_SECONDS,children}:{left:number;total?:number
  </div>;
 }
 
-export function PayFlow({data,onClose,onBookings,onChange}:{data:PayFlowData;onClose:()=>void;onBookings:()=>void;onChange?:()=>void}){
+export function PayFlow({data,onClose,onBookings,onChange,onRebook}:{data:PayFlowData;onClose:()=>void;onBookings:()=>void;onChange?:()=>void;onRebook?:()=>void}){
+ // The booking ended unpaid (timer ran out or the guest cancelled): back to the home's page to book again.
+ const rebook=()=>{remember(null);(onRebook||onClose)()};
  const [step,setStep]=useState<Step>(data.step||'choose');
  const [app,setApp]=useState<AppKey|null>(data.app||null);
  const [platform,setPlatform]=useState<Platform>('desktop');
@@ -140,7 +142,7 @@ export function PayFlow({data,onClose,onBookings,onChange}:{data:PayFlowData;onC
   // Personal UPI IDs: the app is not opened from here (apps refuse a filled-in web payment). The guest follows the steps on the timer page.
   if(data.direct){window.location.href=APPS[key].scheme[os]+params;return}}
  async function paid(){if(busy)return;setBusy('paid');setError('');try{if(!utrOk){setError('Enter the UTR / UPI reference number from your payment app.');return}const {ok,status,d}=await post({paid:true,utr:utrClean});if(ok){setStep('review');remember(null);onChange?.();return}if(status===410||(status===409&&/cancel|Time ran out/i.test(d.error||''))){setStep('expired');onChange?.();return}setError(d.error||'Could not reach Gomzo. Check your internet and tap again.')}catch{setError('Could not reach Gomzo. Check your internet and tap again.')}finally{setBusy('')}}
- async function cancel(){if(busy)return;setBusy('cancel');try{await post({action:'cancel'})}catch{}remember(null);onChange?.();setBusy('');onClose()}
+ async function cancel(){if(busy)return;setBusy('cancel');try{await post({action:'cancel'})}catch{}onChange?.();setBusy('');rebook()}
  // While the timer runs, leaving the payment page cancels the booking, so ask first.
  function close(){if(live){setAskLeave(true);return}remember(null);onClose()}
  async function copy(){try{await navigator.clipboard.writeText(data.upiId);setCopied(true);setTimeout(()=>setCopied(false),1600)}catch{}}
@@ -259,7 +261,7 @@ export function PayFlow({data,onClose,onBookings,onChange}:{data:PayFlowData;onC
   <h2>Time’s up</h2>
   <p className="pf-lead">We didn’t get a payment confirmation in {holdMinutes} minutes, so this booking was cancelled and the dates are free again.</p>
   <p className="pf-note">{online?'If any money was taken, it is refunded to you automatically in a few working days.':'Paid but ran out of time? Message the host with your UPI reference and they’ll sort it out.'}</p>
-  <div className="pf-actions"><button type="button" className="primary" onClick={()=>{remember(null);onClose()}}>Book again<ArrowRight size={17}/></button><a className="outline pf-wa" href={whatsapp} target="_blank" rel="noreferrer"><MessageCircle size={17}/>Contact host on WhatsApp</a></div>
+  <div className="pf-actions"><button type="button" className="primary" onClick={rebook}>Book again<ArrowRight size={17}/></button><a className="outline pf-wa" href={whatsapp} target="_blank" rel="noreferrer"><MessageCircle size={17}/>Contact host on WhatsApp</a></div>
  </div>;
 
  return <Dialog.Root open={!inCheckout} onOpenChange={o=>{if(!o&&!busy&&!inCheckout)close()}}><Dialog.Portal><Dialog.Overlay className="pf-overlay"/>
