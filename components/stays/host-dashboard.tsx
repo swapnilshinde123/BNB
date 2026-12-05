@@ -1,7 +1,7 @@
 'use client';
 import {countLabel} from '@/lib/count-label';
 import {useEffect,useState,type CSSProperties} from 'react';
-import {Building2,CalendarDays,TrendingUp,CheckCircle2,Clock,Ban,Wallet,XCircle,ChevronDown,ChevronLeft,ChevronRight} from 'lucide-react';
+import {Building2,CalendarDays,TrendingUp,CheckCircle2,Clock,Ban,Wallet,ChevronDown,ChevronLeft,ChevronRight} from 'lucide-react';
 import {FancySelect,ReportRangePicker,MultiMonthPicker,YearPicker} from './controls';
 import {dashboardAnalytics,type PlatformStay} from '@/lib/platform-analytics';
 import {defaultSelection,shift,yearsSince,type Selection} from '@/lib/dashboard-periods';
@@ -37,7 +37,6 @@ export function HostDashboard({bookings,month,listings,feedError}:{bookings:Book
  const cards=[
   {label:'Awaiting approval',value:String(s.awaiting),detail:`${countLabel(s.newRequests,'new request')} · ${s.paymentCheck} payment check · ${s.paymentPending} awaiting payment`,Icon:Clock,tone:'wait'},
   {label:'Cancellations',value:String(s.cancelled),detail:`${s.cancelledOwn} Gomzo · ${s.cancelledOthers} ${s.rows.length>1?others:'other platforms'}$`,Icon:Ban,tone:'cancel'},
-  {label:'Rejected',value:String(s.rejected),detail:s.rejected?'Gomzo requests the host turned down':'No rejected requests',Icon:XCircle,tone:'cancel'},
   {label:'Gomzo booking value',value:money(s.value),detail:`${changeLabel(s.valueGrowth,s.compare)} · ${money(s.averageValue)} average`,Icon:Wallet,tone:'value'},
  ];
  return <div className="host-performance">
