@@ -1,4 +1,5 @@
 import {database} from '@/lib/server';
+import {ensureTables as ensureAirbnbTables} from '@/lib/airbnb-reviews';
 let ready=false;
 export async function ensureReviews(){if(ready)return;await database().prepare('CREATE TABLE IF NOT EXISTS reviews(id TEXT PRIMARY KEY,booking_id TEXT NOT NULL UNIQUE,property_id TEXT NOT NULL,user_id TEXT NOT NULL,name TEXT NOT NULL,picture TEXT,rating INTEGER NOT NULL,comment TEXT NOT NULL,created_at INTEGER NOT NULL)').run();ready=true}
 export type PublicReview={id:string;name:string;picture:string|null;rating:number;comment:string;createdAt:number};
@@ -12,4 +13,4 @@ export async function pendingReviews(userId:string,email:string){await ensureRev
 export function validReview(rating:unknown,comment:unknown){if(!Number.isInteger(rating)||(rating as number)<1||(rating as number)>5)return 'Choose 1 to 5 stars.';if(typeof comment!=='string'||comment.trim().length<3||comment.length>1000)return 'Write a few words about your stay (up to 1000 characters).';return ''}
 
 // Reviews a home received on Airbnb, imported by the Gomzo team. Shown separately and never mixed into Gomzo ratings or schema.
-export async function externalReviews(propertyId:string){try{const r=await database().prepare("SELECT name,rating,text,month FROM external_reviews WHERE property_id=? AND source='airbnb' ORDER BY sort,id").bind(propertyId).all<{name:string;rating:number;text:string;month:string}>();return r.results}catch{return []}}
+export async function externalReviews(propertyId:string){try{await ensureAirbnbTables();const r=await database().prepare("SELECT name,rating,text,month FROM external_reviews WHERE property_id=? AND source='airbnb' ORDER BY CASE WHEN created IS NULL OR created='' THEN 1 ELSE 0 END,created DESC,sort,id").bind(propertyId).all<{name:string;rating:number;text:string;month:string}>();return r.results}catch{return []}}
