@@ -248,3 +248,4 @@
 .report-years{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 .month-year-nav button:disabled{opacity:.3}
 @media(max-width:760px){.dash-controls{width:100%}.dash-tabs{width:100%;min-width:0}.dash-range{width:100%}.dash-range .report-trigger{flex:1;justify-content:center;max-width:none}.dash-stack{height:140px}.dash-bar>small{font-size:9.5px}}
+.month-options button:disabled{opacity:.35;cursor:not-allowed}

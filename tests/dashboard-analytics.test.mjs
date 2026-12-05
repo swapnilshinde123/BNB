@@ -15,7 +15,7 @@ test('week tab: Monday–Sunday by day, compared with the week before, arrows mo
 });
 test('month tab: one month by week, several months by month, earliest year 2025',()=>{
  const one=P.describe({kind:'month',months:['2026-02']});assert.deepEqual(one.buckets.map(b=>b.label),['1–7','8–14','15–21','22–28']);
- const many=P.describe({kind:'month',months:['2026-12','2026-10','2026-11']});assert.deepEqual(many.buckets.map(b=>b.label),['Oct','Nov','Dec']);assert.equal(many.previous[0].start,'2026-07-01');
+ const many=P.describe({kind:'month',months:['2026-12','2026-10','2026-11']});assert.equal(many.label,'Oct, Nov, Dec 2026');assert.equal(P.describe({kind:'month',months:['2026-01','2026-02','2026-03','2026-04']}).buckets.length,3);assert.deepEqual(many.buckets.map(b=>b.label),['Oct','Nov','Dec']);assert.equal(many.previous[0].start,'2026-07-01');
  assert.deepEqual(P.yearsSince('2026-12-05'),[2025,2026]);
  assert.equal(P.shift({kind:'year',year:2025},-1,'2026-12-05').year,2025);
  assert.equal(P.describe({kind:'year',year:2025}).previous.length,0);

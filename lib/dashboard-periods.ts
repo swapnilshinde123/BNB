@@ -4,6 +4,7 @@ export type Selection={kind:'week';from:string;to:string}|{kind:'month';months:s
 export type Range={start:string;end:string};
 export type Bucket=Range&{label:string};
 export const FIRST_YEAR=2025;
+export const MAX_MONTHS=3;
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const DAY=86400000;
 const iso=(ms:number)=>new Date(ms).toISOString().slice(0,10);
@@ -22,7 +23,7 @@ export function defaultSelection(kind:Selection['kind'],today:string):Selection{
  if(kind==='month')return {kind,months:[monthKey(today)]};
  return {kind,year:Math.max(FIRST_YEAR,Number(today.slice(0,4)))};
 }
-function sortedMonths(months:string[]){return [...new Set(months.filter(m=>/^\d{4}-(0[1-9]|1[0-2])$/.test(m)))].sort()}
+function sortedMonths(months:string[]){return [...new Set(months.filter(m=>/^\d{4}-(0[1-9]|1[0-2])$/.test(m)))].sort().slice(-MAX_MONTHS)}
 
 /** What a selection covers, how its chart is split, and the equal period just before it for comparison. */
 export function describe(sel:Selection){
@@ -39,7 +40,7 @@ export function describe(sel:Selection){
   const n=months.length,ranges=months.map(monthRange),previous=months.map(m=>monthRange(addMonths(m,-n)));
   if(n===1){const r=ranges[0],last=daysBetween(r.start,r.end);const buckets=[1,8,15,22,29].filter(d=>d<=last).map((d,i,all)=>({start:addDays(r.start,d-1),end:i<all.length-1?addDays(r.start,all[i+1]-1):r.end,label:i<all.length-1?`${d}–${all[i+1]-1}`:`${d}–${last}`}));return {label:monthName(months[0]),compare:'with '+monthName(addMonths(months[0],-1)),ranges,previous,buckets}}
   const years=[...new Set(months.map(m=>m.slice(0,4)))];
-  return {label:`${n} months · ${months.map(m=>monthName(m,years.length>1)).join(', ')}${years.length>1?'':' '+years[0]}`,compare:`with the ${n} months before`,ranges,previous,buckets:months.map(m=>({...monthRange(m),label:monthName(m,years.length>1)}))};
+  return {label:`${months.map(m=>monthName(m,years.length>1)).join(', ')}${years.length>1?'':' '+years[0]}`,compare:`with the ${n} months before`,ranges,previous,buckets:months.map(m=>({...monthRange(m),label:monthName(m,years.length>1)}))};
  }
  const y=String(sel.year),months=Array.from({length:12},(_,i)=>`${y}-${String(i+1).padStart(2,'0')}`);
  return {label:y,compare:sel.year<=FIRST_YEAR?'':`with ${sel.year-1}`,ranges:[{start:y+'-01-01',end:(sel.year+1)+'-01-01'}],previous:sel.year<=FIRST_YEAR?[]:[{start:(sel.year-1)+'-01-01',end:y+'-01-01'}],buckets:months.map(m=>({...monthRange(m),label:monthName(m,false)}))};

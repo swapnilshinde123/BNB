@@ -64,14 +64,14 @@ export function ReportRangePicker({from,to,max,children,onChange}:{from:string;t
 }
 
 /** Several months at once (Month tab), in the same popover as the month picker. */
-export function MultiMonthPicker({value,years,children,onChange}:{value:string[];years:number[];children:React.ReactNode;onChange:(months:string[])=>void}){
+export function MultiMonthPicker({value,years,max=3,children,onChange}:{value:string[];years:number[];max?:number;children:React.ReactNode;onChange:(months:string[])=>void}){
  const last=years[years.length-1],[open,setOpen]=useState(false),[year,setYear]=useState(Number((value[value.length-1]||String(last)).slice(0,4))),[draft,setDraft]=useState<string[]>(value);
- const toggle=(m:string)=>setDraft(d=>d.includes(m)?d.filter(x=>x!==m):[...d,m].sort());
+ const toggle=(m:string)=>setDraft(d=>d.includes(m)?d.filter(x=>x!==m):d.length>=max?d:[...d,m].sort());
  return <Popover.Root open={open} onOpenChange={next=>{setOpen(next);if(next){setDraft(value);setYear(Number((value[value.length-1]||String(last)).slice(0,4)))}}}><Popover.Trigger asChild>{children}</Popover.Trigger><Popover.Portal><Popover.Content className="date-popover month-popover report-month-popover" sideOffset={10} collisionPadding={12} onEscapeKeyDown={e=>e.stopPropagation()}>
   <div className="month-year-nav"><button type="button" aria-label="Previous year" disabled={year<=years[0]} onClick={()=>setYear(year-1)}><ChevronLeft size={17}/></button><b>{year}</b><button type="button" aria-label="Next year" disabled={year>=last} onClick={()=>setYear(year+1)}><ChevronRight size={17}/></button></div>
-  <p>TAP ONE OR MORE MONTHS</p>
-  <div className="month-options">{Array.from({length:12},(_,i)=>{const v=`${year}-${String(i+1).padStart(2,'0')}`,on=draft.includes(v);return <button type="button" aria-pressed={on} className={on?'selected':''} key={v} onClick={()=>toggle(v)}>{new Date(year,i,1).toLocaleDateString('en-IN',{month:'short'})}</button>})}</div>
-  <div className="report-pop-foot"><span>{draft.length?`${draft.length} month${draft.length>1?'s':''} selected`:'Pick at least one month'}</span><button type="button" className="range-done" disabled={!draft.length} onClick={()=>{onChange(draft);setOpen(false)}}>Show</button></div>
+  <p>CHOOSE UP TO {max} MONTHS</p>
+  <div className="month-options">{Array.from({length:12},(_,i)=>{const v=`${year}-${String(i+1).padStart(2,'0')}`,on=draft.includes(v);return <button type="button" aria-pressed={on} className={on?'selected':''} disabled={!on&&draft.length>=max} key={v} onClick={()=>toggle(v)}>{new Date(year,i,1).toLocaleDateString('en-IN',{month:'short'})}</button>})}</div>
+  <div className="report-pop-foot"><span>{draft.length?draft.length>=max?`That’s the most at once`:'Tap more to compare':'Pick a month'}</span><button type="button" className="range-done" disabled={!draft.length} onClick={()=>{onChange(draft);setOpen(false)}}>Show</button></div>
  </Popover.Content></Popover.Portal></Popover.Root>
 }
 
