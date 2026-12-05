@@ -12,3 +12,14 @@ export function withOffer<T extends DateQuote>(q:T,percent=OFFER_PERCENT){
  const sub=Math.round(q.subtotal*100),discount=Math.round(sub*percent/10000)*100,net=sub-discount,gst=Math.round(net*5/100);
  return {...q,offer:{percent,discount:discount/100,original:sub/100},subtotal:net/100,gst:gst/100,total:(net+gst)/100};
 }
+
+// Per-home coupons (lib/coupons.ts): date offers always apply, the first-stay offer when claimed and the guest qualifies.
+import {applyCoupons,couponsOf,validateCoupons,type Coupon} from './coupons';
+import {indiaToday} from './date-pricing';
+export const homeCoupons=(plan:Parameters<typeof couponsOf>[0])=>couponsOf(plan,indiaToday());
+export const checkCoupons=(input:unknown):Coupon[]=>validateCoupons(input);
+export async function quoteWithCoupons<T extends DateQuote>(q:T,plan:Parameters<typeof couponsOf>[0],{claimed,user}:{claimed:boolean;user:{userId:string;email:string}|null}){
+ const coupons=homeCoupons(plan);if(!coupons.length)return q;
+ const firstStay=claimed&&coupons.some(c=>c.kind==='first')&&(!user||await offerEligible(user));
+ return applyCoupons(q,coupons,{firstStay});
+}
