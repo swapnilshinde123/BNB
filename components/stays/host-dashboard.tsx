@@ -35,7 +35,6 @@ export function HostDashboard({bookings,month,listings,feedError}:{bookings:Book
  const arrows=!(sel.kind==='month'&&sel.months.length>1);
  const others=s.rows.slice(1).map(r=>r.name).join(' & ')||'other platforms';
  const cards=[
-  {label:'All bookings',value:String(s.total),detail:changeLabel(s.growth,s.compare),Icon:CalendarDays,extra:<div className="dash-split" aria-label="Bookings by platform">{s.rows.filter(r=>r.total).map(r=><span key={r.key} style={{flexGrow:r.total,background:r.color}}/>)}</div>},
   {label:'Confirmed',value:String(s.confirmed),detail:`${s.confirmedOwn} Gomzo · ${s.confirmedOthers} ${s.rows.length>1?others:'other platforms'}`,Icon:CheckCircle2},
   {label:'Awaiting approval',value:String(s.awaiting),detail:`${countLabel(s.newRequests,'new request')} · ${s.paymentCheck} payment check · ${s.paymentPending} awaiting payment`,Icon:Clock,tone:'wait'},
   {label:'Cancellations',value:String(s.cancelled),detail:`${s.cancelledOwn} Gomzo · ${s.cancelledOthers} ${s.rows.length>1?others:'other platforms'}${s.rejected?` · ${countLabel(s.rejected,'request')} rejected`:''}`,Icon:Ban,tone:'cancel'},
@@ -50,6 +49,9 @@ export function HostDashboard({bookings,month,listings,feedError}:{bookings:Book
   </div>
   {feedError&&<p role="alert" className="error">{feedError} Figures may be out of date until the refresh succeeds.</p>}
   {staysError&&<p role="alert" className="error">{staysError} Gomzo figures are still correct.</p>}
+  <article className="performance-stat dash-all"><div><span>All bookings</span>{s.growth!==null?<em className={s.growth<0?'down':''} title={changeLabel(s.growth,s.compare)}>{s.growth<0?'▼':'▲'} {Math.abs(s.growth)}%</em>:<em className="flat">{s.hasPrevious?'New':'First year'}</em>}</div><strong>{s.total}</strong>
+   <div className="dash-split" aria-hidden="true">{s.total?s.rows.filter(r=>r.total).map(r=><span key={r.key} style={{flexGrow:r.total,background:r.color}}/>):<span style={{flexGrow:1,background:'#e6e9e0'}}/>}</div>
+   <ul className="dash-all-list">{s.rows.map(r=><li key={r.key}><i style={{background:r.color}}/><span>{r.name}</span><b>{r.total}</b><small>{r.share}%</small></li>)}</ul></article>
   <div className="performance-stats">{cards.map(({label,value,detail,Icon,extra,tone})=><article className={'performance-stat'+(tone?' dash-'+tone:'')} key={label}><div><span>{label}</span><Icon size={19}/></div><strong>{value}</strong>{extra}<small>{detail}</small></article>)}</div>
   <div className="performance-panels"><section className="panel performance-trend"><div className="performance-panel-title"><div><span className="eyebrow">GROWTH</span><h3>Bookings by platform</h3></div><TrendingUp size={22}/></div>
    <div className="dash-legend">{s.rows.map(r=><span key={r.key}><i style={{background:r.color}}/>{r.name}</span>)}</div>
