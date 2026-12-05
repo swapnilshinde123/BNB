@@ -70,3 +70,14 @@
  .login-card.login-modal .login-content>p{font-size:15px;line-height:1.65}
  .login-card.login-modal .login-choices{margin:24px auto 16px}
 }
+/* My bookings on wider screens: a shorter card, photo beside the details */
+@media(min-width:761px){
+ .booking-list .booking-card{grid-template-columns:190px minmax(0,1fr);gap:22px;padding:14px;align-items:stretch}
+ .booking-list .booking-card>img{height:100%;min-height:0;max-height:190px;border-radius:10px}
+ .booking-list .booking-card h2{font-size:20px;margin:8px 0 2px}
+ .booking-list .booking-card-content>div:first-child>p{margin:0}
+ .booking-list .booking-card .booking-facts{margin:10px 0 6px}
+ .booking-list .booking-card small{line-height:1.5}
+ .booking-list .booking-card .booking-actions{margin-top:12px;gap:10px;flex-wrap:wrap}
+ .booking-list .booking-card .booking-actions>*{min-height:40px;padding:8px 14px}
+}
