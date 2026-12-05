@@ -7,7 +7,7 @@ import {money,photo} from '@/lib/properties';
 import {countLabel} from '@/lib/count-label';
 import './pay-flow.css';
 
-export type PayFlowData={bookingId:string;amount:number;upiId:string;payee:string;expiresAt:number;skew:number;hostWhatsapp:string;home:{name:string;area:string;image:string};checkIn:string;checkOut:string;guests:number;guestName:string;app?:AppKey|null;step?:Step};
+export type PayFlowData={direct?:boolean;bookingId:string;amount:number;upiId:string;payee:string;expiresAt:number;skew:number;hostWhatsapp:string;home:{name:string;area:string;image:string};checkIn:string;checkOut:string;guests:number;guestName:string;app?:AppKey|null;step?:Step};
 type Step='choose'|'waiting'|'review'|'expired';
 type AppKey='phonepe'|'gpay'|'paytm'|'other';
 type Platform='android'|'ios'|'desktop';
@@ -16,11 +16,13 @@ const HOLD_SECONDS=180;
 
 // App logos live in /public/payments/<key>.png (all 256×256, transparent);
 // if one fails to load the app shows a tile in its brand colour.
-const APPS:Record<AppKey,{name:string;short:string;tint:string;ink:string;scheme:Record<'android'|'ios',string>}>={
- phonepe:{name:'PhonePe',short:'Pe',tint:'#5f259f',ink:'#fff',scheme:{android:'phonepe://pay?',ios:'phonepe://pay?'}},
- gpay:{name:'Google Pay',short:'GPay',tint:'#1a73e8',ink:'#fff',scheme:{android:'tez://upi/pay?',ios:'gpay://upi/pay?'}},
- paytm:{name:'Paytm',short:'P',tint:'#00baf2',ink:'#fff',scheme:{android:'paytmmp://pay?',ios:'paytmmp://pay?'}},
- other:{name:'Other UPI app',short:'UPI',tint:'#eef1e8',ink:'#263f33',scheme:{android:'upi://pay?',ios:'upi://pay?'}},
+// home: opens the app itself (no payment filled in). Apps refuse web links that fill in a payment to a personal
+// UPI ID, so unless the UPI ID is a merchant one (direct) the guest pastes the ID in the app.
+const APPS:Record<AppKey,{name:string;short:string;tint:string;ink:string;scheme:Record<'android'|'ios',string>;home:Record<'android'|'ios',string>}>={
+ phonepe:{name:'PhonePe',short:'Pe',tint:'#5f259f',ink:'#fff',scheme:{android:'phonepe://pay?',ios:'phonepe://pay?'},home:{android:'intent://#Intent;package=com.phonepe.app;end',ios:'phonepe://'}},
+ gpay:{name:'Google Pay',short:'GPay',tint:'#1a73e8',ink:'#fff',scheme:{android:'tez://upi/pay?',ios:'gpay://upi/pay?'},home:{android:'intent://#Intent;package=com.google.android.apps.nbu.paisa.user;end',ios:'gpay://'}},
+ paytm:{name:'Paytm',short:'P',tint:'#00baf2',ink:'#fff',scheme:{android:'paytmmp://pay?',ios:'paytmmp://pay?'},home:{android:'intent://#Intent;package=net.one97.paytm;end',ios:'paytmmp://'}},
+ other:{name:'Other UPI app',short:'UPI',tint:'#eef1e8',ink:'#263f33',scheme:{android:'upi://pay?',ios:'upi://pay?'},home:{android:'',ios:''}},
 };
 
 export function savedPayFlow():PayFlowData|null{
@@ -61,6 +63,7 @@ export function PayFlow({data,onClose,onBookings,onChange}:{data:PayFlowData;onC
  const [now,setNow]=useState(()=>Date.now());
  const [busy,setBusy]=useState<''|'paid'|'cancel'>('');
  const [askLeave,setAskLeave]=useState(false);
+ const [copiedWhat,setCopiedWhat]=useState<''|'id'|'amount'>('');
  const [error,setError]=useState('');
  const [copied,setCopied]=useState(false);
  const [back,setBack]=useState(false);
@@ -83,7 +86,10 @@ export function PayFlow({data,onClose,onBookings,onChange}:{data:PayFlowData;onC
  const nights=Math.max(1,Math.round((Date.parse(data.checkOut)-Date.parse(data.checkIn))/86400000));
  const whatsapp=useMemo(()=>{const text=`Hi! 👋 I’m ${data.guestName}. I just booked and paid for my stay on Gomzo.\n\n🏠 *${data.home.name}*\n📍 ${data.home.area}\n📅 ${day(data.checkIn)} – ${day(data.checkOut)} (${countLabel(nights,'night')})\n👥 ${countLabel(data.guests,'guest')}\n💰 ${money(data.amount)} paid by UPI\n🧾 Booking ref: ${data.bookingId}\n\nPlease check my payment and ID. Thank you!`;return 'https://wa.me/'+data.hostWhatsapp.replace(/\D/g,'')+'?text='+encodeURIComponent(text)},[data,nights]);
 
- function open(key:AppKey){setApp(key);setError('');setBack(false);setStep('waiting');if(platform!=='desktop')window.location.href=APPS[key].scheme[platform==='ios'?'ios':'android']+params}
+ const copyText=async(text:string,what:'id'|'amount')=>{try{await navigator.clipboard.writeText(text)}catch{const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch{}t.remove()}setCopiedWhat(what);setTimeout(()=>setCopiedWhat(''),1800)};
+ function open(key:AppKey){setApp(key);setError('');setBack(false);setStep('waiting');if(platform==='desktop')return;const os=platform==='ios'?'ios':'android';
+  if(data.direct){window.location.href=APPS[key].scheme[os]+params;return}
+  void copyText(data.upiId,'id');const home=APPS[key].home[os];if(home)setTimeout(()=>{window.location.href=home},350)}
  async function paid(){if(busy)return;setBusy('paid');setError('');try{if(!utrOk){setError('Enter the UTR / UPI reference number from your payment app.');return}const {ok,status,d}=await post({paid:true,utr:utrClean});if(ok){setStep('review');remember(null);onChange?.();return}if(status===410||(status===409&&/cancel|Time ran out/i.test(d.error||''))){setStep('expired');onChange?.();return}setError(d.error||'Could not reach Gomzo. Check your internet and tap again.')}catch{setError('Could not reach Gomzo. Check your internet and tap again.')}finally{setBusy('')}}
  async function cancel(){if(busy)return;setBusy('cancel');try{await post({action:'cancel'})}catch{}remember(null);onChange?.();setBusy('');onClose()}
  // While the timer runs, leaving the payment page cancels the booking, so ask first.
@@ -125,11 +131,11 @@ export function PayFlow({data,onClose,onBookings,onChange}:{data:PayFlowData;onC
  let body:React.ReactNode;
  if(step==='choose'&&!desktop)body=<div className="pf-step" key="choose">
   <h2>Pay with</h2>
-  <p className="pf-lead">Pick your UPI app. It opens with {money(data.amount)} already filled in.</p>
-  <div className="pf-apps">{apps.map((k,i)=><button type="button" key={k} className="pf-app" style={{'--i':i} as React.CSSProperties} onClick={()=>open(k)}><AppMark app={k}/><span><b>{APPS[k].name}</b><small>{k==='other'?'BHIM, CRED, bank apps…':'Opens the app'}</small></span><ChevronRight size={18}/></button>)}</div>
+  <p className="pf-lead">{data.direct?<>Pick your UPI app. It opens with {money(data.amount)} already filled in.</>:<>Pick your UPI app. We copy our UPI ID and open the app: choose <b>Pay to UPI ID</b>, paste it and pay <b>{money(data.amount)}</b>.</>}</p>
+  <div className="pf-apps">{apps.map((k,i)=><button type="button" key={k} className="pf-app" style={{'--i':i} as React.CSSProperties} onClick={()=>open(k)}><AppMark app={k}/><span><b>{APPS[k].name}</b><small>{k==='other'?(data.direct?'BHIM, CRED, bank apps…':'Copies the UPI ID'):data.direct?'Opens the app':'Copies UPI ID & opens the app'}</small></span><ChevronRight size={18}/></button>)}</div>
   <button type="button" className={'pf-app pf-app-qr'+(showQr?' open':'')} style={{'--i':apps.length} as React.CSSProperties} onClick={()=>setShowQr(v=>!v)} aria-expanded={showQr}><span className="pf-mark pf-mark-qr"><QrCode size={20}/></span><span><b>Show QR code</b><small>Pay from another phone</small></span><ChevronRight size={18}/></button>
   {showQr&&<div className="pf-qr-wrap">{qr}{utrBox}{error&&<p className="error" role="alert">{error}</p>}{paidButton}</div>}
-  <p className="pf-hint"><ShieldCheck size={15}/><span>After paying, tap <b>Done</b> in your app to come back here.</span></p>
+  <p className="pf-hint"><ShieldCheck size={15}/><span>{data.direct?<>After paying, tap <b>Done</b> in your app to come back here.</>:<>After paying, come back to this page and enter the UTR from your app.</>}</span></p>
   <button type="button" className="text-button pf-cancel" disabled={!!busy} onClick={()=>setAskLeave(true)}>Cancel booking</button>
  </div>;
  else if(live&&desktop)body=<div className="pf-step" key="desktop">
@@ -144,7 +150,11 @@ export function PayFlow({data,onClose,onBookings,onChange}:{data:PayFlowData;onC
  else if(step==='waiting')body=<div className="pf-step pf-wait" key="wait">
   <TimerRing left={left}>{app&&<span className="pf-ring-app"><AppMark app={app} size={40}/></span>}</TimerRing>
   <h2>{back?'Did your payment go through?':`Finish paying in ${app?APPS[app].name:'your UPI app'}`}</h2>
-  <p className="pf-lead">Pay <b>{money(data.amount)}</b> and tap <b>Done</b> in the app. Back here, enter the UTR and confirm before the timer ends.</p>
+  <p className="pf-lead">{data.direct?<>Pay <b>{money(data.amount)}</b> and tap <b>Done</b> in the app. Back here, enter the UTR and confirm before the timer ends.</>:<>In {app?APPS[app].name:'your UPI app'} choose <b>Pay to UPI ID</b>, paste the ID and pay exactly <b>{money(data.amount)}</b>. Then come back and enter the UTR.</>}</p>
+  {!data.direct&&<div className="pf-manual">
+   <button type="button" onClick={()=>void copyText(data.upiId,'id')}><span><small>UPI ID</small><b>{data.upiId}</b></span><em>{copiedWhat==='id'?<><Check size={14}/>Copied</>:<><Copy size={14}/>Copy</>}</em></button>
+   <button type="button" onClick={()=>void copyText(String(data.amount),'amount')}><span><small>Amount</small><b>{money(data.amount)}</b></span><em>{copiedWhat==='amount'?<><Check size={14}/>Copied</>:<><Copy size={14}/>Copy</>}</em></button>
+  </div>}
   <ol className="pf-guide"><li className="done"><Check size={13}/>App opened</li><li className={back?'done':'now'}>{back?<Check size={13}/>:<span className="pf-dots"><i/><i/><i/></span>}Pay &amp; tap Done</li><li className={back?'now':''}><span className="pf-num">3</span>Enter UTR &amp; confirm</li></ol>
   {utrBox}
   {error&&<p className="error" role="alert">{error}</p>}
