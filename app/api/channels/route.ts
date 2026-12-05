@@ -9,7 +9,7 @@ export async function GET(req:Request){
  const propertyId=new URL(req.url).searchParams.get('propertyId')||'';if(!await canManageProperty(propertyId))return json({error:'Home not found.'},404);
  await ensureChannels();const rows=(await database().prepare('SELECT * FROM channel_calendars WHERE property_id=? ORDER BY created_at').bind(propertyId).all<ChannelCalendar>()).results;
  const token=await exportToken(propertyId),origin=new URL(req.url).origin.replace('://admin.','://');
- const upcoming=(await database().prepare("SELECT platform,start_date,end_date,summary,kind,reference,link FROM channel_events WHERE property_id=? AND end_date>=date('now') ORDER BY start_date LIMIT 50").bind(propertyId).all()).results;
+ const upcoming=(await database().prepare("SELECT platform,start_date,end_date,summary,kind,reference,link FROM channel_events WHERE property_id=? AND end_date>? ORDER BY start_date LIMIT 50").bind(propertyId,new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())).all()).results;
  return json({calendars:rows.map(view),exportUrl:`${origin}/api/ical/${token}.ics`,upcoming});
 }
 export async function POST(req:Request){
