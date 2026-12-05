@@ -22,6 +22,10 @@ const localBindingConfig = {
   keep_vars: true,
   triggers: {crons: ["2-59/5 * * * *"]},
   ai: {binding: "AI"},
+  ratelimits: [
+    {name: "AUTH_LIMIT", namespace_id: "1101", simple: {limit: 20, period: 60}},
+    {name: "WRITE_LIMIT", namespace_id: "1102", simple: {limit: 60, period: 60}},
+  ],
   kv_namespaces: [{binding: "GUEST_IDS_KV", id: "7263ce8b7709475c828322d777e5159f"}],
   main: "./worker/index.ts",
   compatibility_flags: ["nodejs_compat"],
@@ -49,6 +53,10 @@ const localBindingConfig = {
       workers_dev: true,
       triggers: {crons: ["*/5 * * * *"]},
       ai: {binding: "AI"},
+      ratelimits: [
+        {name: "AUTH_LIMIT", namespace_id: "1103", simple: {limit: 20, period: 60}},
+        {name: "WRITE_LIMIT", namespace_id: "1104", simple: {limit: 60, period: 60}},
+      ],
       kv_namespaces: [{binding: "GUEST_IDS_KV", id: "7263ce8b7709475c828322d777e5159f"}],
       d1_databases: d1
         ? [
