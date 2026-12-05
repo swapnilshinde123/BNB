@@ -60,3 +60,8 @@ test('category copy has distinct decision guidance and no assumed amenities',asy
  assert.match(c['city-views'].answer,/does not promise/);
  for(const v of Object.values(c)){assert.ok(v.answer.split(/\s+/).length>=40);assert.ok(v.choose.length>80)}
 });
+test('IndexNow sends pages changed since the last ping, or all the first time',()=>{
+ const e=[{path:'/',lastmod:'2026-12-05'},{path:'/faq',lastmod:'2026-12-01'}];
+ assert.equal(seo.changedSince(e,null).length,2);
+ assert.deepEqual(seo.changedSince(e,'2026-12-03'),['https://www.gomzo.co/']);
+});

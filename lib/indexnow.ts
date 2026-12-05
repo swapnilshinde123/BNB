@@ -1,0 +1,21 @@
+import {database} from './server';
+import {origin,changedSince} from './seo';
+import {sitemapEntries} from './sitemap';
+// IndexNow (Bing, Yandex, Seznam, Naver): once a day, tell the search engines which public pages changed.
+// The key is public by design; the same value is served at /<key>.txt.
+export const INDEXNOW_KEY='6d41c3581ae94816883932cf10aa1a15';
+const DAY=86400000;
+export async function pingIndexNow(now=Date.now()){
+ const db=database();
+ await db.prepare('CREATE TABLE IF NOT EXISTS seo_state(key TEXT PRIMARY KEY,value TEXT NOT NULL,updated_at INTEGER NOT NULL)').run();
+ const row=await db.prepare("SELECT value,updated_at FROM seo_state WHERE key='indexnow'").first<{value:string;updated_at:number}>();
+ if(row&&now-row.updated_at<DAY)return {skipped:true};
+ const urls=changedSince(await sitemapEntries(),row?.value||null);
+ const today=new Date(now+19800000).toISOString().slice(0,10);// India date
+ if(urls.length){
+  const r=await fetch('https://api.indexnow.org/indexnow',{method:'POST',headers:{'content-type':'application/json; charset=utf-8'},body:JSON.stringify({host:new URL(origin).hostname,key:INDEXNOW_KEY,keyLocation:origin+'/'+INDEXNOW_KEY+'.txt',urlList:urls.slice(0,10000)})});
+  if(![200,202].includes(r.status))throw new Error('IndexNow returned '+r.status);
+ }
+ await db.prepare("INSERT INTO seo_state(key,value,updated_at) VALUES('indexnow',?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at").bind(today,now).run();
+ return {sent:urls.length};
+}

@@ -18,6 +18,7 @@ test('scheduled delivery runs without a website request and reports failures',as
   if(line.includes('payment-hold'))return 'const expireHolds=async()=>0;';
   if(line.includes('lib/gateway'))return 'const releaseDuePayouts=async()=>0;';
   if(line.includes('airbnb-reviews'))return 'const syncDueAirbnbReviews=async()=>0;';
+  if(line.includes('lib/indexnow'))return 'const pingIndexNow=async()=>({});';
   return '';
  });
  const {default:worker}=await import(encode(source));

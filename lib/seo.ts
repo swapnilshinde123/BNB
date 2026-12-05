@@ -29,3 +29,6 @@ export function isPrivateSurface(host:string,path:string,query=''){
 }
 
 export function homepageSchema(){const base=brandSchema();return {'@context':base['@context'],'@graph':[...base['@graph'].map(node=>node['@type']==='Organization'?{...node,description:homepageIntroduction,contactPoint:{'@type':'ContactPoint',telephone:'+917083834078',contactType:'customer service',email:'customer@gomzo.co'}}:node),{'@type':'WebPage','@id':origin+'/#webpage',url:origin+'/',name:homeTitle,isPartOf:{'@id':origin+'/#website'},about:{'@id':origin+'/#organization'},author:{'@id':origin+'/#organization'},dateModified:homepageReviewedDate},{'@type':'FAQPage','@id':origin+'/#faq',isPartOf:{'@id':origin+'/#webpage'},mainEntity:homepageFaqs.map(item=>({'@type':'Question',name:item.question,acceptedAnswer:{'@type':'Answer',text:item.answer}}))}]}}
+
+// IndexNow: pages changed since the last ping (by sitemap lastmod), or all of them the first time.
+export function changedSince(entries:{path:string;lastmod:string}[],last:string|null){return entries.filter(e=>!last||e.lastmod>=last).map(e=>origin+e.path)}
