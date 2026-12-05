@@ -1,7 +1,7 @@
 'use client';
 import {countLabel} from '@/lib/count-label';
 import {useEffect,useState,type CSSProperties} from 'react';
-import {Building2,CalendarDays,TrendingUp,CheckCircle2,Clock,Ban,Wallet,ChevronDown,ChevronLeft,ChevronRight} from 'lucide-react';
+import {Building2,CalendarDays,TrendingUp,CheckCircle2,Clock,Ban,Wallet,XCircle,ChevronDown,ChevronLeft,ChevronRight} from 'lucide-react';
 import {FancySelect,ReportRangePicker,MultiMonthPicker,YearPicker} from './controls';
 import {dashboardAnalytics,type PlatformStay} from '@/lib/platform-analytics';
 import {defaultSelection,shift,yearsSince,type Selection} from '@/lib/dashboard-periods';
@@ -35,9 +35,9 @@ export function HostDashboard({bookings,month,listings,feedError}:{bookings:Book
  const arrows=!(sel.kind==='month'&&sel.months.length>1);
  const others=s.rows.slice(1).map(r=>r.name).join(' & ')||'other platforms';
  const cards=[
-  {label:'Confirmed',value:String(s.confirmed),detail:`${s.confirmedOwn} Gomzo · ${s.confirmedOthers} ${s.rows.length>1?others:'other platforms'}`,Icon:CheckCircle2},
   {label:'Awaiting approval',value:String(s.awaiting),detail:`${countLabel(s.newRequests,'new request')} · ${s.paymentCheck} payment check · ${s.paymentPending} awaiting payment`,Icon:Clock,tone:'wait'},
-  {label:'Cancellations',value:String(s.cancelled),detail:`${s.cancelledOwn} Gomzo · ${s.cancelledOthers} ${s.rows.length>1?others:'other platforms'}${s.rejected?` · ${countLabel(s.rejected,'request')} rejected`:''}`,Icon:Ban,tone:'cancel'},
+  {label:'Cancellations',value:String(s.cancelled),detail:`${s.cancelledOwn} Gomzo · ${s.cancelledOthers} ${s.rows.length>1?others:'other platforms'}$`,Icon:Ban,tone:'cancel'},
+  {label:'Rejected',value:String(s.rejected),detail:s.rejected?'Gomzo requests the host turned down':'No rejected requests',Icon:XCircle,tone:'cancel'},
   {label:'Gomzo booking value',value:money(s.value),detail:`${changeLabel(s.valueGrowth,s.compare)} · ${money(s.averageValue)} average`,Icon:Wallet,tone:'value'},
  ];
  return <div className="host-performance">
@@ -48,18 +48,18 @@ export function HostDashboard({bookings,month,listings,feedError}:{bookings:Book
   </div>
   {feedError&&<p role="alert" className="error">{feedError} Figures may be out of date until the refresh succeeds.</p>}
   {staysError&&<p role="alert" className="error">{staysError} Gomzo figures are still correct.</p>}
-  <article className="performance-stat dash-all"><div><span>All bookings</span>{s.growth!==null?<em className={s.growth<0?'down':''} title={changeLabel(s.growth,s.compare)}>{s.growth<0?'▼':'▲'} {Math.abs(s.growth)}%</em>:<em className="flat">{s.hasPrevious?'New':'First year'}</em>}</div><strong>{s.total}</strong>
+  <article className="performance-stat dash-all"><div><span>Confirmed bookings</span>{s.growth!==null?<em className={s.growth<0?'down':''} title={changeLabel(s.growth,s.compare)}>{s.growth<0?'▼':'▲'} {Math.abs(s.growth)}%</em>:<em className="flat">{s.hasPrevious?'New':'First year'}</em>}</div><strong>{s.total}</strong>
    <div className="dash-split" aria-hidden="true">{s.total?s.rows.filter(r=>r.total).map(r=><span key={r.key} style={{flexGrow:r.total,background:r.color}}/>):<span style={{flexGrow:1,background:'#e6e9e0'}}/>}</div>
    <ul className="dash-all-list">{s.rows.map(r=><li key={r.key}><i style={{background:r.color}}/><span>{r.name}</span><b>{r.total}</b><small>{r.share}%</small></li>)}</ul></article>
   <div className="performance-stats dash-stats">{cards.map(({label,value,detail,Icon,extra,tone})=><article className={'performance-stat'+(tone?' dash-'+tone:'')} key={label}><div><span>{label}</span><Icon size={19}/></div><strong>{value}</strong>{extra}<small>{detail}</small></article>)}</div>
   <div className="performance-panels"><section className="panel performance-trend"><div className="performance-panel-title"><div><span className="eyebrow">GROWTH</span><h3>Bookings by platform</h3></div><TrendingUp size={22}/></div>
    <div className="dash-legend">{s.rows.map(r=><span key={r.key}><i style={{background:r.color}}/>{r.name}</span>)}</div>
    <div className="dash-bars" style={{'--bars':s.bars.length} as CSSProperties} aria-label="Bookings in each part of the period">{s.bars.map(b=><div className="dash-bar" key={b.start} title={b.segs.filter(x=>x.count).map(x=>`${s.rows.find(r=>r.key===x.key)?.name}: ${x.count}`).join(', ')||'No bookings'}><b>{b.total}</b><div className="dash-stack">{b.segs.filter(x=>x.count).map(x=><span key={x.key} style={{height:`${x.count/s.peak*100}%`,background:x.color}}/>)}</div><small>{b.label}</small></div>)}</div>
-   <p className="performance-note">Counted by check-in date. {s.compare?`Growth compares ${s.compare.replace(/^with /,'')}.`:''} The current period may be incomplete.</p></section>
+   <p className="performance-note">Confirmed bookings only, by check-in date. {s.compare?`Growth compares ${s.compare.replace(/^with /,'')}.`:''} The current period may be incomplete.</p></section>
    <section className="panel performance-status dash-share"><div className="performance-panel-title"><div><span className="eyebrow">SHARE</span><h3>Where bookings come from</h3></div></div>
     {s.rows.map(r=><div className="dash-share-row" key={r.key}><div><i style={{background:r.color}}/><span>{r.name}</span><b>{r.total}</b><small>{r.share}%</small></div><div className="dash-share-track"><span style={{width:`${r.share}%`,background:r.color}}/></div></div>)}
     <small>Airbnb and other platforms share dates but not prices through their calendars, so booking value counts Gomzo stays only. A platform booking counts as cancelled when it disappears from that calendar before the stay ends.</small></section></div>
-  <section className="panel dash-table-panel"><h3>By platform</h3><div className="dash-table-wrap"><table className="dash-table"><thead><tr><th>Platform</th><th>Bookings</th><th>Confirmed</th><th>Awaiting approval</th><th>Cancelled</th><th>Cancel rate</th><th>Value</th></tr></thead><tbody>{s.rows.map(r=><tr key={r.key}><td><i style={{background:r.color}}/>{r.name}</td><td><b>{r.total}</b></td><td className="ok">{r.confirmed}</td><td className="wait">{r.awaiting===null?'—':r.awaiting}</td><td className="cancel">{r.cancelled+r.rejected}</td><td>{r.total?Math.round((r.cancelled+r.rejected)/r.total*100):0}%</td><td>{r.value===null?'—':money(r.value)}</td></tr>)}</tbody><tfoot><tr><td>All platforms</td><td>{s.total}</td><td>{s.confirmed}</td><td>{s.awaiting}</td><td>{s.cancelled+s.rejected}</td><td>{s.total?Math.round((s.cancelled+s.rejected)/s.total*100):0}%</td><td>{money(s.value)}</td></tr></tfoot></table></div></section>
+  <section className="panel dash-table-panel"><h3>By platform</h3><div className="dash-table-wrap"><table className="dash-table"><thead><tr><th>Platform</th><th>Confirmed</th><th>Awaiting approval</th><th>Cancelled</th><th>Rejected</th><th>Value</th></tr></thead><tbody>{s.rows.map(r=><tr key={r.key}><td><i style={{background:r.color}}/>{r.name}</td><td className="ok"><b>{r.confirmed}</b></td><td className="wait">{r.awaiting===null?'—':r.awaiting}</td><td className="cancel">{r.cancelled}</td><td className="cancel">{r.key==='gomzo'?r.rejected:'—'}</td><td>{r.value===null?'—':money(r.value)}</td></tr>)}</tbody><tfoot><tr><td>All platforms</td><td>{s.total}</td><td>{s.awaiting}</td><td>{s.cancelled}</td><td>{s.rejected}</td><td>{money(s.value)}</td></tr></tfoot></table></div></section>
   <div className="performance-panels"><ReasonPanel title="Why bookings were cancelled" rows={s.cancellationReasons} empty="No Gomzo cancellations in this period."/><ReasonPanel title="Why requests were rejected" rows={s.rejectionReasons} empty="No rejections in this period."/></div>
  </div>
 }

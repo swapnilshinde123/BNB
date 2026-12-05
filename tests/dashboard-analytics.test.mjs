@@ -25,8 +25,9 @@ test('analytics: Gomzo and platform bookings, awaiting, cancellations and abando
  const bookings=[b('1','confirmed','2026-12-02'),b('2','pending','2026-12-09'),b('3','payment_pending','2026-12-10',{payment_submitted_at:1}),b('4','cancelled','2026-12-11',{resolution_reason:'Plans changed'}),b('5','cancelled','2026-12-12',{resolution_reason:'Payment was not completed within 3 minutes.'}),b('6','external','2026-12-03'),b('7','confirmed','2026-11-20')];
  const stays=[{id:'a',platform:'airbnb',property_id:'h1',check_in:'2026-12-04',check_out:'2026-12-06',cancelled:false},{id:'b',platform:'airbnb',property_id:'h1',check_in:'2026-12-20',check_out:'2026-12-22',cancelled:true},{id:'c',platform:'booking',property_id:'h1',check_in:'2026-12-25',check_out:'2026-12-26',cancelled:false}];
  const s=A.dashboardAnalytics(bookings,stays,{kind:'month',months:['2026-12']});
- assert.deepEqual(s.rows.map(r=>[r.key,r.total,r.confirmed,r.awaiting,r.cancelled]),[['gomzo',4,1,2,1],['airbnb',2,1,null,1],['booking',1,1,null,0]]);
- assert.equal(s.total,7);assert.equal(s.newRequests,1);assert.equal(s.paymentCheck,1);assert.equal(s.value,4000);assert.equal(s.cancelled,2);
- assert.equal(s.previousTotal,1);assert.equal(s.growth,600);
- assert.equal(s.bars.reduce((n,x)=>n+x.total,0),7);
+ assert.deepEqual(s.rows.map(r=>[r.key,r.total,r.confirmed,r.awaiting,r.cancelled]),[['gomzo',1,1,2,1],['airbnb',1,1,null,1],['booking',1,1,null,0]]);
+ assert.equal(s.total,3);assert.equal(s.newRequests,1);assert.equal(s.paymentCheck,1);assert.equal(s.value,4000);assert.equal(s.cancelled,2);
+ assert.equal(s.previousTotal,1);assert.equal(s.growth,200);
+ assert.equal(s.bars.reduce((n,x)=>n+x.total,0),3);
+ const rejected=A.dashboardAnalytics([b('9','rejected','2026-12-05',{resolution_reason:'.C'})],[],{kind:'month',months:['2026-12']});assert.equal(rejected.total,0);assert.equal(rejected.rejected,1);assert.equal(rejected.bars.reduce((n,x)=>n+x.total,0),0);
 });

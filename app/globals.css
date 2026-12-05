@@ -270,4 +270,4 @@ html,body{overflow-x:clip}
 html:has(body[data-scroll-locked]){overflow:hidden}
 body[data-scroll-locked]{overflow:visible!important}
 .pay-resume{align-self:center;justify-self:stretch;min-height:50px;font-size:13px;border-radius:12px;gap:9px;animation:pf-throb 1.6s ease-in-out infinite}@keyframes pf-throb{50%{transform:scale(1.03)}}
-.reserve-missing{margin:10px 0 0;font-size:12.5px;line-height:1.5;color:#a0583b;text-align:center;font-weight:600}.reserve-bar-missing{color:#a0583b!important;font-weight:600}.reservation .primary:disabled,.room-reserve-bar .primary:disabled{opacity:.42;cursor:not-allowed}
+.reserve-missing{margin:10px 0 0;font-size:12.5px;line-height:1.5;color:#a0583b;text-align:center;font-weight:600}.reserve-bar-missing{color:#a0583b!important;font-weight:600}.reservation .primary:disabled,.room-reserve-bar .primary:disabled{opacity:.42;cursor:not-allowed}.reservation .primary.is-locked,.room-reserve-bar .primary.is-locked{opacity:.45}
