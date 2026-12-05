@@ -5,7 +5,7 @@ import {database} from './server';
 // objects (a comment, a reviewer, a rating) and for the listing's overall rating and review count, so small
 // changes in Airbnb's page layout don't break it. New reviews are added; ones already saved are kept.
 
-export const SYNC_EVERY_MS=2.5*86400_000;
+export const SYNC_EVERY_MS=2*86400_000;// every alternate day
 export type AirbnbReview={extId:string;name:string;rating:number;text:string;month:string;createdAt:string};
 export type AirbnbPage={rating:number|null;count:number|null;reviews:AirbnbReview[]};
 
@@ -79,6 +79,7 @@ async function listedHomes(){
 type Fetcher=typeof fetch;
 export async function syncAirbnbReviews(propertyId:string,roomId:string,f:Fetcher=fetch,now=Date.now()){
  await ensureTables();const db=database();
+ const before=await db.prepare('SELECT count FROM airbnb_review_sync WHERE property_id=? AND room_id=?').bind(propertyId,roomId).first<{count:number|null}>().catch(()=>null);
  let status=0,page:AirbnbPage|null=null,error='';
  try{
   const r=await f(roomUrl(roomId),{headers:{'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36','Accept':'text/html,application/xhtml+xml','Accept-Language':'en-IN,en;q=0.9'},redirect:'follow',signal:AbortSignal.timeout(20000)});
@@ -100,7 +101,30 @@ export async function syncAirbnbReviews(propertyId:string,roomId:string,f:Fetche
  const ok=!!page&&(page.reviews.length>0||page.count!==null);
  await db.prepare('INSERT INTO airbnb_review_sync(property_id,room_id,rating,count,checked_at,ok_at,status,found,added,error) VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(property_id) DO UPDATE SET room_id=excluded.room_id,rating=COALESCE(excluded.rating,airbnb_review_sync.rating),count=COALESCE(excluded.count,airbnb_review_sync.count),checked_at=excluded.checked_at,ok_at=COALESCE(excluded.ok_at,airbnb_review_sync.ok_at),status=excluded.status,found=excluded.found,added=excluded.added,error=excluded.error')
   .bind(propertyId,roomId,page?.rating??null,page?.count??null,now,ok?now:null,status,page?.reviews.length||0,added,ok?null:(error||'No reviews found.')).run();
- return {ok,status,found:page?.reviews.length||0,added,rating:page?.rating??null,count:page?.count??null,error};
+ // Airbnb shows more reviews than last time: tell the host and Gomzo.
+ const newOnes=before?.count!=null&&page?.count!=null?page.count-before.count:0;
+ if(newOnes>0)await tellNewReviews(propertyId,roomId,newOnes,page!.count!,page!.rating).catch(e=>console.error('New review alert failed',e));
+ return {ok,status,found:page?.reviews.length||0,added,rating:page?.rating??null,count:page?.count??null,error,newOnes};
+}
+
+async function tellNewReviews(propertyId:string,roomId:string,n:number,count:number,rating:number|null){
+ const [{findProperty},{propertyRecipients,platformJob,platformMessage},{pushTo,bookingAlertRecipients},{config}]=await Promise.all([import('./property-data'),import('./email/platform'),import('./push'),import('./server')]);
+ const home=await findProperty(propertyId,true);if(!home)return;
+ const title=`${n} new Airbnb review${n>1?'s':''} · ${home.name}`;
+ const text=`Airbnb now shows ${count} review${count>1?'s':''}${rating?` (${rating.toFixed(2).replace(/0$/,'')}★)`:''} for this home. The rating on Gomzo is updated. Open the Airbnb reviews to read the new one${n>1?'s':''}.`;
+ const details={Home:home.name,'Airbnb reviews':`https://www.airbnb.co.in/rooms/${roomId}/reviews`,'Total on Airbnb':String(count)};
+ const admin=(config().CONTACT_EMAIL||config().ADMIN_EMAIL||'').trim();
+ const to=[...new Set([...(await propertyRecipients(home.id,home.companyId)),...(admin?[admin]:[])])];
+ if(to.length)await database().batch(to.map(email=>platformJob(email,platformMessage(title,text,details,'/host?section=properties'),`airbnb-reviews-${propertyId}-${count}-${email}`)));
+ try{await pushTo(await bookingAlertRecipients(home.id),{title:'⭐ '+title,body:text,url:`https://www.airbnb.co.in/rooms/${roomId}/reviews`,tag:'airbnb-reviews-'+propertyId})}catch{}
+}
+
+/** After a host saves an Airbnb link: fetch the home's Airbnb rating right away (unless it was checked in the last hour). */
+export async function syncAirbnbNow(propertyId:string,link:string){
+ const room=airbnbRoomId(link);if(!room)return null;await ensureTables();
+ const last=await database().prepare('SELECT room_id,checked_at FROM airbnb_review_sync WHERE property_id=?').bind(propertyId).first<{room_id:string;checked_at:number}>();
+ if(last&&last.room_id===room&&Date.now()-last.checked_at<3600_000)return null;
+ return syncAirbnbReviews(propertyId,room);
 }
 
 /** Cron: refresh each Airbnb-listed home's reviews every 2½ days (a few homes per run, so Airbnb sees little traffic). */

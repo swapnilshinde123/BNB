@@ -1,4 +1,4 @@
-import {airbnbSummaries} from '@/lib/airbnb-reviews';
+import {airbnbSummaries,syncAirbnbNow} from '@/lib/airbnb-reviews';
 import {hostAccess,ensureTenancy,canManageProperty,hostsProperty,sameOrigin,publicHosts,waNumber,airbnbUrl,airbnbLinks,type PublicHost} from '@/lib/tenancy';
 import {platformJob,platformMessage,companyRecipients,propertyRecipients} from '@/lib/email/platform';
 import {config} from '@/lib/server';
@@ -70,7 +70,7 @@ export async function POST(req:Request){
  let input:PropertyInput;try{input=await req.json() as PropertyInput}catch{return json({error:'Invalid property details.'},400)}
  const issue=validate(input);if(issue)return json({error:issue},400);
  const id='home-'+crypto.randomUUID().slice(0,12),data=normalize(input,id);
- const extra=[...await submission(data,access),locationStatement(id,input),contactStatement(id,input),linkStatement(id,input)];try{return json({property:await saveProperty(data,extra)},201)}catch{return json({error:'Could not save this home. Try fewer or smaller photos.'},413)}
+ const extra=[...await submission(data,access),locationStatement(id,input),contactStatement(id,input),linkStatement(id,input)];try{const saved=await saveProperty(data,extra);await syncAirbnbNow(id,airbnbUrl(input.airbnb)||'').catch(()=>null);return json({property:saved},201)}catch{return json({error:'Could not save this home. Try fewer or smaller photos.'},413)}
 }
 
 export async function PATCH(req:Request){
@@ -80,7 +80,7 @@ export async function PATCH(req:Request){
  if(!await canManageProperty(input.id,access))return json({error:'Home not found.'},404);
  const previous=(await allProperties(true,false,true)).find(p=>p.id===input.id);if(!previous)return json({error:'Home not found.'},404);
  const issue=validate(input);if(issue)return json({error:issue},400);
- const data=normalize(input,input.id,previous),extra=[...await submission(data,access),locationStatement(input.id,input),contactStatement(input.id,input),linkStatement(input.id,input)];try{return json({property:await saveProperty(data,extra)})}catch{return json({error:'Could not save this home. Try fewer or smaller photos.'},413)}
+ const data=normalize(input,input.id,previous),extra=[...await submission(data,access),locationStatement(input.id,input),contactStatement(input.id,input),linkStatement(input.id,input)];try{const saved=await saveProperty(data,extra);await syncAirbnbNow(input.id,airbnbUrl(input.airbnb)||'').catch(()=>null);return json({property:saved})}catch{return json({error:'Could not save this home. Try fewer or smaller photos.'},413)}
 }
 
 export async function DELETE(req:Request){
