@@ -29,7 +29,7 @@ export default async function TvAppPage({searchParams}:Props){
      <script dangerouslySetInnerHTML={{__html:"document.currentScript.parentNode.addEventListener('change',function(e){if(e.target.name==='brand'){var m=this.querySelector('[name=model]');if(m)m.disabled=true}this.submit()})"}}/>
     </form>}
     {guide&&<div className="tva-guide">
-     <span className={'tva-badge '+(guide.app?'app':'web')}>{guide.app?'Gomzo TV app works here · '+MIN_ANDROID:platform==='unsupported'?'Needs a streaming stick':'Browser only: this TV can’t install Android apps'}</span>
+     <span className={'tva-badge '+(guide.app?'app':'web')}>{guide.app?'✓ Gomzo TV app works on this TV · needs '+MIN_ANDROID:platform==='unsupported'?'Needs a streaming stick':'Browser only: this TV can’t install Android apps'}</span>
      {guide.app?<div className="tva-download"><a className="tva-btn" href={apk.url} download autoFocus={onTv}><Download size={20}/>{platform==='aosp'?'Download Gomzo TV app (AOSP)':'Download Gomzo TV app'}</a>{!onTv&&<div className="tva-qr"><QRCodeSVG value={apk.url} size={110} level="M"/><small>Or type <b>{apk.short}</b> in the Downloader app on the TV</small></div>}</div>
      :platform==='unsupported'?null:<div className="tva-download"><a className="tva-btn" href={'https://'+SCREEN_URL} autoFocus={onTv}><Tv size={20}/>Open the welcome screen</a><small className="tva-muted">Address for the TV browser: <b>{SCREEN_URL}</b></small></div>}
      <h2>{guide.title}</h2><ol>{guide.steps.map(x=><li key={x}>{x}</li>)}</ol>
