@@ -132,14 +132,14 @@ export function TvWelcome({ data, embedded = false }: { data: ScreenPayload; emb
     </div>
   );
 
-  const Wifi = (compact = false) => data.wifi && (
+  const Wifi = (compact = false, wide = false) => data.wifi && (
     <div style={{ display: "flex", gap: 32, alignItems: "center" }}>
-      <div style={{ background: "#fff", borderRadius: 20, width: compact ? 200 : 250, height: compact ? 200 : 250, boxSizing: "border-box", display: "grid", placeItems: "center", flex: "none" }}><QRCodeSVG value={data.wifi.qr} size={compact ? 172 : 222} level="M" /></div>
-      <div>
+      <div style={{ background: "#fff", borderRadius: 20, width: wide ? 154 : compact ? 200 : 250, height: wide ? 154 : compact ? 200 : 250, boxSizing: "border-box", display: "grid", placeItems: "center", flex: "none" }}><QRCodeSVG value={data.wifi.qr} size={wide ? 130 : compact ? 172 : 222} level="M" /></div>
+      <div style={{ minWidth: 0 }}>
         <Eyebrow>Wi-Fi · scan to join</Eyebrow>
         <div style={{ fontSize: 22, color: "var(--muted)" }}>Network</div>
-        <div style={{ fontSize: compact ? 32 : 38, fontWeight: 700, wordBreak: "break-all" }}>{data.wifi.ssid}</div>
-        {!!data.wifi.password && (<><div style={{ fontSize: 22, color: "var(--muted)", marginTop: 14 }}>Password</div><div style={{ fontSize: compact ? 32 : 38, fontWeight: 700, fontFamily: "ui-monospace, monospace", wordBreak: "break-all" }}>{data.wifi.password}</div></>)}
+        <div style={{ fontSize: wide ? 26 : compact ? 32 : 38, fontWeight: 700, overflowWrap: "anywhere" }}>{data.wifi.ssid}</div>
+        {!!data.wifi.password && (<><div style={{ fontSize: 22, color: "var(--muted)", marginTop: 14 }}>Password</div><div style={{ fontSize: wide ? 26 : compact ? 32 : 38, fontWeight: 700, fontFamily: "ui-monospace, monospace", overflowWrap: "anywhere" }}>{data.wifi.password}</div></>)}
       </div>
     </div>
   );
@@ -149,16 +149,16 @@ export function TvWelcome({ data, embedded = false }: { data: ScreenPayload; emb
     ...(p.maxGuests ? [`Max ${p.maxGuests} guests`] : []),
     ...p.houseRules,
   ];
-  const Rules = (max = 6) => (stay?.isCheckoutDay && p.checkoutSteps.length ? (
+  const Rules = (max = 6, columns = false) => (stay?.isCheckoutDay && p.checkoutSteps.length ? (
     <div>
       <Eyebrow>Before you leave</Eyebrow>
-      <ol style={{ margin: 0, paddingLeft: 36, fontSize: 28, lineHeight: 1.6 }}>{p.checkoutSteps.slice(0, max).map((s) => <li key={s}>{s}</li>)}</ol>
+      <ol style={{ margin: 0, paddingLeft: 36, columnCount: columns ? 2 : undefined, columnGap: 48, fontSize: columns ? 24 : 28, lineHeight: columns ? 1.35 : 1.6 }}>{p.checkoutSteps.slice(0, max).map((s) => <li key={s}>{s}</li>)}</ol>
     </div>
   ) : rules.length ? (
     <div>
       <Eyebrow>House rules</Eyebrow>
-      <ul style={{ margin: 0, padding: 0, listStyle: "none", fontSize: 28, lineHeight: 1.65 }}>
-        {rules.slice(0, max).map((r) => <li key={r}><span style={{ color: "var(--accent)", marginRight: 14 }}>•</span>{r}</li>)}
+      <ul style={{ margin: 0, padding: 0, listStyle: "none", columnCount: columns ? 2 : undefined, columnGap: 48, fontSize: columns ? 24 : 28, lineHeight: columns ? 1.35 : 1.65 }}>
+        {rules.slice(0, max).map((r) => <li key={r} style={{ breakInside: "avoid" }}><span style={{ color: "var(--accent)", marginRight: 14 }}>•</span>{r}</li>)}
       </ul>
     </div>
   ) : null);
@@ -238,8 +238,8 @@ export function TvWelcome({ data, embedded = false }: { data: ScreenPayload; emb
               <div style={{ fontSize: 36, fontWeight: 600 }}>Connect to Wi-Fi</div>
               <div style={{ ...label, fontSize: 21, marginTop: 12, lineHeight: 1.5 }}>Scan the QR code with your phone</div>
               <div style={{ background: "#fff", borderRadius: 20, width: 264, height: 264, boxSizing: "border-box", margin: "26px auto 0", display: "grid", placeItems: "center" }}><QRCodeSVG value={data.wifi.qr} size={228} level="M" /></div>
-              <div style={{ ...label, marginTop: 30 }}>Network</div><div style={{ fontSize: 32, fontWeight: 600, marginTop: 6, wordBreak: "break-all" }}>{data.wifi.ssid}</div>
-              {!!data.wifi.password && <><div style={{ ...label, marginTop: 22 }}>Password</div><div style={{ fontSize: 32, fontWeight: 600, marginTop: 6, wordBreak: "break-all" }}>{data.wifi.password}</div></>}
+              <div style={{ ...label, marginTop: 30 }}>Network</div><div style={{ fontSize: 32, fontWeight: 600, marginTop: 6, overflowWrap: "anywhere" }}>{data.wifi.ssid}</div>
+              {!!data.wifi.password && <><div style={{ ...label, marginTop: 22 }}>Password</div><div style={{ fontSize: 32, fontWeight: 600, marginTop: 6, overflowWrap: "anywhere" }}>{data.wifi.password}</div></>}
             </div> : <div style={{ textAlign: "right" }}><div style={{ fontSize: 64, fontWeight: 700 }}>{clock.time}</div><div style={{ fontSize: 26, color: "var(--muted)" }}>{clock.date}</div>{data.weather && <div style={{ fontSize: 40, marginTop: 18 }}>{weatherIcon(data.weather.now.symbol)} {data.weather.now.temp}°</div>}</div>}
           </div>
           <div style={{ gridColumn: 1, gridRow: 3, display: "flex", flexDirection: "column", gap: 30 }}>
@@ -272,18 +272,17 @@ export function TvWelcome({ data, embedded = false }: { data: ScreenPayload; emb
     );
   } else if (layout === "mirror") {
     body = (
-      <div style={{ display: "grid", gridTemplateColumns: "44% 1fr", height: "100%" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "38% minmax(0, 1fr)", height: "100%" }}>
         <div style={{ background: photo ? `center/cover url("${photo}")` : "linear-gradient(135deg, var(--panel), var(--accent))", position: "relative" }}>
           <div style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg, transparent 60%, var(--bg))" }} />
         </div>
-        <div style={{ padding: "64px 72px", display: "flex", flexDirection: "column", gap: 36 }}>
+        <div style={{ minWidth: 0, padding: "44px 56px", display: "flex", flexDirection: "column", gap: 22 }}>
           {TopBar}
-          {Greeting(100)}
+          {Greeting(76)}
           {StayCard}
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 28, flex: 1 }}>
-            {data.wifi && <Panel style={{ padding: 28 }}>{Wifi(true)}</Panel>}
-            <Panel style={{ padding: 28 }}>{Rules(5)}</Panel>
-          </div>
+          {data.wifi && <Panel style={{ padding: "18px 24px" }}>{Wifi(true, true)}</Panel>}
+          {Rules(5, true)}
+
           {Contact}
         </div>
       </div>
