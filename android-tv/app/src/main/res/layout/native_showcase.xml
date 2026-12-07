@@ -9,7 +9,11 @@
         android:paddingLeft="516px" android:paddingTop="64px" android:paddingRight="64px" android:paddingBottom="52px">
         <LinearLayout android:layout_width="0px" android:layout_height="match_parent" android:layout_weight="1"
             android:layout_marginRight="48px" android:orientation="vertical">
-            <TextView android:id="@+id/name" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="46px" android:singleLine="true" android:ellipsize="end" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                <ImageView android:layout_width="166px" android:layout_height="48px" android:contentDescription="Gomzo" android:src="@drawable/gomzo_wordmark" android:scaleType="fitCenter" />
+                <View android:layout_width="2px" android:layout_height="48px" android:layout_marginLeft="18px" android:layout_marginRight="18px" android:background="#999999" />
+                <TextView android:id="@+id/name" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="46px" android:singleLine="true" android:ellipsize="end" />
+            </LinearLayout>
             <TextView android:id="@+id/subtitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12px" android:textSize="22px" android:letterSpacing="0.18" android:singleLine="true" />
             <TextView android:id="@+id/address" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8px" android:textSize="22px" android:letterSpacing="0.18" android:singleLine="true" />
             <TextView android:id="@+id/welcome" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="40px" android:textSize="92px" android:maxLines="2" android:lineSpacingMultiplier="0.95" />

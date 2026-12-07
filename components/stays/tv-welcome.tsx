@@ -93,10 +93,11 @@ export function TvWelcome({ data, embedded = false }: { data: ScreenPayload; emb
     ? stay.isCheckoutDay ? `We hope you enjoyed your stay. Check-out is at ${to12h(p.checkOutTime)} today.` : `We're so glad you're here. Make yourself at home.`
     : p.tagline || "We look forward to hosting you.";
 
+  const brand = <img src="/brand/gomzo-wordmark.png" alt="Gomzo" style={{ width: 166, height: 48, objectFit: "contain", flexShrink: 0, paddingRight: 18, borderRight: "2px solid currentColor", boxSizing: "content-box" }} />;
   const TopBar = (
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-        <div style={{ width: 64, height: 64, borderRadius: 16, background: "var(--accent)", color: "var(--bg)", display: "grid", placeItems: "center", fontSize: 34, fontWeight: 800 }}>{p.name[0]}</div>
+        {brand}
         <div>
           <div style={{ fontSize: 34, fontWeight: 700 }}>{p.name}</div>
           {p.address && <div style={{ fontSize: 22, color: "var(--muted)" }}>{p.address}</div>}
@@ -222,7 +223,7 @@ export function TvWelcome({ data, embedded = false }: { data: ScreenPayload; emb
         </div>
         <div style={{ padding: "64px 64px 52px 56px", display: "grid", gridTemplateColumns: "minmax(0, 1fr) 430px", gridTemplateRows: "auto 1fr auto", columnGap: 48, rowGap: 0, minHeight: 0, minWidth: 0 }}>
           <div style={{ gridColumn: 1, gridRow: "1 / 3", display: "flex", flexDirection: "column", minHeight: 0 }}>
-            <div style={{ fontSize: 46, fontWeight: 700, letterSpacing: -1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{p.name}</div>
+            <div style={{ display: "flex", alignItems: "center", gap: 18 }}>{brand}<div style={{ fontSize: 46, fontWeight: 700, letterSpacing: -1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{p.name}</div></div>
             {subtitle && <div style={{ ...label, color: "var(--text)", fontSize: 22, marginTop: 12 }}>{subtitle}</div>}
             {p.address && <div style={{ ...label, color: "var(--accent)", fontSize: 22, marginTop: 8 }}>{p.address}</div>}
             <h1 style={{ fontSize: welcomeSize, lineHeight: 1.08, margin: "40px 0 0", fontWeight: 700, letterSpacing: -1.5, maxWidth: 1000 }}>{stay ? <>Welcome{guest ? ", " : ""}<span style={{ color: "var(--accent)" }}>{guest ? guest + "!" : "!"}</span></> : <>Welcome to <span style={{ color: "var(--accent)" }}>{p.name}</span></>}</h1>
@@ -306,7 +307,7 @@ export function TvWelcome({ data, embedded = false }: { data: ScreenPayload; emb
   } else if (layout === "minimal") {
     body = (
       <div style={{ height: "100%", padding: 96, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 30, color: "var(--muted)" }}><span>{p.name}</span><span>{clock.time}</span></div>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 30, color: "var(--muted)" }}><span style={{ display: "flex", alignItems: "center", gap: 18 }}>{brand}{p.name}</span><span>{clock.time}</span></div>
         <div style={{ display: "grid", gridTemplateColumns: "1fr auto", alignItems: "center", gap: 80 }}>
           <div>{Greeting(140)}<div style={{ marginTop: 48 }}>{StayCard}</div></div>
           {Wifi()}
@@ -337,7 +338,6 @@ export function TvWelcome({ data, embedded = false }: { data: ScreenPayload; emb
   const canvas = (
     <div style={{ ...vars, position: "relative", width: "100%", height: "100%", background: "var(--bg)", color: "var(--text)", fontFamily: "'Plus Jakarta Sans', Inter, system-ui, sans-serif", overflow: "hidden" }}>
       {body}
-      <img src="/brand/gomzo-wordmark.png" alt="Gomzo" style={{ position: "absolute", top: 14, left: 72, width: 136, height: 40, objectFit: "contain", boxSizing: "border-box", padding: "4px 10px", borderRadius: 8, background: "#fff", pointerEvents: "none" }} />
     </div>
   );
   if (embedded) return <div style={{ width: W, height: H }}>{canvas}</div>;

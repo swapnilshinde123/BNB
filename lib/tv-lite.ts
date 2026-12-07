@@ -1,7 +1,7 @@
 // Shared by the no-JavaScript TV pages (/tv/lite pairing and /tvscreen): plain CSS that old TV browsers understand.
 export const liteCss=(bg:string)=>`
 html,body{margin:0;height:100%;background:${bg};color:#f4f6fb;font-family:Roboto,'Helvetica Neue',Arial,sans-serif;overflow:hidden}
-.wrap:before{content:'';position:absolute;top:.73vw;left:3.75vw;width:7.08vw;height:2.08vw;background:#fff url('/brand/gomzo-wordmark.png') center/85% auto no-repeat;border-radius:.42vw;z-index:2;pointer-events:none}
+.name:before{content:'';display:inline-block;vertical-align:middle;width:8.65vw;height:2.5vw;padding-right:.94vw;margin-right:.94vw;border-right:2px solid currentColor;background:transparent url('/brand/gomzo-wordmark.png') left center/8.65vw auto no-repeat}
 .wrap{display:-webkit-box;display:-webkit-flex;display:flex;height:100%}
 .ph{width:26vw;background-size:cover;background-position:center;position:relative}.ph:after{content:'';position:absolute;top:0;right:0;bottom:0;width:60%;background:-webkit-linear-gradient(left,rgba(0,0,0,0),${bg});background:linear-gradient(90deg,rgba(0,0,0,0),${bg})}
 .main{-webkit-box-flex:1;-webkit-flex:1;flex:1;padding:4.2vw 3.4vw 3vw 3vw;display:-webkit-box;display:-webkit-flex;display:flex}

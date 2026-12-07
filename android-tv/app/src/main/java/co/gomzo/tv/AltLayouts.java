@@ -165,7 +165,9 @@ final class AltLayouts {
     private View minimal() {
         LinearLayout root = col(); root.setPadding(96, 96, 96, 96); root.setBackgroundColor(bg);
         LinearLayout head = row();
-        head.addView(tv(p.optString("name"), 30, muted, regular), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        addBrand(head);
+        head.addView(tv("  " + p.optString("name"), 30, muted, regular), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         head.addView(clock("h:mm a", 30, muted, regular), wrap());
         root.addView(head, fill());
         LinearLayout mid = row(); mid.setGravity(Gravity.CENTER_VERTICAL);
@@ -181,12 +183,23 @@ final class AltLayouts {
     }
 
     // ---------- shared pieces (same as the web screen) ----------
+    private void addBrand(LinearLayout row) {
+        ImageView logo = new ImageView(c);
+        logo.setContentDescription("Gomzo");
+        logo.setImageResource(R.drawable.gomzo_wordmark);
+        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        row.addView(logo, new LinearLayout.LayoutParams(166, 48));
+        View divider = new View(c);
+        divider.setBackgroundColor(muted);
+        LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(2, 48);
+        size.leftMargin = 18;
+        row.addView(divider, size);
+    }
+
     private View topBar() {
         LinearLayout bar = row(); bar.setGravity(Gravity.CENTER_VERTICAL);
         String name = p.optString("name");
-        TextView initial = tv(name.length() > 0 ? name.substring(0, 1).toUpperCase(Locale.ENGLISH) : "G", 34, bg, bold);
-        initial.setGravity(Gravity.CENTER); initial.setBackground(round(accent, 16));
-        bar.addView(initial, new LinearLayout.LayoutParams(64, 64));
+        addBrand(bar);
         LinearLayout who = col();
         TextView n = tv(name, 34, text, bold); n.setSingleLine(true); n.setEllipsize(android.text.TextUtils.TruncateAt.END);
         who.addView(n);
