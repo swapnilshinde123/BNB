@@ -336,7 +336,10 @@ export function TvWelcome({ data, embedded = false }: { data: ScreenPayload; emb
   }
 
   const canvas = (
-    <div style={{ ...vars, width: "100%", height: "100%", background: "var(--bg)", color: "var(--text)", fontFamily: "'Plus Jakarta Sans', Inter, system-ui, sans-serif", overflow: "hidden" }}>{body}</div>
+    <div style={{ ...vars, position: "relative", width: "100%", height: "100%", background: "var(--bg)", color: "var(--text)", fontFamily: "'Plus Jakarta Sans', Inter, system-ui, sans-serif", overflow: "hidden" }}>
+      {body}
+      <img src="/brand/gomzo-wordmark.png" alt="Gomzo" style={{ position: "absolute", top: 14, left: 72, width: 136, height: 40, objectFit: "contain", boxSizing: "border-box", padding: "4px 10px", borderRadius: 8, background: "#fff", pointerEvents: "none" }} />
+    </div>
   );
   if (embedded) return <div style={{ width: W, height: H }}>{canvas}</div>;
   return <Scaler bg={c.bg}>{canvas}</Scaler>;

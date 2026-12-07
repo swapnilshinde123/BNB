@@ -538,7 +538,24 @@ final class NativeScreen extends FrameLayout {
             ssb.setVisibility(VISIBLE); ssb.setTypeface(semibold); styleButton(ssb, accent);
             ssb.setOnClickListener(x -> openSetup());
         }
+        addBrand((FrameLayout) v);
         setCanvas(v);
+    }
+
+    private void addBrand(FrameLayout frame) {
+        ImageView logo = new ImageView(getContext());
+        logo.setImageResource(R.drawable.gomzo_wordmark);
+        logo.setContentDescription("Gomzo");
+        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        logo.setPadding(10, 4, 10, 4);
+        GradientDrawable badge = new GradientDrawable();
+        badge.setColor(Color.WHITE);
+        badge.setCornerRadius(8);
+        logo.setBackground(badge);
+        FrameLayout.LayoutParams position = new FrameLayout.LayoutParams(136, 40, Gravity.TOP | Gravity.LEFT);
+        position.leftMargin = 72;
+        position.topMargin = 14;
+        frame.addView(logo, position);
     }
 
     /** Adds the offline dot and (in the app, until it is the screensaver) the "Set as screensaver" button to a template. */
@@ -551,6 +568,7 @@ final class NativeScreen extends FrameLayout {
         FrameLayout.LayoutParams dp = new FrameLayout.LayoutParams(16, 16, Gravity.RIGHT | Gravity.BOTTOM); dp.rightMargin = 18; dp.bottomMargin = 18;
         dot.setVisibility(offline ? VISIBLE : GONE);
         f.addView(dot, dp);
+        addBrand(f);
         if (!dream && !demo && !Screensaver.isActive(getContext())) {
             TextView b = new TextView(getContext());
             b.setText("Set as screensaver"); b.setTypeface(semibold); b.setTextSize(TypedValue.COMPLEX_UNIT_PX, 21); b.setTextColor(0xFFF6F2E9);
