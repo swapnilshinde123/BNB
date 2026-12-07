@@ -538,11 +538,23 @@ final class NativeScreen extends FrameLayout {
             ssb.setVisibility(VISIBLE); ssb.setTypeface(semibold); styleButton(ssb, accent);
             ssb.setOnClickListener(x -> openSetup());
         }
+        addLogo((FrameLayout) v);
         setCanvas(v);
     }
 
 
     /** Adds the offline dot and (in the app, until it is the screensaver) the "Set as screensaver" button to a template. */
+    private void addLogo(FrameLayout frame) {
+        ImageView logo = new ImageView(getContext());
+        logo.setImageResource(R.drawable.gomzo_wordmark);
+        logo.setContentDescription("Gomzo");
+        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        FrameLayout.LayoutParams position = new FrameLayout.LayoutParams(220, 64, Gravity.TOP | Gravity.LEFT);
+        position.leftMargin = 72;
+        position.topMargin = 82;
+        frame.addView(logo, position);
+    }
+
     private View decorate(View body, int accent) {
         FrameLayout f = new FrameLayout(getContext());
         f.addView(body, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
