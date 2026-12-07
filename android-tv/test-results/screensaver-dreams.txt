@@ -1,6 +1,6 @@
 DREAM MANAGER (dumpsys dreams)
 
-mCurrentDreamToken=android.os.Binder@e56adc5
+mCurrentDreamToken=android.os.Binder@ddcdace
 mCurrentDreamName=ComponentInfo{co.gomzo.tv.aosp/co.gomzo.tv.GomzoDream}
 mCurrentDreamUserId=0
 mCurrentDreamIsTest=false
@@ -13,12 +13,12 @@ getDozeComponent()=null
 
 Dreamland:
   mCurrentDream:
-    mToken=android.os.Binder@e56adc5
+    mToken=android.os.Binder@ddcdace
     mName=ComponentInfo{co.gomzo.tv.aosp/co.gomzo.tv.GomzoDream}
     mIsTest=false
     mCanDoze=false
     mUserId=0
     mBound=true
-    mService=android.service.dreams.IDreamService$Stub$Proxy@9face84
+    mService=android.service.dreams.IDreamService$Stub$Proxy@6dcb70a
     mSentStartBroadcast=true
     mWakingGently=false
