@@ -82,7 +82,7 @@ final class AltLayouts {
     // ---------- templates ----------
     private View classic() {
         LinearLayout root = col(); root.setPadding(72, 72, 72, 72); root.setBackgroundColor(bg);
-        root.addView(topBar(), fill());
+        root.addView(topBar(true), fill());
         LinearLayout row = row();
         LinearLayout left = col(); left.setGravity(Gravity.CENTER_VERTICAL);
         left.addView(greetingBlock(120, 1060, false), wrap());
@@ -102,7 +102,7 @@ final class AltLayouts {
 
     private View spotlight() {
         LinearLayout root = col(); root.setPadding(72, 72, 72, 72); root.setBackgroundColor(bg);
-        root.addView(topBar(), fill());
+        root.addView(topBar(true), fill());
         LinearLayout mid = col(); mid.setGravity(Gravity.CENTER);
         mid.addView(greetingBlock(150, 1700, true), wrap());
         View card = stayCard(); if (card != null) { LinearLayout.LayoutParams cp = wrap(); cp.topMargin = 36; cp.gravity = Gravity.CENTER_HORIZONTAL; mid.addView(card, cp); }
@@ -124,7 +124,7 @@ final class AltLayouts {
         pic.addView(fade, match());
         root.addView(pic, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 44f));
         LinearLayout right = col(); right.setPadding(72, 64, 72, 64);
-        right.addView(topBar(), fill());
+        right.addView(topBar(false), fill());
         right.addView(greetingBlock(100, 920, false), top(36));
         View card = stayCard(); if (card != null) right.addView(card, top(36));
         LinearLayout pair = row();
@@ -146,7 +146,7 @@ final class AltLayouts {
         shade.setBackground(gradient(false, new int[]{0x8C000000, 0x1A000000, 0xBF000000}, new float[]{0f, 0.4f, 1f}));
         root.addView(shade, match());
         LinearLayout content = col(); content.setPadding(72, 72, 72, 72);
-        content.addView(topBar(), fill());
+        content.addView(topBar(true), fill());
         content.addView(new View(c), new LinearLayout.LayoutParams(1, 0, 1f));
         LinearLayout bottom = row(); bottom.setGravity(Gravity.BOTTOM);
         LinearLayout hello = col();
@@ -166,7 +166,7 @@ final class AltLayouts {
         LinearLayout root = col(); root.setPadding(96, 96, 96, 96); root.setBackgroundColor(bg);
         LinearLayout head = row();
         head.setGravity(Gravity.CENTER_VERTICAL);
-        addBrand(head);
+        reserveBrandSpace(head);
         head.addView(tv("  " + p.optString("name"), 30, muted, regular), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         head.addView(clock("h:mm a", 30, muted, regular), wrap());
         root.addView(head, fill());
@@ -183,12 +183,8 @@ final class AltLayouts {
     }
 
     // ---------- shared pieces (same as the web screen) ----------
-    private void addBrand(LinearLayout row) {
-        ImageView logo = new ImageView(c);
-        logo.setContentDescription("Gomzo");
-        logo.setImageResource(R.drawable.gomzo_wordmark);
-        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        row.addView(logo, new LinearLayout.LayoutParams(166, 48));
+    private void reserveBrandSpace(LinearLayout row) {
+        row.addView(new View(c), new LinearLayout.LayoutParams(220, 64));
         View divider = new View(c);
         divider.setBackgroundColor(muted);
         LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(2, 48);
@@ -196,10 +192,10 @@ final class AltLayouts {
         row.addView(divider, size);
     }
 
-    private View topBar() {
+    private View topBar(boolean reserveLogoSpace) {
         LinearLayout bar = row(); bar.setGravity(Gravity.CENTER_VERTICAL);
         String name = p.optString("name");
-        addBrand(bar);
+        if (reserveLogoSpace) reserveBrandSpace(bar);
         LinearLayout who = col();
         TextView n = tv(name, 34, text, bold); n.setSingleLine(true); n.setEllipsize(android.text.TextUtils.TruncateAt.END);
         who.addView(n);

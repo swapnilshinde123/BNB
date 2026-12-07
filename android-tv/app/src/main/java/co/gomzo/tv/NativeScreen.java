@@ -552,6 +552,7 @@ final class NativeScreen extends FrameLayout {
         FrameLayout.LayoutParams dp = new FrameLayout.LayoutParams(16, 16, Gravity.RIGHT | Gravity.BOTTOM); dp.rightMargin = 18; dp.bottomMargin = 18;
         dot.setVisibility(offline ? VISIBLE : GONE);
         f.addView(dot, dp);
+        addLogo(f);
         if (!dream && !demo && !Screensaver.isActive(getContext())) {
             TextView b = new TextView(getContext());
             b.setText("Set as screensaver"); b.setTypeface(semibold); b.setTextSize(TypedValue.COMPLEX_UNIT_PX, 21); b.setTextColor(0xFFF6F2E9);
