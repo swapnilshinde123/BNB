@@ -1,45 +1,45 @@
 Applications Memory Usage (in Kilobytes):
-Uptime: 71031 Realtime: 71031
+Uptime: 76574 Realtime: 76574
 
-** MEMINFO in pid 3603 [co.gomzo.tv.aosp] **
+** MEMINFO in pid 3465 [co.gomzo.tv.aosp] **
                    Pss  Private  Private  SwapPss     Heap     Heap     Heap
                  Total    Dirty    Clean    Dirty     Size    Alloc     Free
                 ------   ------   ------   ------   ------   ------   ------
-  Native Heap    14536    14476        0        0    19968    17753     2214
-  Dalvik Heap     2576     1864        0        0     1909     1397      512
- Dalvik Other      192      180        0        0                           
+  Native Heap    14547    14492        0        0    19456    17742     1713
+  Dalvik Heap     2182     1912        0        0     1910     1414      496
+ Dalvik Other      193      188        0        0                           
         Stack       28       28        0        0                           
        Ashmem        2        0        0        0                           
     Other dev       28        0       28        0                           
-     .so mmap     1972      140      444        0                           
-    .apk mmap     1470        0     1316        0                           
-    .ttf mmap      208        0      208        0                           
-    .dex mmap     1406        4      584        0                           
-    .oat mmap     1567        0      532        0                           
-    .art mmap     1634     1156       16        0                           
-   Other mmap       77        4        0        0                           
+     .so mmap     1770      136       28        0                           
+    .apk mmap     1417        0     1228        0                           
+    .ttf mmap      212        0      212        0                           
+    .dex mmap      975        4      116        0                           
+    .oat mmap     1228        0      252        0                           
+    .art mmap     1566     1156        0        0                           
+   Other mmap       69        4        0        0                           
       Unknown      461      444        0        0                           
-        TOTAL    26157    18296     3128        0    21877    19150     2726
+        TOTAL    24678    18364     1864        0    21366    19156     2209
  
  App Summary
                        Pss(KB)
                         ------
-           Java Heap:     3036
-         Native Heap:    14476
-                Code:     3228
+           Java Heap:     3068
+         Native Heap:    14492
+                Code:     1976
                Stack:       28
             Graphics:        0
-       Private Other:      656
-              System:     4733
+       Private Other:      664
+              System:     4450
  
-               TOTAL:    26157       TOTAL SWAP PSS:        0
+               TOTAL:    24678       TOTAL SWAP PSS:        0
  
  Objects
                Views:      110         ViewRootImpl:        2
          AppContexts:        5           Activities:        2
               Assets:        7        AssetManagers:        0
        Local Binders:       10        Proxy Binders:       28
-       Parcel memory:        4         Parcel count:       17
+       Parcel memory:        3         Parcel count:       14
     Death Recipients:        0      OpenSSL Sockets:        1
             WebViews:        0
  

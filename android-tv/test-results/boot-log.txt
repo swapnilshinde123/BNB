@@ -1,23 +1,21 @@
-W/PackageParser( 1916): Unknown element under <manifest>: queries at /data/app/co.gomzo.tv.aosp-C096skHVok68PObldEN82g==/base.apk Binary XML file line #36
-W/PackageParser( 1916): Unknown element under <service>: property at /data/app/co.gomzo.tv.aosp-C096skHVok68PObldEN82g==/base.apk Binary XML file line #129
-D/AccessibilityManagerService( 1916): Ignoring non-encryption-aware service ComponentInfo{co.gomzo.tv.aosp/co.gomzo.tv.IdleWatchService}
-I/BackupManagerService( 1916): Package co.gomzo.tv not installed; dropping from full backup
-D/PackageUpdatesReceiver( 2316): Checking if to send INITIALIZE_PROGRAMS intent for co.gomzo.tv.aosp
-D/PackageUpdatesReceiver( 2316): Already sent INITIALIZE_PROGRAMS intent forco.gomzo.tv.aosp
-D/BootCompletedReceiver( 2316): Action: android.intent.action.BOOT_COMPLETED
-W/o.gomzo.tv.aos( 2921): Unexpected CPU variant for X86 using defaults: x86
-I/ActivityManager( 1916): Start proc 2921:co.gomzo.tv.aosp/u0a52 for broadcast co.gomzo.tv.aosp/co.gomzo.tv.GomzoBootReceiver
-I/GomzoTV ( 2921): start-up event android.intent.action.BOOT_COMPLETED: welcome power-on=true wake=true auto-start=false
-I/ActivityManager( 1916): Finished processing BOOT_COMPLETED for u0
-I/GomzoTV ( 2921): welcome service running (boot=true)
-D/TVNotifService( 2316): skipped notification StatusBarNotification(pkg=co.gomzo.tv.aosp user=UserHandle{0} id=7 tag=null key=0|co.gomzo.tv.aosp|7|null|10052: Notification(channel=gomzo_welcome pri=0 contentView=null vibrate=null sound=null defaults=0x0 flags=0x62 color=0x00000000 vis=PRIVATE)) userId: 0
-I/Auth    ( 2513): [SupervisedAccountIntentOperation] onHandleIntent(): android.intent.action.BOOT_COMPLETED
-I/ChromeSync( 2513): [Sync,SyncIntentOperation] Handling the intent: Intent { act=android.intent.action.BOOT_COMPLETED flg=0x9000010 cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
-V/SmartDevice( 2513): [service,SmartDeviceIntentHandlers] OnUpgradeOrBootOperation got intent: Intent { act=android.intent.action.BOOT_COMPLETED flg=0x9000010 cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) } with flag 2
-I/ActivityManager( 1916): START u0 {flg=0x10010000 cmp=co.gomzo.tv.aosp/co.gomzo.tv.GomzoWelcomeActivity} from uid 10052
-I/GomzoTV ( 2921): welcome opened (power-on)
-I/ActivityManager( 1916): Displayed co.gomzo.tv.aosp/co.gomzo.tv.GomzoWelcomeActivity: +577ms
-W/SurfaceFlinger( 1876): Attempting to set client state on removed layer: Splash Screen co.gomzo.tv.aosp#0
-W/SurfaceFlinger( 1876): Attempting to destroy on removed layer: Splash Screen co.gomzo.tv.aosp#0
-W/o.gomzo.tv.aos( 2921): Receiving file descriptor from ADB failed (socket 32): Success
-E/o.gomzo.tv.aos( 2921): Something went wrong getting fds from adb. Retry!: Success
+W/PackageParser( 1889): Unknown element under <manifest>: queries at /data/app/co.gomzo.tv.aosp-R1xkOT6pkgSgv7dsSX4jsA==/base.apk Binary XML file line #36
+W/PackageParser( 1889): Unknown element under <service>: property at /data/app/co.gomzo.tv.aosp-R1xkOT6pkgSgv7dsSX4jsA==/base.apk Binary XML file line #129
+D/AccessibilityManagerService( 1889): Ignoring non-encryption-aware service ComponentInfo{co.gomzo.tv.aosp/co.gomzo.tv.IdleWatchService}
+I/BackupManagerService( 1889): Package co.gomzo.tv not installed; dropping from full backup
+D/PackageUpdatesReceiver( 2261): Checking if to send INITIALIZE_PROGRAMS intent for co.gomzo.tv.aosp
+D/PackageUpdatesReceiver( 2261): Already sent INITIALIZE_PROGRAMS intent forco.gomzo.tv.aosp
+D/BootCompletedReceiver( 2261): Action: android.intent.action.BOOT_COMPLETED
+I/ActivityManager( 1889): Start proc 2975:co.gomzo.tv.aosp/u0a52 for broadcast co.gomzo.tv.aosp/co.gomzo.tv.GomzoBootReceiver
+W/o.gomzo.tv.aos( 2975): Unexpected CPU variant for X86 using defaults: x86
+I/GomzoTV ( 2975): start-up event android.intent.action.BOOT_COMPLETED: welcome power-on=true wake=true auto-start=false
+I/ActivityManager( 1889): Finished processing BOOT_COMPLETED for u0
+D/TVNotifService( 2261): skipped notification StatusBarNotification(pkg=co.gomzo.tv.aosp user=UserHandle{0} id=7 tag=null key=0|co.gomzo.tv.aosp|7|null|10052: Notification(channel=gomzo_welcome pri=0 contentView=null vibrate=null sound=null defaults=0x0 flags=0x62 color=0x00000000 vis=PRIVATE)) userId: 0
+I/GomzoTV ( 2975): welcome service running (boot=true)
+I/Auth    ( 2475): [SupervisedAccountIntentOperation] onHandleIntent(): android.intent.action.BOOT_COMPLETED
+I/ChromeSync( 2475): [Sync,SyncIntentOperation] Handling the intent: Intent { act=android.intent.action.BOOT_COMPLETED flg=0x9000010 cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
+V/SmartDevice( 2475): [service,SmartDeviceIntentHandlers] OnUpgradeOrBootOperation got intent: Intent { act=android.intent.action.BOOT_COMPLETED flg=0x9000010 cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) } with flag 2
+I/ActivityManager( 1889): START u0 {flg=0x10010000 cmp=co.gomzo.tv.aosp/co.gomzo.tv.GomzoWelcomeActivity} from uid 10052
+I/GomzoTV ( 2975): welcome opened (power-on)
+I/ActivityManager( 1889): Displayed co.gomzo.tv.aosp/co.gomzo.tv.GomzoWelcomeActivity: +827ms
+W/o.gomzo.tv.aos( 2975): Receiving file descriptor from ADB failed (socket 34): Success
+E/o.gomzo.tv.aos( 2975): Something went wrong getting fds from adb. Retry!: Success

@@ -1,2 +1,2 @@
-  * ServiceRecord{1772440 u0 co.gomzo.tv.aosp/co.gomzo.tv.GomzoWakeService}
+  * ServiceRecord{922e300 u0 co.gomzo.tv.aosp/co.gomzo.tv.GomzoWakeService}
     isForeground=true foregroundId=7 foregroundNoti=Notification(channel=gomzo_welcome pri=0 contentView=null vibrate=null sound=null defaults=0x0 flags=0x62 color=0x00000000 vis=PRIVATE)
