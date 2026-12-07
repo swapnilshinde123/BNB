@@ -1,20 +1,20 @@
-  * ServiceRecord{754d2fc u0 co.gomzo.tv.aosp/co.gomzo.tv.GomzoWakeService}
+  * ServiceRecord{11c51ba u0 co.gomzo.tv.aosp/co.gomzo.tv.GomzoWakeService}
     isForeground=true foregroundId=7 foregroundNoti=Notification(channel=gomzo_welcome pri=0 contentView=null vibrate=null sound=null defaults=0x0 flags=0x62 color=0x00000000 vis=PRIVATE)
 --------- beginning of main
 --------- beginning of system
 --------- beginning of crash
-12-07 17:20:02.976  3789  3789 I GomzoTV : welcome service off
-12-07 17:20:04.013  3789  3828 I GomzoTV : pairing code CYXVA5
-12-07 17:20:07.032  3789  3789 I GomzoTV : welcome service off
-12-07 17:20:31.654  4037  4037 I GomzoTV : welcome service off
-12-07 17:20:57.844  4098  4098 I GomzoTV : welcome service off
-12-07 17:21:12.597  4254  4254 I GomzoTV : welcome service off
-12-07 17:21:27.310  4307  4307 I GomzoTV : welcome service off
-12-07 17:21:42.325  4339  4339 I GomzoTV : welcome service off
-12-07 17:21:56.926  4371  4371 I GomzoTV : welcome service off
-12-07 17:22:15.093  4500  4500 I GomzoTV : welcome service off
-12-07 17:22:15.911  4500  4517 I GomzoTV : pairing code BSZL62
-12-07 17:22:19.136  4500  4500 I GomzoTV : welcome service off
-12-07 17:22:41.040  4371  4371 I GomzoTV : welcome service off
-12-07 17:22:47.401  4371  4371 I GomzoTV : welcome service on
-12-07 17:22:47.447  4371  4371 I GomzoTV : welcome service running (boot=false)
+12-07 17:47:36.906  3817  3817 I GomzoTV : welcome service off
+12-07 17:47:38.001  3817  3835 I GomzoTV : pairing code V4D3Q2
+12-07 17:47:41.021  3817  3817 I GomzoTV : welcome service off
+12-07 17:48:06.066  4044  4044 I GomzoTV : welcome service off
+12-07 17:48:32.614  4109  4109 I GomzoTV : welcome service off
+12-07 17:48:47.511  4298  4298 I GomzoTV : welcome service off
+12-07 17:49:02.324  4338  4338 I GomzoTV : welcome service off
+12-07 17:49:17.587  4372  4372 I GomzoTV : welcome service off
+12-07 17:49:32.293  4406  4406 I GomzoTV : welcome service off
+12-07 17:49:50.911  4538  4538 I GomzoTV : welcome service off
+12-07 17:49:51.784  4538  4555 I GomzoTV : pairing code V8LQUM
+12-07 17:49:54.973  4538  4538 I GomzoTV : welcome service off
+12-07 17:50:16.868  4406  4406 I GomzoTV : welcome service off
+12-07 17:50:23.281  4406  4406 I GomzoTV : welcome service on
+12-07 17:50:23.333  4406  4406 I GomzoTV : welcome service running (boot=false)
