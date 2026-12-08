@@ -25,6 +25,6 @@ export function SiteSwitchButton({to,className,children}:{to:'guest'|'admin';cla
  const here=currentSite();
  if(!here||here===to)return null;
  return <><button type="button" className={className} disabled={busy} onClick={async()=>{setBusy(true);setError('');try{await switchSite('/')}catch(e){setError(e instanceof Error?e.message:'Could not switch.');setBusy(false)}}}>
-  {children||<><ArrowLeftRight size={16}/>{busy?'Switching…':to==='admin'?'Switch to admin':'Switch to guest site'}</>}
+  {children||<><ArrowLeftRight size={16} aria-hidden="true"/><span>{busy?'Switching…':to==='admin'?'Switch to admin':'Switch to guest site'}</span></>}
  </button>{error&&<small className="site-switch-error" role="alert">{error}</small>}</>;
 }
