@@ -50,18 +50,24 @@ async function saveProperty(data:ReturnType<typeof normalize>,extra:D1PreparedSt
 }
 
 export async function GET(req:Request){
- const user=await identity(),access=await hostAccess(),admin=new URL(req.url).searchParams.get('admin')==='1'&&access.role!=='guest',all=await allProperties(true,false,admin);
- if(new URL(req.url).searchParams.get('admin')==='1'&&!admin)return json({error:'Host access required.'},403);
- const pastHomes=user?await database().prepare('SELECT DISTINCT property_id FROM bookings WHERE user_id=? OR lower(email)=lower(?)').bind(user.userId,user.email).all<{property_id:string}>():null;
+ const wantAdmin=new URL(req.url).searchParams.get('admin')==='1';
+ const [user,access]=await Promise.all([identity(),hostAccess()]),admin=wantAdmin&&access.role!=='guest';
+ if(wantAdmin&&!admin)return json({error:'Host access required.'},403);
+ // Independent database reads run together instead of one after another.
+ const [all,pastHomes,hosts,summaries,contacts,links,offerData,ext]=await Promise.all([
+  allProperties(true,false,admin),
+  user&&!admin?database().prepare('SELECT DISTINCT property_id FROM bookings WHERE user_id=? OR lower(email)=lower(?)').bind(user.userId,user.email).all<{property_id:string}>():null,
+  admin?({} as Record<string,PublicHost>):publicHosts().catch(()=>({} as Record<string,PublicHost>)),
+  admin?({} as Record<string,{count:number;average:number}>):reviewSummaries().catch(()=>({} as Record<string,{count:number;average:number}>)),
+  (async()=>{const contacts:Record<string,string>={};if(admin){const rows=await database().prepare('SELECT property_id,whatsapp FROM property_contacts').all<{property_id:string;whatsapp:string}>().catch(()=>({results:[]as {property_id:string;whatsapp:string}[]}));for(const r of rows.results)contacts[r.property_id]=r.whatsapp} return contacts})(),
+  airbnbLinks().catch(()=>({} as Record<string,string>)),
+  (async()=>{const offers:Record<string,number>={},offerText:Record<string,{title?:string;message?:string}>={},homeOffers:Record<string,unknown[]>={};try{const r=await database().prepare('SELECT property_id,plan_json FROM property_rate_plans').all<{property_id:string;plan_json:string}>();const today=indiaToday();for(const row of r.results){try{const live=liveOffers(couponsOf(JSON.parse(row.plan_json),today),today);homeOffers[row.property_id]=live.map(c=>({id:c.id,kind:c.kind,name:c.name,percent:c.percent,start:c.start,end:c.end,...couponText(c)}));const first=live.find(c=>c.kind==='first'&&c.start<=today);offers[row.property_id]=first?.percent||0;if(first)offerText[row.property_id]=couponText(first)}catch{}}}catch{} return {offers,offerText,homeOffers}})(),
+  (async()=>{const ext:Record<string,{count:number;sum:number}>={};if(!admin){try{const r=await database().prepare('SELECT property_id,COUNT(*) c,SUM(rating) s FROM external_reviews WHERE rating BETWEEN 1 AND 5 GROUP BY property_id').all<{property_id:string;c:number;s:number}>();for(const row of r.results)ext[row.property_id]={count:row.c,sum:row.s}}catch{}try{for(const [pid,v] of Object.entries(await airbnbSummaries()))ext[pid]={count:v.count,sum:v.rating*v.count}}catch{}} return ext})()
+ ]);
+ const {offers,offerText,homeOffers}=offerData;
  const bookedIds=new Set(pastHomes?.results.map(row=>row.property_id)||[]);
  if(!admin&&bookedIds.size){const allWithArchived=await allProperties(true,true);const known=new Set(all.map(p=>p.id));for(const p of allWithArchived)if(bookedIds.has(p.id)&&!known.has(p.id))all.push(p)}
  const visible=admin?(access.role==='super_admin'?all:all.filter(p=>hostsProperty(access,p))):all.filter(p=>p.active!==false||bookedIds.has(p.id));
- const hosts=admin?{}:await publicHosts().catch(()=>({} as Record<string,PublicHost>));
- const summaries=admin?{}:await reviewSummaries().catch(()=>({} as Record<string,{count:number;average:number}>));
- const contacts:Record<string,string>={};if(admin){const rows=await database().prepare('SELECT property_id,whatsapp FROM property_contacts').all<{property_id:string;whatsapp:string}>().catch(()=>({results:[]as {property_id:string;whatsapp:string}[]}));for(const r of rows.results)contacts[r.property_id]=r.whatsapp}
- const links=await airbnbLinks().catch(()=>({} as Record<string,string>));
- const offers:Record<string,number>={},offerText:Record<string,{title?:string;message?:string}>={},homeOffers:Record<string,unknown[]>={};try{const r=await database().prepare('SELECT property_id,plan_json FROM property_rate_plans').all<{property_id:string;plan_json:string}>();const today=indiaToday();for(const row of r.results){try{const live=liveOffers(couponsOf(JSON.parse(row.plan_json),today),today);homeOffers[row.property_id]=live.map(c=>({id:c.id,kind:c.kind,name:c.name,percent:c.percent,start:c.start,end:c.end,...couponText(c)}));const first=live.find(c=>c.kind==='first'&&c.start<=today);offers[row.property_id]=first?.percent||0;if(first)offerText[row.property_id]=couponText(first)}catch{}}}catch{}
- const ext:Record<string,{count:number;sum:number}>={};if(!admin){try{const r=await database().prepare('SELECT property_id,COUNT(*) c,SUM(rating) s FROM external_reviews WHERE rating BETWEEN 1 AND 5 GROUP BY property_id').all<{property_id:string;c:number;s:number}>();for(const row of r.results)ext[row.property_id]={count:row.c,sum:row.s}}catch{}try{for(const [pid,v] of Object.entries(await airbnbSummaries()))ext[pid]={count:v.count,sum:v.rating*v.count}}catch{}}
  const payload=visible.map(p=>{if(admin)return {...p,whatsapp:contacts[p.id]||'',airbnb:links[p.id]||''};const {address,companyId,companyName,reviewStatus,reviewReason,reviewVersion,requestedActive,...publicProperty}=withPhotoLinks(p);const g=(summaries as any)[p.id],x=ext[p.id],n=(g?.count||0)+(x?.count||0),avg=n?((g?g.average*g.count:0)+(x?x.sum:0))/n:0;return {...publicProperty,...(n?{rating:avg.toFixed(2).replace(/0$/,''),reviews:n}:{}),host:hosts[companyId||'']||null,offerPercent:offers[p.id]??0,offers:homeOffers[p.id]||[],...(offerText[p.id]?{offerTitle:offerText[p.id].title,offerMessage:offerText[p.id].message}:{}),...(links[p.id]?{airbnb:links[p.id]}:{})}});
  return json(payload);
 }
