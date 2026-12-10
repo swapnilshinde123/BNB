@@ -54,7 +54,7 @@
 .offer-pop.offer-pop-preview{z-index:2147483400!important;pointer-events:auto!important}
 .coupon-toolbar{display:grid;grid-template-columns:minmax(0,1fr) 210px 170px;gap:10px;margin-top:16px}
 .coupon-search{display:flex;align-items:center;gap:10px;background:#fafbf8;border:1px solid #dfe5d7;border-radius:12px;padding:0 14px;min-width:0;color:#819078}
-.coupon-search input{width:100%;min-width:0;border:0;background:transparent;padding:12px 0;outline:none;font:inherit;font-size:14px;color:#294436}
+.coupon-search input,.coupon-search input[type=search]{width:100%;min-width:0;height:auto;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;-webkit-appearance:none;appearance:none;padding:12px 0!important;outline:none;font:inherit;font-size:14px;color:#294436}.coupon-search input::-webkit-search-cancel-button{-webkit-appearance:none}
 .coupon-search:focus-within{outline:2px solid #91a68a;outline-offset:2px}
 .coupon-toolbar .stay-select-trigger{width:100%;min-height:46px}
 .coupons-table .table-wrap{margin-top:12px}
