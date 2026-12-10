@@ -1,3 +1,4 @@
+import {timedDatabase} from './timing';
 import {hostAccess,ensureTenancy} from './tenancy';
 import {env} from 'cloudflare:workers';
 import {mailJob} from '@/lib/email/service';
@@ -14,7 +15,7 @@ export async function identity(){
  return import.meta.env.DEV?getChatGPTUser():null;
 }
 export async function isAdmin(){return (await hostAccess()).role!=='guest'}
-export function database(){if(!env.DB)throw new Error('Database unavailable');return env.DB}
+export function database(){if(!env.DB)throw new Error('Database unavailable');return timedDatabase(env.DB)}
 export function json(data:unknown,status=200){return Response.json(data,{status,headers:{'Cache-Control':'no-store'}})}
 export async function transition(id:string,status:string,resolution?:{reason?:string;actorEmail?:string;actorRole?:string;mailNote?:string}){
  const {idReady,bookingIdsApproved}=await import('./guest-id');if(status==='confirmed'&&idReady()&&!await bookingIdsApproved(id))return false;
