@@ -1,10 +1,33 @@
 'use client';
+import {useState} from 'react';
 import {ArrowRight,ArrowUpRight,CalendarDays,BellRing,ShieldCheck,HousePlus,CheckCircle2,Tv} from 'lucide-react';
 import {openHostEnquiry} from './host-enquiry';
 import './host-plan.css';
 // Host plan inside the app: no monthly or platform fee, ₹100 per Gomzo booking, multiple homes free for 6 months, ₹2 lakh insurance, free unlimited TV units, free calendar sync with every booking platform.
 const examples:[string,number][]=[['1 night',3000],['3 nights',7500],['1 week',17500]];
 const inr=(n:number)=>'₹'+n.toLocaleString('en-IN');
+// Calendar picture: [first day, length in days, source]. Illustrative only.
+const calBands:[number,number,string][]=[[1,3,'airbnb'],[6,2,'gomzo'],[9,4,'booking'],[15,3,'vrbo'],[19,2,'gomzo'],[22,4,'airbnb'],[27,2,'booking']];
+const calNames:Record<string,string>={airbnb:'Airbnb',booking:'Booking.com',vrbo:'Vrbo',gomzo:'Gomzo'};
+const qr=Array.from({length:81},(_,i)=>(i*7+Math.floor(i/9)*5+(i%4))%3!==0);
+const ribbon=['₹0 monthly fee','₹0 platform fee','₹100 only per Gomzo booking','Unlimited TV units free','Every platform in one calendar','₹2 lakh insurance*','6 months multiple homes free'];
+function Earnings(){
+ const [n,setN]=useState(8),[v,setV]=useState(7500);
+ const total=n*v,fee=n*100;
+ return <div className="hplan-calc">
+  <div className="hplan-calc-in">
+   <label><span>Gomzo bookings this month <b>{n}</b></span><input type="range" min="0" max="30" value={n} onChange={e=>setN(+e.target.value)} aria-label="Gomzo bookings this month"/></label>
+   <label><span>Average booking value <b>{inr(v)}</b></span><input type="range" min="2000" max="30000" step="500" value={v} onChange={e=>setV(+e.target.value)} aria-label="Average booking value"/></label>
+   <p className="muted">Slide to see your month. Only bookings made through Gomzo carry the ₹100 fee.</p>
+  </div>
+  <div className="hplan-calc-out" aria-live="polite">
+   <div><small>Guests pay you</small><b>{inr(total)}</b></div>
+   <div><small>Gomzo fee ({n} × ₹100)</small><b className="fee">− {inr(fee)}</b></div>
+   <div className="keep"><small>You keep</small><b>{inr(total-fee)}</b></div>
+   <div className="bar" aria-hidden="true"><i style={{width:total?Math.max(1.5,fee/total*100)+'%':'0%'}}/></div>
+   <small className="bar-note">{total?`Gomzo takes ${(fee/total*100).toFixed(1)}% of your bookings.`:'No bookings, nothing to pay.'}</small>
+  </div>
+ </div>}
 export function HostPlan(){
  const join=()=>openHostEnquiry();
  return <div className="hplan">
@@ -34,12 +57,19 @@ export function HostPlan(){
     </aside></div></div>
   </section>
 
+  <div className="hplan-ribbon" aria-hidden="true"><div>{[...ribbon,...ribbon].map((t,i)=><span key={i}>{t}</span>)}</div></div>
+
   <section className="hplan-sec">
    <h2>Small booking or big, the fee is ₹100.</h2><p className="muted">No booking in a month? You pay nothing that month.</p>
    <div className="hplan-ex">
     {examples.map(([label,v],i)=><div key={label} className={'hplan-excard'+(i===1?' hot':'')}><small>{label}</small><div className="hr-line"><span>Guest pays</span><b>{inr(v)}</b></div><div className="hr-line fee"><span>Gomzo fee</span><b>− ₹100</b></div><div className="hr-line keep"><span>You keep</span><b>{inr(v-100)}</b></div></div>)}
     <div className="hplan-excard zero"><small>No booking this month</small><b className="zero-big">₹0</b><p>Nothing to pay. No monthly or platform fee.</p></div>
    </div>
+  </section>
+
+  <section className="hplan-sec">
+   <h2>Try your own month.</h2><p className="muted">Move the sliders. The only fee is ₹100 for each booking that comes through Gomzo.</p>
+   <Earnings/>
   </section>
 
   <section className="hplan-sec">
@@ -52,6 +82,33 @@ export function HostPlan(){
     <div className="hplan-feat"><span className="hplan-badge">FREE</span><Tv size={24}/><h3>Gomzo TV app</h3><p>Welcome guests with their name, stay dates, Wi-Fi QR code and house rules on the TV. Free for unlimited TV units.</p></div>
    </div>
   </section>
+
+  <section className="hplan-sec"><div className="hplan-duo">
+   <div className="hplan-cal">
+    <span className="hplan-kick">ONE CALENDAR, FREE</span>
+    <h2>Every platform, one view.</h2>
+    <p>Add each platform's calendar link once. Airbnb, Booking.com, Vrbo, Google Calendar or any site that shares a calendar link, all in one calendar, so a double booking cannot happen. No charge, for every home.</p>
+    <div className="hplan-chips">{['Airbnb','Booking.com','Vrbo','Google Calendar','Other sites'].map(c=><span key={c}>{c}</span>)}</div>
+    <div className="hplan-calgrid" role="img" aria-label="Example month calendar with bookings from Airbnb, Booking.com, Vrbo and Gomzo">
+     {['M','T','W','T','F','S','S'].map((d,i)=><em key={i}>{d}</em>)}
+     {Array.from({length:30},(_,i)=>{const day=i+1,b=calBands.find(([a,l])=>day>=a&&day<a+l);return <span key={day} className={b?'on '+b[2]+(day===b[0]?' first':'')+(day===b[0]+b[1]-1?' last':''):''}>{day}{b&&day===b[0]?<i>{calNames[b[2]]}</i>:null}</span>})}
+    </div>
+    <small className="hplan-cap">Example only. Your own bookings appear here.</small>
+   </div>
+   <div className="hplan-tvbox">
+    <span className="hplan-kick">GOMZO TV APP</span>
+    <h2>Greet every guest on the TV.</h2>
+    <p>Guest name, stay dates, Wi-Fi QR code and house rules, on the TV and as its screensaver. Free for unlimited TV units.</p>
+    <div className="hplan-tv" role="img" aria-label="Example TV screen welcoming a guest with Wi-Fi QR code and house rules">
+     <div className="hplan-tv-screen">
+      <div><small>WELCOME</small><b>Ananya</b><span>Mon 14 – Thu 17 Dec</span><ul><li>Check-out by 11 am</li><li>No parties</li><li>Quiet after 10 pm</li></ul></div>
+      <div className="hplan-qr"><div>{qr.map((on,i)=><i key={i} className={on?'on':''}/>)}</div><small>Scan for Wi-Fi</small></div>
+     </div>
+     <span className="hplan-tv-free">FREE<small>unlimited TVs</small></span>
+    </div>
+    <div className="hplan-tv-stand" aria-hidden="true"/>
+   </div>
+  </div></section>
 
   <section className="hplan-sec"><div className="hplan-shield-band">
    <svg className="hplan-shield" viewBox="0 0 200 230" aria-hidden="true"><defs><linearGradient id="hpsg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#F4A588"/><stop offset="1" stopColor="#DD643F"/></linearGradient></defs><path d="M100 8 18 38v62c0 58 36 100 82 122 46-22 82-64 82-122V38Z" fill="url(#hpsg)"/><path d="M100 30 38 53v47c0 45 27 78 62 96 35-18 62-51 62-96V53Z" fill="#ffffff1f"/><text x="100" y="118" textAnchor="middle" fill="#fff" fontFamily="Plus Jakarta Sans,sans-serif" fontSize="26" fontWeight="800">₹2,00,000</text><text x="100" y="146" textAnchor="middle" fill="#fff" fontFamily="Plus Jakarta Sans,sans-serif" fontSize="15" fontWeight="700">INSURANCE</text></svg>
