@@ -13,5 +13,10 @@ export const propertySlug=homeSlug;
 export {areaPages};
 export function matchingHomes(homes:Property[],slug:string){const group=areaPages[slug];return group?homes.filter(p=>(p.city||'Pune').trim().toLowerCase()==='pune'&&(!group.area||p.area.toLowerCase()===group.area.toLowerCase())&&(!group.type||p.type===group.type)&&(!group.category||p.category===group.category)):[]}
 
+// A collection with a single home repeats that home's own page, so Google folds it into the home page as a duplicate.
+// Index a collection only once it lists at least two homes; the page itself keeps working for visitors.
+export const MIN_INDEXABLE_COLLECTION=2;
+export const indexableCollection=(list:unknown[])=>list.length>=MIN_INDEXABLE_COLLECTION;
+
 // Resolve renamed homes by their immutable ID, without reviving hidden listings.
 export function resolvePropertySlug(homes:Property[],slug:string){return homes.find(p=>propertySlug(p)===slug)||homes.find(p=>slug.endsWith('-'+p.id))}

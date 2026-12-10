@@ -2,7 +2,7 @@ import {brand} from '@/lib/brand';
 import {propertyPath,cityCollections} from '@/lib/seo-paths';
 import {cityOf} from '@/lib/location';
 import {origin,areaPages,areaPath} from '@/lib/seo';
-import {seoHomes,matchingHomes} from '@/lib/seo-inventory';
+import {seoHomes,matchingHomes,indexableCollection} from '@/lib/seo-inventory';
 import {money} from '@/lib/properties';
 import {countLabel} from '@/lib/count-label';
 import {POLICY_TEXT} from '@/lib/cancellation';
@@ -11,7 +11,7 @@ import {POLICY_TEXT} from '@/lib/cancellation';
 const link=(name:string,path:string,note:string)=>`- [${name}](${origin}${path}): ${note}`;
 export async function GET(){
  let homes:Awaited<ReturnType<typeof seoHomes>>=[];try{homes=await seoHomes()}catch{}
- const areas=Object.entries(areaPages).map(([slug,g])=>({slug,g,list:matchingHomes(homes,slug)})).filter(a=>a.list.length);
+ const areas=Object.entries(areaPages).map(([slug,g])=>({slug,g,list:matchingHomes(homes,slug)})).filter(a=>indexableCollection(a.list));
  const body=`# ${brand.name}
 > ${brand.tagline} Official website: [${origin}/](${origin}/) — ${brand.description} Available locations come from the published collection in India.
 

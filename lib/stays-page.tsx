@@ -7,7 +7,7 @@ import {destinationGroups} from '@/lib/destinations';
 import {notFound} from 'next/navigation';
 import {SeoPage,Answer} from '@/components/stays/seo-page';
 import {pageMetadata,areaPath} from '@/lib/seo';
-import {seoHomes,areaPages,matchingHomes} from '@/lib/seo-inventory';
+import {seoHomes,areaPages,matchingHomes,indexableCollection} from '@/lib/seo-inventory';
 import {money} from '@/lib/properties';
 import {absolutePhotoUrl} from '@/lib/photo-url';
 import {photoUrl,photoAlt} from '@/lib/photo-url';
@@ -19,7 +19,8 @@ export async function staysMetadata(slug:string){
  if(slug==='pune'){const from=fromPrice(all);return pageMetadata('Homestays & Short Stay Apartments in Pune | Gomzo',`Host-confirmed homestays and short stay apartments in Pune${from?' from '+from+'/night':''}. Exact total before you book; free cancellation until 24 hours before check-in.`,'/stays/pune',all[0]?{url:absolutePhotoUrl(all[0],0,1200,origin),alt:'Homestays in Pune on Gomzo'}:undefined)}
  const homes=matchingHomes(all,slug);if(!homes.length)return {title:'Page not found | Gomzo',robots:{index:false,follow:false}};
  const g=areaPages[slug],from=fromPrice(homes),what=g.area?`a host-confirmed ${homes.length===1?homes[0].type.toLowerCase()==='studio'?'studio':homes[0].type+' apartment':'homestay or apartment'} in ${g.area}, Pune`:`a ${typeNoun[slug]||'stay'} in Pune for a night or longer`;
- return pageMetadata((g.area?`Homestays & Short Stay Apartments in ${g.area}, Pune`:`${g.title} · Book by the Night`)+' | Gomzo',`Book ${what} from ${from}/night. Exact total before you book; free cancellation until 24 hours before check-in.`,areaPath(slug),homes[0]?{url:absolutePhotoUrl(homes[0],0,1200,origin),alt:(g.area?`Homestays in ${g.area}, Pune`:g.title)+' on Gomzo'}:undefined)}
+ const meta=pageMetadata((g.area?`Homestays & Short Stay Apartments in ${g.area}, Pune`:`${g.title} · Book by the Night`)+' | Gomzo',`Book ${what} from ${from}/night. Exact total before you book; free cancellation until 24 hours before check-in.`,areaPath(slug),homes[0]?{url:absolutePhotoUrl(homes[0],0,1200,origin),alt:(g.area?`Homestays in ${g.area}, Pune`:g.title)+' on Gomzo'}:undefined);
+ return indexableCollection(homes)?meta:{...meta,robots:{index:false,follow:true}}}
 export async function StaysPage({slug}:{slug:string}){
  const all=(await seoHomes()).filter(p=>(p.city||'Pune').trim().toLowerCase()==='pune'),homes=slug==='pune'?all:matchingHomes(all,slug);if(!homes.length)notFound();
  const title=slug==='pune'?'Homestays & short stay apartments in Pune':areaPages[slug].title;
