@@ -51,6 +51,8 @@ const localBindingConfig = {
     admin: {
       name: "aangan-stays-admin",
       workers_dev: true,
+      // Admin pages make many database reads per request: run the worker close to the database.
+      placement: {mode: "smart"},
       triggers: {crons: ["*/5 * * * *"]},
       ai: {binding: "AI"},
       ratelimits: [
