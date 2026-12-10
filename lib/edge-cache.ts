@@ -12,5 +12,5 @@ export function edgeCacheKey(request:Request,url:URL):Request|null{
  return new Request(url.origin+url.pathname.replace(/\/$/,'')+'/?__edge='+build,{method:'GET'});
 }
 export function cacheableResponse(res:Response){
- return res.status===200&&!res.headers.has('Set-Cookie')&&(res.headers.get('content-type')||'').includes('text/html')&&!/no-store|private/i.test(res.headers.get('cache-control')||'');
+ return res.status===200&&!res.headers.has('Set-Cookie')&&(res.headers.get('content-type')||'').includes('text/html')&&!/private/i.test(res.headers.get('cache-control')||'');// the app sends no-store by default; the worker marks signed-in and private responses as "private"
 }
