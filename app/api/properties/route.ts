@@ -51,11 +51,12 @@ async function saveProperty(data:ReturnType<typeof normalize>,extra:D1PreparedSt
 
 export async function GET(req:Request){
  const wantAdmin=new URL(req.url).searchParams.get('admin')==='1';
+ const onlyId=new URL(req.url).searchParams.get('id');
  const user=await identity(),access=await hostAccess(),admin=wantAdmin&&access.role!=='guest';
  if(wantAdmin&&!admin)return json({error:'Host access required.'},403);
  // Independent database reads run together instead of one after another.
  const [all,pastHomes,hosts,summaries,contacts,links,offerData,ext]=await Promise.all([
-  allProperties(true,false,admin),
+  allProperties(true,false,admin&&!!onlyId),
   user&&!admin?database().prepare('SELECT DISTINCT property_id FROM bookings WHERE user_id=? OR lower(email)=lower(?)').bind(user.userId,user.email).all<{property_id:string}>():null,
   admin?({} as Record<string,PublicHost>):publicHosts().catch(()=>({} as Record<string,PublicHost>)),
   admin?({} as Record<string,{count:number;average:number}>):reviewSummaries().catch(()=>({} as Record<string,{count:number;average:number}>)),
@@ -67,8 +68,8 @@ export async function GET(req:Request){
  const {offers,offerText,homeOffers}=offerData;
  const bookedIds=new Set(pastHomes?.results.map(row=>row.property_id)||[]);
  if(!admin&&bookedIds.size){const allWithArchived=await allProperties(true,true);const known=new Set(all.map(p=>p.id));for(const p of allWithArchived)if(bookedIds.has(p.id)&&!known.has(p.id))all.push(p)}
- const visible=admin?(access.role==='super_admin'?all:all.filter(p=>hostsProperty(access,p))):all.filter(p=>p.active!==false||bookedIds.has(p.id));
- const payload=visible.map(p=>{if(admin)return {...p,whatsapp:contacts[p.id]||'',airbnb:links[p.id]||''};const {address,companyId,companyName,reviewStatus,reviewReason,reviewVersion,requestedActive,...publicProperty}=withPhotoLinks(p);const g=(summaries as any)[p.id],x=ext[p.id],n=(g?.count||0)+(x?.count||0),avg=n?((g?g.average*g.count:0)+(x?x.sum:0))/n:0;return {...publicProperty,...(n?{rating:avg.toFixed(2).replace(/0$/,''),reviews:n}:{}),host:hosts[companyId||'']||null,offerPercent:offers[p.id]??0,offers:homeOffers[p.id]||[],...(offerText[p.id]?{offerTitle:offerText[p.id].title,offerMessage:offerText[p.id].message}:{}),...(links[p.id]?{airbnb:links[p.id]}:{})}});
+ const visible=admin?(access.role==='super_admin'?all:all.filter(p=>hostsProperty(access,p))).filter(p=>!onlyId||p.id===onlyId):all.filter(p=>p.active!==false||bookedIds.has(p.id));
+ const payload=visible.map(p=>{if(admin)return {...(onlyId?p:withPhotoLinks(p)),whatsapp:contacts[p.id]||'',airbnb:links[p.id]||''};const {address,companyId,companyName,reviewStatus,reviewReason,reviewVersion,requestedActive,...publicProperty}=withPhotoLinks(p);const g=(summaries as any)[p.id],x=ext[p.id],n=(g?.count||0)+(x?.count||0),avg=n?((g?g.average*g.count:0)+(x?x.sum:0))/n:0;return {...publicProperty,...(n?{rating:avg.toFixed(2).replace(/0$/,''),reviews:n}:{}),host:hosts[companyId||'']||null,offerPercent:offers[p.id]??0,offers:homeOffers[p.id]||[],...(offerText[p.id]?{offerTitle:offerText[p.id].title,offerMessage:offerText[p.id].message}:{}),...(links[p.id]?{airbnb:links[p.id]}:{})}});
  return json(payload);
 }
 
