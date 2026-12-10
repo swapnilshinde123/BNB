@@ -9,8 +9,9 @@ const inr=(n:number)=>'₹'+n.toLocaleString('en-IN');
 // Calendar picture: [first day, length in days, source]. Illustrative only.
 const calBands:[number,number,string][]=[[1,3,'airbnb'],[6,2,'gomzo'],[9,4,'booking'],[15,3,'vrbo'],[19,2,'gomzo'],[22,4,'airbnb'],[27,2,'booking']];
 const calNames:Record<string,string>={airbnb:'Airbnb',booking:'Booking.com',vrbo:'Vrbo',gomzo:'Gomzo'};
-const qr=Array.from({length:81},(_,i)=>(i*7+Math.floor(i/9)*5+(i%4))%3!==0);
-const ribbon=['₹0 monthly fee','₹0 platform fee','₹100 only per Gomzo booking','Unlimited TV units free','Every platform in one calendar','₹2 lakh insurance*','6 months multiple homes free'];
+// Sample QR picture: three finder squares plus filler. Not a real code.
+const QN=17,qr=Array.from({length:QN*QN},(_,i)=>{const x=i%QN,y=Math.floor(i/QN);const fin=(a:number,b:number)=>{const dx=x-a,dy=y-b;if(dx<0||dy<0||dx>6||dy>6)return null;const r=Math.max(Math.abs(dx-3),Math.abs(dy-3));return r!==2};for(const [a,b] of [[0,0],[QN-7,0],[0,QN-7]]){const f=fin(a,b);if(f!==null)return f}if((x===7||y===7||x===QN-8||y===QN-8)&&(x<8||y<8||(x>QN-9&&y<8)||(y>QN-9&&x<8)))return false;return (x*5+y*11+x*y)%3!==0});
+const ribbon=['₹0 monthly fee','₹0 platform fee','₹100 only per Gomzo booking','Unlimited TV units free','Every platform in one calendar','₹2 lakh insurance for 1 year*','6 months multiple homes free'];
 function Earnings(){
  const [n,setN]=useState(8),[v,setV]=useState(7500);
  const total=n*v,fee=n*100;
@@ -38,7 +39,7 @@ export function HostPlan(){
     <p className="hplan-lead">No monthly fee. No platform fee. Just <b>₹100</b> when a guest books your home through Gomzo — you keep the rest.</p>
     <ul className="hplan-ticks">
      <li><CheckCircle2 size={18}/>Multiple homes free for your first 6 months</li>
-     <li><CheckCircle2 size={18}/>₹2 lakh insurance included*</li>
+     <li><CheckCircle2 size={18}/>₹2 lakh insurance included for 1 year*</li>
      <li><CheckCircle2 size={18}/>Airbnb, Booking.com, Vrbo and more in one calendar, free</li>
      <li><CheckCircle2 size={18}/>Gomzo TV app free for unlimited TVs</li>
     </ul>
@@ -76,7 +77,7 @@ export function HostPlan(){
    <h2>Everything included.</h2><p className="muted">One simple plan, no add-ons.</p>
    <div className="hplan-grid">
     <div className="hplan-feat"><span className="hplan-badge">6 MONTHS FREE</span><HousePlus size={24}/><h3>Multiple homes</h3><p>List every flat and studio you run under one account.</p></div>
-    <div className="hplan-feat"><ShieldCheck size={24}/><h3>₹2 lakh insurance*</h3><p>Your home is covered during Gomzo stays.</p></div>
+    <div className="hplan-feat"><ShieldCheck size={24}/><h3>₹2 lakh insurance*</h3><p>Your home is covered during Gomzo stays, for 1 year.</p></div>
     <div className="hplan-feat"><CalendarDays size={24}/><h3>Every platform, one calendar</h3><p>Sync bookings from Airbnb, Booking.com, Vrbo, Google Calendar and other sites into one calendar. Free, for every home.</p></div>
     <div className="hplan-feat"><BellRing size={24}/><h3>Alerts, IDs & UPI</h3><p>Phone alerts, verified guest IDs, payment straight to you.</p></div>
     <div className="hplan-feat"><span className="hplan-badge">FREE</span><Tv size={24}/><h3>Gomzo TV app</h3><p>Welcome guests with their name, stay dates, Wi-Fi QR code and house rules on the TV. Free for unlimited TV units.</p></div>
@@ -98,11 +99,13 @@ export function HostPlan(){
    <div className="hplan-tvbox">
     <span className="hplan-kick">GOMZO TV APP</span>
     <h2>Greet every guest on the TV.</h2>
-    <p>Guest name, stay dates, Wi-Fi QR code and house rules, on the TV and as its screensaver. Free for unlimited TV units.</p>
-    <div className="hplan-tv" role="img" aria-label="Example TV screen welcoming a guest with Wi-Fi QR code and house rules">
+    <p>Guest name, stay dates, Wi-Fi QR code and house rules, on the TV and as its screensaver. Free for unlimited TV units. Sample screen shown; Wi-Fi details here are examples.</p>
+    <div className="hplan-tv" role="img" aria-label="Example TV screen showing a welcome, stay dates, Wi-Fi QR code with network and password, and the host's contact">
      <div className="hplan-tv-screen">
-      <div><small>WELCOME</small><b>Ananya</b><span>Mon 14 – Thu 17 Dec</span><ul><li>Check-out by 11 am</li><li>No parties</li><li>Quiet after 10 pm</li></ul></div>
-      <div className="hplan-qr"><div>{qr.map((on,i)=><i key={i} className={on?'on':''}/>)}</div><small>Scan for Wi-Fi</small></div>
+      <div className="tv-top"><img src="/brand/gomzo-wordmark.png" alt="" width={90} height={23}/><i/><div><b>Your Home</b><small>Pune</small></div><div className="tv-clock"><span>☀ 33°</span><div><b>2:45 pm</b><small>Thursday, 10 December</small></div></div></div>
+      <div className="tv-welcome"><h3>Welcome!</h3><p>We're so glad you're here. Make yourself at home.</p><div className="tv-stay"><div><small>CHECK-IN</small><b>Mon, 14 Dec</b><span>12:00 PM</span></div><div><small>CHECK-OUT</small><b>Thu, 17 Dec</b><span>10:00 AM</span></div><div><small>STAY</small><b>3 nights</b></div></div></div>
+      <div className="tv-wifi"><div className="hplan-qr"><div style={{gridTemplateColumns:`repeat(${QN},1fr)`}}>{qr.map((on,i)=><i key={i} className={on?'on':''}/>)}</div></div><div><small>WI-FI · SCAN TO JOIN</small><span>Network</span><b>Guest_WiFi</b><span>Password</span><code>welcome@123</code></div></div>
+      <div className="tv-help">Need anything? <b>Your host</b> · +91 98XXX XXXXX</div>
      </div>
      <span className="hplan-tv-free">FREE<small>unlimited TVs</small></span>
     </div>
@@ -111,8 +114,8 @@ export function HostPlan(){
   </div></section>
 
   <section className="hplan-sec"><div className="hplan-shield-band">
-   <svg className="hplan-shield" viewBox="0 0 200 230" aria-hidden="true"><defs><linearGradient id="hpsg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#F4A588"/><stop offset="1" stopColor="#DD643F"/></linearGradient></defs><path d="M100 8 18 38v62c0 58 36 100 82 122 46-22 82-64 82-122V38Z" fill="url(#hpsg)"/><path d="M100 30 38 53v47c0 45 27 78 62 96 35-18 62-51 62-96V53Z" fill="#ffffff1f"/><text x="100" y="118" textAnchor="middle" fill="#fff" fontFamily="Plus Jakarta Sans,sans-serif" fontSize="26" fontWeight="800">₹2,00,000</text><text x="100" y="146" textAnchor="middle" fill="#fff" fontFamily="Plus Jakarta Sans,sans-serif" fontSize="15" fontWeight="700">INSURANCE</text></svg>
-   <div><span className="hplan-kick">PEACE OF MIND, INCLUDED</span><h2>Open your home without the worry.</h2><p>If a Gomzo guest damages your home, eligible repairs are covered up to ₹2,00,000 — included in your plan at no extra cost.</p><small>*Insurance is subject to the policy terms shared before you sign up.</small></div>
+   <svg className="hplan-shield" viewBox="0 0 200 230" aria-hidden="true"><defs><linearGradient id="hpsg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#F4A588"/><stop offset="1" stopColor="#DD643F"/></linearGradient></defs><path d="M100 8 18 38v62c0 58 36 100 82 122 46-22 82-64 82-122V38Z" fill="url(#hpsg)"/><path d="M100 30 38 53v47c0 45 27 78 62 96 35-18 62-51 62-96V53Z" fill="#ffffff1f"/><text x="100" y="118" textAnchor="middle" fill="#fff" fontFamily="Plus Jakarta Sans,sans-serif" fontSize="26" fontWeight="800">₹2,00,000</text><text x="100" y="146" textAnchor="middle" fill="#fff" fontFamily="Plus Jakarta Sans,sans-serif" fontSize="15" fontWeight="700">INSURANCE</text><text x="100" y="168" textAnchor="middle" fill="#FFE6DC" fontFamily="Plus Jakarta Sans,sans-serif" fontSize="12" fontWeight="700" letterSpacing="1">1 YEAR</text></svg>
+   <div><span className="hplan-kick">PEACE OF MIND, INCLUDED</span><h2>Open your home without the worry.</h2><p>If a Gomzo guest damages your home, eligible repairs are covered up to ₹2,00,000 for 1 year — included in your plan at no extra cost.</p><small>*Insurance is subject to the policy terms shared before you sign up.</small></div>
   </div></section>
 
   <section className="hplan-sec">

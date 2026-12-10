@@ -90,14 +90,22 @@
 .hplan-calgrid span.on{color:#fff;font-weight:800}.hplan-calgrid .airbnb{background:#e8705a}.hplan-calgrid .booking{background:#2d5da8}.hplan-calgrid .vrbo{background:#6b4fa3}.hplan-calgrid .gomzo{background:#2f6b45}
 .hplan-calgrid span i{position:absolute;left:6px;bottom:3px;font-style:normal;font-size:9.5px;font-weight:700;opacity:.92;white-space:nowrap}
 .hplan-cap{display:block;margin-top:10px;color:#8d918b;font-size:12px}
-.hplan-tv{position:relative;margin-top:6px;border:9px solid #0b120d;border-radius:14px;background:#0b120d;box-shadow:0 30px 50px -24px #000}
-.hplan-tv-screen{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:14px;align-items:center;aspect-ratio:16/9;padding:16px 18px;border-radius:6px;background:linear-gradient(135deg,#2c5a45,#1d3a2d 60%,#2a2016)}
-.hplan-tv-screen small{display:block;font-weight:800;letter-spacing:2px;font-size:10px;color:#F4A588}
-.hplan-tv-screen b{display:block;font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:clamp(26px,4vw,40px);line-height:1.05;color:#fff;margin:2px 0}
-.hplan-tv-screen span{font-size:12px;color:#d7e1d8}.hplan-tv-screen ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:3px;font-size:11px;color:#b9c8bc}
-.hplan-qr{justify-self:end;text-align:center;background:#fff;border-radius:10px;padding:8px;width:min(100%,104px)}
-.hplan-qr>div{display:grid;grid-template-columns:repeat(9,1fr);gap:1px}.hplan-qr i{aspect-ratio:1;background:#fff}.hplan-qr i.on{background:#152219}
-.hplan-qr small{color:#152219;font-size:8.5px;letter-spacing:.4px;margin-top:4px}
+.hplan-tv{position:relative;margin-top:6px;border:7px solid #0b120d;border-radius:16px;background:#0b120d;box-shadow:0 30px 50px -24px #000}
+.hplan-tv-screen{container-type:inline-size;position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;color:#fff;background:linear-gradient(#1a140e99,#1a140ecc),url(/brand/gomzo-login-home.jpg) center/cover}
+.hplan-tv-screen small{display:block;letter-spacing:.1em;font-size:1.8cqw;color:#e9a58a;font-weight:700}
+.tv-top{position:absolute;left:5cqw;right:5cqw;top:4cqw;display:flex;align-items:center;gap:2.4cqw}
+.tv-top img{width:15cqw;height:auto}.tv-top>i{width:1px;height:6cqw;background:#fff6}
+.tv-top b{display:block;font-size:3.6cqw;font-weight:700;line-height:1.1}.tv-top small{letter-spacing:0;font-weight:500;color:#e6dccd;font-size:2.4cqw;margin-top:.4cqw}
+.tv-clock{margin-left:auto;display:flex;align-items:center;gap:3cqw}.tv-clock>span{font-size:3.6cqw;font-weight:600}.tv-clock>div{text-align:right}.tv-clock b{font-size:5cqw}.tv-clock small{letter-spacing:0;color:#e6dccd;font-weight:500;font-size:2.2cqw}
+.tv-welcome{position:absolute;left:4cqw;bottom:4cqw;width:51cqw;background:linear-gradient(#2b2118d9,#1a130cf0);border:1px solid #ffffff1f;border-radius:3cqw;padding:3cqw 3cqw;backdrop-filter:blur(6px)}
+.tv-welcome h3{margin:0;font-size:7.2cqw;line-height:1;font-weight:800;letter-spacing:-.02em;color:#fff}
+.tv-welcome p{margin:1cqw 0 2.4cqw;font-size:2.2cqw;color:#d9cfc0}
+.tv-stay{display:flex;gap:2.2cqw}.tv-stay b{display:block;font-size:2.9cqw;font-weight:700;margin:.8cqw 0 .2cqw;white-space:nowrap}.tv-stay span{font-size:2.1cqw;color:#e9a58a}
+.tv-wifi{position:absolute;right:4cqw;bottom:13cqw;width:39cqw;display:flex;gap:2.6cqw;align-items:center;background:linear-gradient(#2b2118d9,#1a130cf0);border:1px solid #ffffff1f;border-radius:3cqw;padding:2.6cqw 3cqw}
+.tv-wifi>div:last-child{min-width:0;display:grid;gap:.4cqw}.tv-wifi span{font-size:2cqw;color:#d9cfc0}.tv-wifi b{font-size:3cqw;line-height:1.15}.tv-wifi code{font-family:ui-monospace,Menlo,monospace;font-size:2.6cqw;font-weight:700}
+.hplan-qr{flex:none;width:13cqw;background:#fff;border-radius:1.6cqw;padding:1.1cqw}
+.hplan-qr>div{display:grid;gap:0}.hplan-qr i{aspect-ratio:1;background:#fff}.hplan-qr i.on{background:#152219}
+.tv-help{position:absolute;right:4cqw;bottom:4cqw;width:39cqw;background:#1a130ce6;border:1px solid #ffffff1f;border-radius:5cqw;padding:2cqw 3cqw;font-size:1.9cqw;color:#e6dccd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tv-help b{color:#fff}
 .hplan-tv-free{position:absolute;right:-12px;top:-18px;transform:rotate(8deg);background:#DD643F;color:#fff;font-weight:900;font-size:15px;border-radius:12px;padding:7px 12px;text-align:center;line-height:1;box-shadow:0 10px 22px -8px #dd643fcc;animation:hpFloat 3.6s ease-in-out infinite}
 .hplan-tv-free small{display:block;font-size:9px;font-weight:700;letter-spacing:.5px;margin-top:3px;color:#fff;text-transform:uppercase}
 .hplan-tv-stand{width:38%;height:12px;margin:0 auto;background:linear-gradient(#222d25,#0b120d);border-radius:0 0 12px 12px}
@@ -105,3 +113,5 @@
 @media(max-width:640px){.hplan-cal,.hplan-tvbox{padding:24px 18px}.hplan-calgrid span i{display:none}.hplan-calgrid span.first.on{outline:2px solid #fff3;outline-offset:-2px}.hplan-ribbon{margin-inline:-16px}}
 @media(prefers-reduced-motion:reduce){.hplan-ribbon>div,.hplan-tv-free{animation:none}}
 .host-plan-page{overflow-x:clip}
+.hplan-tv-screen,.hplan-tv-screen *{box-sizing:border-box}
+@media(max-width:640px){.hplan-tv-free{right:-4px;top:-26px;font-size:12px;padding:5px 9px}.hplan-tv-free small{font-size:8px}}
