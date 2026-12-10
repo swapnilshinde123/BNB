@@ -102,7 +102,7 @@ export function HostPlan(){
     <p>Guest name, stay dates, Wi-Fi QR code and house rules, on the TV and as its screensaver. Free for unlimited TV units. Sample screen shown; Wi-Fi details here are examples.</p>
     <div className="hplan-tv" role="img" aria-label="Example TV screen showing a welcome, stay dates, Wi-Fi QR code with network and password, and the host's contact">
      <div className="hplan-tv-screen">
-      <div className="tv-top"><img src="/brand/gomzo-wordmark.png" alt="" width={90} height={23}/><i/><div><b>Your Home</b><small>Pune</small></div><div className="tv-clock"><span>☀ 33°</span><div><b>2:45 pm</b><small>Thursday, 10 December</small></div></div></div>
+      <div className="tv-top"><img src="/brand/gomzo-wordmark.png" alt="" width={90} height={23}/><i/><div><b>Casa Visava</b><small>Wakad, Pune</small></div><div className="tv-clock"><span>☀ 33°</span><div><b>2:45 pm</b><small>Thursday, 10 December</small></div></div></div>
       <div className="tv-welcome"><h3>Welcome!</h3><p>We're so glad you're here. Make yourself at home.</p><div className="tv-stay"><div><small>CHECK-IN</small><b>Mon, 14 Dec</b><span>12:00 PM</span></div><div><small>CHECK-OUT</small><b>Thu, 17 Dec</b><span>10:00 AM</span></div><div><small>STAY</small><b>3 nights</b></div></div></div>
       <div className="tv-wifi"><div className="hplan-qr"><div style={{gridTemplateColumns:`repeat(${QN},1fr)`}}>{qr.map((on,i)=><i key={i} className={on?'on':''}/>)}</div></div><div><small>WI-FI · SCAN TO JOIN</small><span>Network</span><b>Guest_WiFi</b><span>Password</span><code>welcome@123</code></div></div>
       <div className="tv-help">Need anything? <b>Your host</b> · +91 98XXX XXXXX</div>
