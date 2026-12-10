@@ -1,8 +1,8 @@
 'use client';
-import {ArrowRight,ArrowUpRight,CalendarDays,BellRing,ShieldCheck,HousePlus,CheckCircle2} from 'lucide-react';
+import {ArrowRight,ArrowUpRight,CalendarDays,BellRing,ShieldCheck,HousePlus,CheckCircle2,Tv} from 'lucide-react';
 import {openHostEnquiry} from './host-enquiry';
 import './host-plan.css';
-// Host plan inside the app: no monthly or platform fee, ₹100 per Gomzo booking, multiple homes free for 6 months, ₹2 lakh insurance.
+// Host plan inside the app: no monthly or platform fee, ₹100 per Gomzo booking, multiple homes free for 6 months, ₹2 lakh insurance, free unlimited TV units, free calendar sync with every booking platform.
 const examples:[string,number][]=[['1 night',3000],['3 nights',7500],['1 week',17500]];
 const inr=(n:number)=>'₹'+n.toLocaleString('en-IN');
 export function HostPlan(){
@@ -16,7 +16,8 @@ export function HostPlan(){
     <ul className="hplan-ticks">
      <li><CheckCircle2 size={18}/>Multiple homes free for your first 6 months</li>
      <li><CheckCircle2 size={18}/>₹2 lakh insurance included*</li>
-     <li><CheckCircle2 size={18}/>Bookings from every platform in one calendar</li>
+     <li><CheckCircle2 size={18}/>Airbnb, Booking.com, Vrbo and more in one calendar, free</li>
+     <li><CheckCircle2 size={18}/>Gomzo TV app free for unlimited TVs</li>
     </ul>
     <div className="hplan-cta"><button type="button" className="primary" onClick={join}>List my home <ArrowRight size={16}/></button><a className="outline" href="/how-it-works">How it works</a></div>
    </div>
@@ -46,8 +47,9 @@ export function HostPlan(){
    <div className="hplan-grid">
     <div className="hplan-feat"><span className="hplan-badge">6 MONTHS FREE</span><HousePlus size={24}/><h3>Multiple homes</h3><p>List every flat and studio you run under one account.</p></div>
     <div className="hplan-feat"><ShieldCheck size={24}/><h3>₹2 lakh insurance*</h3><p>Your home is covered during Gomzo stays.</p></div>
-    <div className="hplan-feat"><CalendarDays size={24}/><h3>Every platform, one calendar</h3><p>Airbnb and other bookings sync here — free to manage.</p></div>
+    <div className="hplan-feat"><CalendarDays size={24}/><h3>Every platform, one calendar</h3><p>Sync bookings from Airbnb, Booking.com, Vrbo, Google Calendar and other sites into one calendar. Free, for every home.</p></div>
     <div className="hplan-feat"><BellRing size={24}/><h3>Alerts, IDs & UPI</h3><p>Phone alerts, verified guest IDs, payment straight to you.</p></div>
+    <div className="hplan-feat"><span className="hplan-badge">FREE</span><Tv size={24}/><h3>Gomzo TV app</h3><p>Welcome guests with their name, stay dates, Wi-Fi QR code and house rules on the TV. Free for unlimited TV units.</p></div>
    </div>
   </section>
 
