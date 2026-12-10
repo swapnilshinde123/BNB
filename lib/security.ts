@@ -9,7 +9,7 @@ export function protectResponse(response:Response,privateData:boolean,https:bool
  const headers=new Headers(response.headers);
  headers.set('X-Content-Type-Options','nosniff');headers.set('Referrer-Policy','strict-origin-when-cross-origin');
  headers.set('X-Frame-Options','DENY');
- headers.set('Permissions-Policy','camera=(self), geolocation=(self), payment=(self), microphone=(), usb=(), browsing-topics=()');
+ headers.set('Permissions-Policy','camera=(self), geolocation=(self), payment=(self), microphone=(), usb=()');
  headers.set('Cross-Origin-Opener-Policy','same-origin-allow-popups');
  // Pages that set their own policy (ID files, email actions) keep it; this one only stops framing, plugins and base-tag tricks.
  if(!headers.has('Content-Security-Policy'))headers.set('Content-Security-Policy',"frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests");
