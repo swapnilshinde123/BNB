@@ -51,7 +51,7 @@ async function saveProperty(data:ReturnType<typeof normalize>,extra:D1PreparedSt
 
 export async function GET(req:Request){
  const wantAdmin=new URL(req.url).searchParams.get('admin')==='1';
- const [user,access]=await Promise.all([identity(),hostAccess()]),admin=wantAdmin&&access.role!=='guest';
+ const user=await identity(),access=await hostAccess(),admin=wantAdmin&&access.role!=='guest';
  if(wantAdmin&&!admin)return json({error:'Host access required.'},403);
  // Independent database reads run together instead of one after another.
  const [all,pastHomes,hosts,summaries,contacts,links,offerData,ext]=await Promise.all([
