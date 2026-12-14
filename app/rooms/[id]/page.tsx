@@ -10,6 +10,7 @@ export async function generateMetadata({params}:Props){
  if(!p)return {title:'Home not found | Gomzo',robots:{index:false,follow:false}};
  const city=cityOf(p),state=stateOf(p);
  const meta=pageMetadata(`${p.name} · ${p.type} in ${p.area}, ${city} | Gomzo`,`${p.type} in ${p.area}, ${city}, ${state} for up to ${countLabel(p.guests,'guest')}. See photos, amenities and nightly rates, then request your dates.`,propertyPath(p));
- return meta;
+ // /rooms/<id> is the booking view; the indexable copy is the /stays/<city>/<slug> page it points to.
+ return {...meta,robots:{index:false,follow:true}};
 }
 export default function RoomPage(){return <StayApp/>}
