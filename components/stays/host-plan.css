@@ -117,3 +117,13 @@
 @media(max-width:640px){.hplan-tv-free{right:-4px;top:-26px;font-size:12px;padding:5px 9px}.hplan-tv-free small{font-size:8px}}
 
 .tv-wifi{gap:2cqw;padding:2.2cqw 2.4cqw}.tv-wifi small{letter-spacing:.04em}
+
+.hplan-info{position:absolute;top:16px;right:16px;z-index:5}
+.hplan-info-btn{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1px solid #e6e5de;background:#fff;color:#55615a;cursor:pointer}
+.hplan-info-btn:hover,.hplan-info-btn[aria-expanded=true]{background:#244c3d;border-color:#244c3d;color:#fff}
+.hplan-info-pop{position:absolute;top:40px;right:0;width:min(340px,calc(100vw - 48px));background:#fff;border:1px solid #e6e5de;border-radius:16px;box-shadow:0 18px 40px rgba(28,40,34,.16);padding:18px 18px 14px;color:#33403a;font-size:13.5px;line-height:1.5;text-align:left}
+.hplan-info-pop strong{display:block;font-size:15px;color:#263b32;margin:0 24px 8px 0}
+.hplan-info-pop ul{margin:0;padding-left:18px;display:grid;gap:7px}
+.hplan-info-pop b{color:#263b32}
+.hplan-info-pop small{display:block;margin-top:10px;color:#8a8f88;font-size:12px}
+.hplan-info-close{position:absolute;top:12px;right:12px;border:0;background:transparent;color:#7d827c;cursor:pointer;padding:2px}

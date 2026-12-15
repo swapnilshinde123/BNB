@@ -1,9 +1,28 @@
 'use client';
-import {useState} from 'react';
-import {ArrowRight,ArrowUpRight,CalendarDays,BellRing,ShieldCheck,HousePlus,CheckCircle2,Tv} from 'lucide-react';
+import {useEffect,useRef,useState} from 'react';
+import {ArrowRight,ArrowUpRight,CalendarDays,BellRing,ShieldCheck,HousePlus,CheckCircle2,Tv,Info,X} from 'lucide-react';
 import {openHostEnquiry} from './host-enquiry';
 import './host-plan.css';
 // Host plan inside the app: no monthly or platform fee, ₹100 per Gomzo booking, multiple homes free for 6 months, ₹2 lakh insurance, free unlimited TV units, free calendar sync with every booking platform.
+// Insurance terms in a small pop-up: cover applies only to bookings made through Gomzo.
+function InsuranceInfo(){
+ const [open,setOpen]=useState(false),box=useRef<HTMLDivElement>(null);
+ useEffect(()=>{if(!open)return;const away=(e:PointerEvent)=>{if(box.current&&!box.current.contains(e.target as Node))setOpen(false)};const esc=(e:KeyboardEvent)=>{if(e.key==='Escape')setOpen(false)};document.addEventListener('pointerdown',away);document.addEventListener('keydown',esc);return()=>{document.removeEventListener('pointerdown',away);document.removeEventListener('keydown',esc)}},[open]);
+ return <div className="hplan-info" ref={box}>
+  <button type="button" className="hplan-info-btn" aria-label="Insurance details" aria-expanded={open} onClick={()=>setOpen(o=>!o)}><Info size={18}/></button>
+  {open&&<div className="hplan-info-pop" role="dialog" aria-label="Insurance details">
+   <button type="button" className="hplan-info-close" aria-label="Close" onClick={()=>setOpen(false)}><X size={16}/></button>
+   <strong>How the ₹2 lakh cover works</strong>
+   <ul>
+    <li><b>Only Gomzo bookings are covered.</b> Damage is recovered only when the guest booked through Gomzo (gomzo.co or the Gomzo app).</li>
+    <li><b>Other platforms are not covered.</b> Stays from Airbnb, Booking.com, Vrbo, direct or offline bookings are not covered, even if they show in your Gomzo calendar.</li>
+    <li><b>Up to ₹2 lakh, for 1 year.</b> The cover runs for 1 year and pays up to ₹2 lakh for damage during a Gomzo stay.</li>
+    <li><b>Tell us quickly.</b> Report any damage to Gomzo support with photos soon after the guest checks out.</li>
+   </ul>
+   <small>*Claims are checked case by case and follow the insurer’s terms.</small>
+  </div>}
+ </div>
+}
 const examples:[string,number][]=[['1 night',3000],['3 nights',7500],['1 week',17500]];
 const inr=(n:number)=>'₹'+n.toLocaleString('en-IN');
 // Calendar picture: [first day, length in days, source]. Illustrative only.
@@ -77,7 +96,7 @@ export function HostPlan(){
    <h2>Everything included.</h2><p className="muted">One simple plan, no add-ons.</p>
    <div className="hplan-grid">
     <div className="hplan-feat"><span className="hplan-badge">6 MONTHS FREE</span><HousePlus size={24}/><h3>Multiple homes</h3><p>List every flat and studio you run under one account.</p></div>
-    <div className="hplan-feat"><ShieldCheck size={24}/><h3>₹2 lakh insurance*</h3><p>Your home is covered during Gomzo stays, for 1 year.</p></div>
+    <div className="hplan-feat"><ShieldCheck size={24}/><InsuranceInfo/><h3>₹2 lakh insurance*</h3><p>Your home is covered during Gomzo stays, for 1 year.</p></div>
     <div className="hplan-feat"><CalendarDays size={24}/><h3>Every platform, one calendar</h3><p>Sync bookings from Airbnb, Booking.com, Vrbo, Google Calendar and other sites into one calendar. Free, for every home.</p></div>
     <div className="hplan-feat"><BellRing size={24}/><h3>Alerts, IDs & UPI</h3><p>Phone alerts, verified guest IDs, payment straight to you.</p></div>
     <div className="hplan-feat"><span className="hplan-badge">FREE</span><Tv size={24}/><h3>Gomzo TV app</h3><p>Welcome guests with their name, stay dates, Wi-Fi QR code and house rules on the TV. Free for unlimited TV units.</p></div>
