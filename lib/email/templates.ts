@@ -75,7 +75,7 @@ ${notes}</td></tr>
 <tr><td class="gz-footer" style="padding:20px 32px 24px;border-top:1px solid #e2e6dc;border-radius:0 0 20px 20px;font-size:13px;line-height:21px;color:#57665c;word-wrap:break-word;overflow-wrap:anywhere">
 <p style="margin:0 0 8px;font-weight:700;color:#263f33">Gomzo · Thoughtful stays with a real host</p>
 <p style="margin:0 0 8px"><a href="${guestOrigin}/" style="color:#415448;text-decoration:underline">www.gomzo.co</a></p>
-<p style="margin:0">Need help? Reply to this email or contact <a href="mailto:customer@gomzo.co" style="color:#415448;text-decoration:underline">customer@gomzo.co</a>.<br>WhatsApp: <a href="https://wa.me/917083834078" style="color:#415448;text-decoration:underline">+91 70838 34078</a></p>
+<p style="margin:0">Need help? Reply to this email or contact <a href="mailto:customer@gomzo.co" style="color:#415448;text-decoration:underline">customer@gomzo.co</a>.<br>WhatsApp: <a href="https://wa.me/917410546696" style="color:#415448;text-decoration:underline">+91 74105 46696</a></p>
 </td></tr></table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr></table></body></html>`;

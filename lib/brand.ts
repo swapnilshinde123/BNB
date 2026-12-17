@@ -7,7 +7,7 @@ export const brand={
  tagline:'Stay a Little. Live a Lot.',
  description:'GOMZO is a homestay and vacation rental booking platform offering private apartments and memorable short stays.',
  email:'customer@gomzo.co',
- telephone:'+917083834078',
+ telephone:'+917410546696',
  language:'en-IN',
  country:'India',
  logo:'/brand/gomzo-wordmark.png',
