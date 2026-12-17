@@ -1,4 +1,5 @@
 import {ArrowRight,ArrowUpRight} from 'lucide-react';
+import {brand} from '@/lib/brand';
 import {breadcrumbs,jsonLd,origin} from '@/lib/seo';
 import {ContactButton} from './contact-dialog';
 import './seo-page.css';
@@ -10,7 +11,7 @@ export function SeoPage({title,description,path,children,crumbs=[],bare=false,co
   <div className="sp-body">{children}</div>
  </main>
  <section className="sp-cta"><div><span className="sp-eyebrow">READY WHEN YOU ARE</span><h2>Find a home that <em>feels right.</em></h2><p>Discover host-confirmed homes across cities. Browse published locations and request your dates before payment.</p></div><div className="sp-cta-actions"><a className="sp-btn light" href="/">Explore stays <ArrowRight size={16}/></a><ContactButton className="sp-btn ghost">Contact us</ContactButton></div></section>
- <footer className="sp-footer"><nav aria-label="Learn about Gomzo">{LINKS.filter(([url])=>url!==path).map(([url,label])=><a key={url} href={url}>{label}</a>)}</nav><small>© {new Date().getFullYear()} Gomzo · Thoughtful homes. Personal hospitality.</small></footer>
+ <footer className="sp-footer"><nav aria-label="Learn about Gomzo">{LINKS.filter(([url])=>url!==path).map(([url,label])=><a key={url} href={url}>{label}</a>)}</nav><small>© {new Date().getFullYear()} Gomzo · Thoughtful homes. Personal hospitality. · Customer care (WhatsApp) <a href={"https://wa.me/"+brand.whatsapp} target="_blank" rel="noreferrer">{brand.whatsappLabel}</a> · <a href="mailto:customer@gomzo.co">customer@gomzo.co</a></small></footer>
  <script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLd({'@context':'https://schema.org','@graph':[{'@type':path==='/contact'?'ContactPage':path==='/about'?'AboutPage':collection?'CollectionPage':'WebPage','@id':origin+path+'#webpage',url:origin+path,name:title,description,inLanguage:'en-IN',...(mainEntity?{mainEntity:{'@id':mainEntity}}:{}),isPartOf:{'@id':origin+'/#website'},about:{'@id':origin+'/#organization'},breadcrumb:{'@id':origin+path+'#breadcrumb'}},{...breadcrumbs([{name:'Gomzo',path:'/'},...crumbs,{name:title,path}]),'@id':origin+path+'#breadcrumb'}]})}}/>
  </div>}
 export function Answer({question,children}:{question:string;children:React.ReactNode}){return <section className="sp-answer"><h2>{question}</h2><p>{children}</p></section>}
