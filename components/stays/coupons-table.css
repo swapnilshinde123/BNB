@@ -74,3 +74,14 @@
  .coupons-table .coupon-host-table td:last-child:before,.coupons-table .coupon-host-table td:first-child:before{display:none}
  .coupon-actions .icon-btn{margin:0 6px 0 0}
 }
+/* Mobile coupon cards: override the generic host table layout (label column on the left) */
+@media(max-width:760px){
+ .host-layout .coupons-table .coupon-host-table tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;padding:16px;background:#fff}
+ .host-layout .coupons-table .coupon-host-table tbody td{padding:0!important;min-height:0;font-size:14px!important;overflow-wrap:normal}
+ .host-layout .coupons-table .coupon-host-table td::before{position:static;width:auto;display:block;margin-bottom:4px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:#8a9087}
+ .host-layout .coupons-table .coupon-host-table td:first-child::before,.host-layout .coupons-table .coupon-host-table td:last-child::before{display:none}
+ .host-layout .coupons-table .coupon-host-table td:first-child,.host-layout .coupons-table .coupon-host-table td:last-child{grid-column:1/-1}
+ .host-layout .coupons-table .coupon-host-table td:last-child{border-top:1px solid #efeee8!important;padding-top:12px!important}
+ .host-layout .coupons-table .coupon-host-table td small{display:block}
+ .host-layout .coupons-table .coupon-host-table td label,.host-layout .coupons-table .coupon-host-table td [role=switch]{white-space:nowrap}
+}
