@@ -287,3 +287,11 @@
 
 .cohost-actions{display:flex;gap:16px;flex-wrap:wrap}
 .cohost-actions .text-button:first-child{color:#244c3d;font-weight:600}
+
+.company-name-card{display:flex;align-items:center;gap:14px;padding:14px 18px;margin-bottom:16px;border:1px solid #e3e7df;border-radius:18px;background:#fff;flex-wrap:wrap}
+.company-name-icon{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#eef3ec;color:#244c3d}
+.company-name-text{display:grid;gap:2px;flex:1;min-width:160px}.company-name-text small{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8a9087;font-weight:700}.company-name-text b{font-size:16px;color:#263b32}.company-name-text em{font-style:normal;color:#2f6b45;font-size:12.5px}
+.company-name-card>.outline{display:inline-flex;align-items:center;gap:6px}
+.company-name-form{flex:1;display:grid;gap:6px;min-width:240px}.company-name-form label{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8a9087;font-weight:700}
+.company-name-form>div{display:flex;gap:8px;flex-wrap:wrap}.company-name-form input{flex:1;min-width:180px;border:1px solid #dfe5d7;border-radius:12px;padding:10px 12px;font:inherit;background:#fafbf8}
+.company-name-form button{display:inline-flex;align-items:center;gap:6px}.company-name-form small{color:#8a8f88;font-size:12px}
