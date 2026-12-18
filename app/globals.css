@@ -281,3 +281,13 @@ body[data-scroll-locked]{overflow:visible!important}
 html[data-season=xmas] .logo-hat{display:inline-block;position:relative;line-height:0}
 html[data-season=xmas] .logo-hat>img{display:block}
 html[data-season=xmas] .logo-hat::after{content:'';position:absolute;left:-2.5%;top:-34%;width:27%;aspect-ratio:130/110;background:url(/brand/santa-hat.svg) no-repeat center/contain;pointer-events:none}
+/* Seasonal: light falling snow on the guest site, same dates as the logo hat; off for reduced motion */
+html[data-season=xmas] .guest-shell::before,html[data-season=xmas] .sp-page::before{content:'';position:fixed;inset:0;z-index:60;pointer-events:none;
+ background-image:radial-gradient(3px 3px at 20px 30px,#fff 50%,transparent 51%),radial-gradient(2px 2px at 80px 120px,#fffc 50%,transparent 51%),radial-gradient(4px 4px at 150px 60px,#fffd 50%,transparent 51%),radial-gradient(2.5px 2.5px at 210px 170px,#fff 50%,transparent 51%),radial-gradient(3px 3px at 260px 20px,#fffb 50%,transparent 51%);
+ background-size:300px 220px;filter:drop-shadow(0 0 1px #0002);opacity:.85;animation:gomzo-snow 18s linear infinite}
+html[data-season=xmas] .guest-shell::after,html[data-season=xmas] .sp-page::after{content:'';position:fixed;inset:0;z-index:60;pointer-events:none;
+ background-image:radial-gradient(2px 2px at 40px 80px,#fffd 50%,transparent 51%),radial-gradient(3px 3px at 120px 10px,#fff 50%,transparent 51%),radial-gradient(2px 2px at 190px 140px,#fffc 50%,transparent 51%);
+ background-size:240px 260px;filter:drop-shadow(0 0 1px #0002);opacity:.7;animation:gomzo-snow2 26s linear infinite}
+@keyframes gomzo-snow{from{background-position:0 0}to{background-position:60px 660px}}
+@keyframes gomzo-snow2{from{background-position:0 0}to{background-position:-40px 780px}}
+@media(prefers-reduced-motion:reduce){html[data-season=xmas] .guest-shell::before,html[data-season=xmas] .guest-shell::after,html[data-season=xmas] .sp-page::before,html[data-season=xmas] .sp-page::after{animation:none}}
