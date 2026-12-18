@@ -275,3 +275,9 @@ body[data-scroll-locked]{overflow:visible!important}
 .booking-reason{margin-top:12px;padding:12px 14px;border-radius:12px;background:#fbeee8;border:1px solid #f0d5c9;color:#7c3a22;font-size:13.5px;line-height:1.5}.booking-reason b{display:block;font-size:12px;letter-spacing:.3px;margin-bottom:3px}.booking-reason p{margin:0;overflow-wrap:anywhere}
 .booking-resolution-note b{font-weight:700;color:#7c3a22}
 .booking-policy{margin:8px 0 0;font-size:12.5px;color:#24563a;background:#e9f3ea;border-radius:999px;padding:4px 11px;display:inline-block}.booking-policy.ended{color:#7a4f06;background:#fff0d6}
+
+/* Seasonal: Santa hat on the logo while <html data-season=xmas> (set in layout for 18–26 Dec 2026) */
+.logo-hat{display:contents}
+html[data-season=xmas] .logo-hat{display:inline-block;position:relative;line-height:0}
+html[data-season=xmas] .logo-hat>img{display:block}
+html[data-season=xmas] .logo-hat::after{content:'';position:absolute;left:-2.5%;top:-34%;width:27%;aspect-ratio:130/110;background:url(/brand/santa-hat.svg) no-repeat center/contain;pointer-events:none}
