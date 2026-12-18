@@ -15,13 +15,13 @@ export function UpiPayment({amount,bookingId,upiId,payee,utr,submitted:claimed,o
  const reference=submitted||utr||'';
  if(online&&(reference||claimed))return <aside className="upi-payment upi-review" aria-live="polite">
   <div className="upi-payment-heading"><span><CheckCircle2 size={16}/></span><div><b>Paid online · host is checking your ID</b><small>We’ll email you as soon as it’s confirmed</small></div></div>
-  <p className="upi-amount">₹{amount.toLocaleString('en-IN')}</p>
+  <p className="upi-amount">₹{amount.toLocaleString('en-IN',Number.isInteger(amount)?{}:{minimumFractionDigits:2,maximumFractionDigits:2})}</p>
   {reference&&<p className="upi-id">Payment ref <b>{reference}</b></p>}
   <p className="upi-note"><LockKeyhole size={13}/>Paid through Cashfree. If the host declines, you get a full refund.</p>
  </aside>;
  if(reference||claimed)return <aside className="upi-payment upi-review" aria-live="polite">
   <div className="upi-payment-heading"><span><Clock3 size={16}/></span><div><b>Host is reviewing your payment{reference?'':' & ID'}</b><small>We’ll email you as soon as it’s confirmed</small></div></div>
-  <p className="upi-amount">₹{amount.toLocaleString('en-IN')}</p>
+  <p className="upi-amount">₹{amount.toLocaleString('en-IN',Number.isInteger(amount)?{}:{minimumFractionDigits:2,maximumFractionDigits:2})}</p>
   {reference&&<p className="upi-id">UTR <b>{reference}</b></p>}
   <p className="upi-note"><CheckCircle2 size={13}/>Your dates stay held while the host checks their UPI app.</p>
  </aside>;
@@ -39,11 +39,11 @@ export function UpiPayment({amount,bookingId,upiId,payee,utr,submitted:claimed,o
   <div className="upi-payment-heading"><span><ScanLine size={16}/></span><div><b>Payment pending</b><small>{step==='pay'?'Scan to pay securely':'Enter your payment reference'}</small></div></div>
   {step==='pay'?<>
    <div className="upi-qr-frame"><QRCodeSVG value={`upi://pay?${q.toString()}`} size={176} level="M" marginSize={2} title={`Pay ₹${amount.toLocaleString('en-IN')} for booking ${bookingId}`}/></div>
-   <p className="upi-amount">₹{amount.toLocaleString('en-IN')}</p>
+   <p className="upi-amount">₹{amount.toLocaleString('en-IN',Number.isInteger(amount)?{}:{minimumFractionDigits:2,maximumFractionDigits:2})}</p>
    <p className="upi-fixed"><LockKeyhole size={13}/>Pay to {payee||'Gomzo'} · {upiId}</p>
    <button type="button" className="primary upi-mark-paid" onClick={()=>setStep('utr')}><CheckCircle2 size={15}/>Mark as paid</button>
   </>:<form className="upi-utr-form" onSubmit={submit}>
-   <p className="upi-amount">₹{amount.toLocaleString('en-IN')}</p>
+   <p className="upi-amount">₹{amount.toLocaleString('en-IN',Number.isInteger(amount)?{}:{minimumFractionDigits:2,maximumFractionDigits:2})}</p>
    <label htmlFor={`utr-${bookingId}`}>UTR / UPI transaction ID</label>
    <input id={`utr-${bookingId}`} value={value} onChange={e=>setValue(e.target.value)} inputMode="text" autoComplete="off" autoFocus maxLength={40} placeholder="e.g. 412345678901"/>
    <small>Find it in your UPI app under the payment details (12 digits for most apps).</small>

@@ -321,3 +321,36 @@ html[data-season=xmas] .guest-shell::after,html[data-season=xmas] .sp-page::afte
 .booked-actions>a,.booked-actions>button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:14px;text-decoration:none;margin:0}
 @media(max-width:560px){.booked-actions{grid-template-columns:1fr}.booked-facts{grid-template-columns:1fr 1fr}.booked-facts>div:nth-child(3){grid-column:1/-1;border-left:0;border-top:1px solid #f0efe9}.booked-home{flex-wrap:wrap}.booked-pill{order:3}}
 @media(prefers-reduced-motion:reduce){.booked-check{animation:none}}
+
+/* Guest "Your stays" cards */
+.booking-list>.booking-card.gbk{display:grid;grid-template-columns:210px minmax(0,1fr);gap:22px;align-items:start;padding:16px;border-radius:20px;border:1px solid #e6e5de;box-shadow:0 6px 20px #1c28220a}
+.booking-list>.booking-card.gbk>img{width:100%;height:auto;aspect-ratio:4/3;min-height:0;max-height:none;border-radius:14px;object-fit:cover}
+.booking-list>.gbk .booking-card-content{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+.booking-list>.gbk.gbk-pay .booking-card-content{grid-template-columns:minmax(0,1fr) 290px}
+.booking-list>.gbk .booking-card-content>div:first-child{display:block;padding:4px 0 0}
+.booking-list>.gbk .booking-card-content>div:first-child>.badge{display:inline-block}
+.booking-list>.gbk h2{font-size:22px;margin:10px 0 2px}
+.booking-list>.gbk .booking-card-content>div:first-child>p{margin:0;font-size:14px;color:#8a8f88}
+.booking-list>.gbk .booking-facts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:14px 0 10px;padding:12px 14px;border-radius:12px;background:#f7f8f4;font-size:14px}
+.booking-list>.gbk .booking-facts>span{display:inline-flex;align-items:center;gap:6px;color:#33403a}
+.booking-list>.gbk .booking-facts>b{margin-left:auto;font-size:16px;color:#263b32}
+.booking-list>.gbk .booking-card-content>div:first-child>small{display:block;font-size:13.5px;line-height:1.6;color:#6d756f}
+.booking-list>.gbk .booking-policy{display:inline-flex;margin:10px 0 0;padding:6px 12px;border-radius:999px;background:#e7f3ea;color:#2f6b45;font-size:13px}
+.booking-list>.gbk .booking-policy.ended{background:#f1f0ec;color:#7d827c}
+.booking-list>.gbk .booking-card-content>div:first-child>.booking-actions{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;width:auto;margin-top:16px;padding-top:14px;border-top:1px solid #f0efe9}
+.booking-list>.gbk .booking-card-content>div:first-child>.booking-actions>*{width:auto;min-height:40px;padding:8px 14px;border-radius:12px;display:inline-flex;align-items:center;gap:7px;font-size:14px}
+.booking-list>.gbk .booking-card-content>div:first-child>.booking-actions>.text-button{margin-left:auto;color:#a23a2c;padding:8px 4px}
+.booking-list>.gbk .upi-payment{width:100%;box-sizing:border-box;margin:0;padding:18px;border-radius:16px;border:1px solid #e6e5de;background:#fbfbf9;text-align:center}
+.booking-list>.gbk .upi-payment-heading{text-align:left}
+.booking-list>.gbk .upi-id{overflow-wrap:anywhere;word-break:normal;font-size:13px;line-height:1.5}
+.booking-list>.gbk .upi-amount{font-size:22px;font-weight:700;color:#263b32;margin:10px 0 4px}
+.booking-list>.gbk .upi-note{font-size:12.5px;line-height:1.5;text-align:left;display:flex;gap:6px;align-items:flex-start}
+.booking-list>.gbk .pay-resume{align-self:center;justify-self:stretch}
+@media(max-width:900px){.booking-list>.gbk.gbk-pay .booking-card-content{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){
+ .booking-list>.booking-card.gbk{grid-template-columns:minmax(0,1fr);gap:14px;padding:12px}
+ .booking-list>.booking-card.gbk>img{aspect-ratio:16/9}
+ .booking-list>.gbk .booking-facts>b{margin-left:0;width:100%}
+ .booking-list>.gbk .booking-card-content>div:first-child>.booking-actions>*{flex:1 1 calc(50% - 8px);justify-content:center}
+ .booking-list>.gbk .booking-card-content>div:first-child>.booking-actions>.text-button{flex-basis:100%;margin-left:0}
+}
