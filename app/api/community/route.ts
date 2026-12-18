@@ -21,5 +21,10 @@ export async function GET(req:Request){
   allProperties(true),
   db.prepare("SELECT started_at FROM platform_tracking WHERE id='users'").first<{started_at:number}>(),
  ]);
- const now=Date.now();return json({...communityAnalytics(users.results,bookings.results,members.results,companies.results,homes,now),generatedAt:now,trackingStartedAt:start?.started_at||now});
+ const cohosts=await db.prepare('SELECT h.property_id,h.email,h.added_at,f.name AS name,g.company_id FROM property_hosts h LEFT JOIN host_profiles f ON f.email=h.email LEFT JOIN property_governance g ON g.property_id=h.property_id WHERE h.active=1 ORDER BY h.added_at DESC').all<{property_id:string;email:string;added_at:number;name:string|null;company_id:string|null}>().catch(()=>({results:[]as any[]}));
+ const now=Date.now(),out=communityAnalytics(users.results,bookings.results,members.results,companies.results,homes,now);
+ // Co-hosts of a single home are listed with the hosts, tagged with their role and home.
+ const extra=cohosts.results.map(h=>{const home=homes.find(p=>p.id===h.property_id),own=bookings.results.filter(b=>b.property_id===h.property_id);
+  return {email:h.email,name:h.name||h.email,company:companies.results.find(c=>c.id===h.company_id)?.name||'Gomzo',companyId:h.company_id||'platform',joined_at:h.added_at,active:true,role:'cohost',property:home?.name||h.property_id,properties:1,published:home?.active?1:0,awaitingReview:0,bookings:own.length,bookingValue:own.filter(b=>b.status==='confirmed').reduce((s,b)=>s+(b.total||0),0)}});
+ return json({...out,hosts:[...out.hosts.map((x:any)=>({...x,role:'admin'})),...extra],generatedAt:now,trackingStartedAt:start?.started_at||now});
 }
