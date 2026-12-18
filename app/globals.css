@@ -367,3 +367,7 @@ html[data-season=xmas] .guest-shell::after,html[data-season=xmas] .sp-page::afte
 .gbk-track li.done{color:#2f6b45}.gbk-track li.done span{background:#2f6b45}.gbk-track li.done::after{background:#2f6b45!important}
 .gbk-track li.now{color:#8a5a10;font-weight:600}.gbk-track li.now span{background:#d9a441;box-shadow:0 0 0 4px #fdf1d8}
 @media(max-width:640px){.gbk-track li{font-size:11px}.gbk-when{margin:6px 0 0;display:table}}
+
+.update-toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:900;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;border-radius:14px;background:#263b32;color:#fff;font-size:13.5px;box-shadow:0 12px 30px #0003;max-width:calc(100vw - 24px)}
+.update-toast button{border:0;border-radius:10px;padding:8px 12px;background:#fff;color:#263b32;font:inherit;font-weight:600;cursor:pointer}
+.update-toast .update-x{background:transparent;color:#fff;padding:6px;display:grid;place-items:center}
