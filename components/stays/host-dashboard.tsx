@@ -26,7 +26,7 @@ export function HostDashboard({bookings,month,listings,feedError}:{bookings:Book
  const [stays,setStays]=useState<PlatformStay[]>([]),[staysError,setStaysError]=useState('');
  useEffect(()=>{let live=true;fetch('/api/channels/reservations',{cache:'no-store'}).then(async r=>{if(!r.ok)throw Error();const d=await r.json();if(live&&Array.isArray(d)){setStays(d);setStaysError('')}}).catch(()=>{if(live)setStaysError('Airbnb and other platform bookings could not be loaded.')});return()=>{live=false}},[]);
  useEffect(()=>{if(property!=='all'&&!listings.some(p=>p.id===property))setProperty('all')},[listings,property]);
- const ids=new Set(listings.map(p=>p.id)),pick=(id:string)=>property==='all'?ids.has(id)||!listings.length:id===property;
+ const ids=new Set(listings.map(p=>p.id)),pick=(id:string)=>property==='all'?ids.has(id):id===property;// only the homes in view: a company with no homes shows no platform bookings
  const s=dashboardAnalytics(bookings.filter(b=>property==='all'||b.property_id===property),stays.filter(x=>pick(x.property_id)),sel);
  const switchKind=(k:Selection['kind'])=>{setKind(k);setSel(defaultSelection(k,today))};
  const trigger=<button type="button" className="month-picker-trigger report-trigger" aria-label="Choose the period to show"><CalendarDays size={15} aria-hidden="true"/><span>{s.label}</span><ChevronDown size={14} aria-hidden="true"/></button>;
@@ -36,7 +36,7 @@ export function HostDashboard({bookings,month,listings,feedError}:{bookings:Book
  const others=s.rows.slice(1).map(r=>r.name).join(' & ')||'other platforms';
  const cards=[
   {label:'Awaiting approval',value:String(s.awaiting),detail:`${countLabel(s.newRequests,'new request')} · ${s.paymentCheck} payment check · ${s.paymentPending} awaiting payment`,Icon:Clock,tone:'wait'},
-  {label:'Cancellations',value:String(s.cancelled),detail:`${s.cancelledOwn} Gomzo · ${s.cancelledOthers} ${s.rows.length>1?others:'other platforms'}$`,Icon:Ban,tone:'cancel'},
+  {label:'Cancellations',value:String(s.cancelled),detail:`${s.cancelledOwn} Gomzo · ${s.cancelledOthers} ${s.rows.length>1?others:'other platforms'}`,Icon:Ban,tone:'cancel'},
   {label:'Gomzo booking value',value:money(s.value),detail:`${changeLabel(s.valueGrowth,s.compare)} · ${money(s.averageValue)} average`,Icon:Wallet,tone:'value'},
  ];
  return <div className="host-performance">
