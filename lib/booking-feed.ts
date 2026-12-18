@@ -2,7 +2,8 @@ export type Booking={id:string;name:string;email:string;phone:string;property_id
 export type FeedUpdate={bookings?:Booking[];error?:string;updatedAt?:number;refreshing:boolean};
 
 export function filterAdminBookings(bookings:Booking[],status:string,month:string|null=null){
- return bookings.filter(b=>(!month||b.check_in.startsWith(month))&&(status==='all'||b.status===status));
+ // A stay cancelled on Airbnb or another platform counts as cancelled too.
+ return bookings.filter(b=>(!month||b.check_in.startsWith(month))&&(status==='all'||b.status===status||(status==='cancelled'&&b.status==='external'&&!!(b as any).external_cancelled)));
 }
 
 // Keep only the newest response. A slow old request must not replace newer data.
