@@ -280,3 +280,7 @@
 
 /* Desktop: the sticky sidebar starts below the sticky top bar */
 @media(min-width:761px){.host-shell .host-sidebar{top:96px;max-height:calc(100dvh - 112px);overflow-y:auto}}
+
+.performance-stat.dash-link{cursor:pointer;transition:transform .15s,box-shadow .15s}
+.performance-stat.dash-link:hover{transform:translateY(-2px);box-shadow:0 10px 24px #1c282214}
+.performance-stat.dash-link:focus-visible{outline:2px solid #244c3d;outline-offset:3px}

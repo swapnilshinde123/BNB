@@ -20,7 +20,7 @@ export function HostCompanyFilter({value,onChange}:{value:string;onChange:(id:st
 
 const changeLabel=(value:number|null,compare:string)=>value===null?(compare?'No bookings in the period before':'First year on Gomzo'):`${value>0?'+':''}${value}% ${compare.replace(/^with /,'vs ')}`;
 const todayKey=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-export function HostDashboard({bookings,month,listings,feedError}:{bookings:Booking[];month:string;listings:{id:string;name:string}[];feedError?:string}){
+export function HostDashboard({bookings,month,listings,feedError,onOpenBookings}:{bookings:Booking[];month:string;listings:{id:string;name:string}[];feedError?:string;onOpenBookings?:(status:string,month:string|null)=>void}){
  const today=todayKey(),years=yearsSince(today);
  const [kind,setKind]=useState<Selection['kind']>('month');
  const [sel,setSel]=useState<Selection>({kind:'month',months:[month||today.slice(0,7)]});
@@ -36,10 +36,12 @@ export function HostDashboard({bookings,month,listings,feedError}:{bookings:Book
  // Several months picked by hand have no single "previous/next", so the arrows hide then.
  const arrows=!(sel.kind==='month'&&sel.months.length>1);
  const others=s.rows.slice(1).map(r=>r.name).join(' & ')||'other platforms';
+ // Clicking a figure opens Bookings filtered to the same status, and to the month when one month is shown.
+ const open=(status:string)=>onOpenBookings?{role:'button',tabIndex:0,title:'See these bookings',onClick:()=>onOpenBookings(status,kind==='month'&&(sel as any).months?.length===1?(sel as any).months[0]:null),onKeyDown:(e:any)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onOpenBookings(status,kind==='month'&&(sel as any).months?.length===1?(sel as any).months[0]:null)}},className:' dash-link'}:{className:''};
  const cards=[
-  {label:'Awaiting approval',value:String(s.awaiting),detail:`${countLabel(s.newRequests,'new request')} · ${s.paymentCheck} payment check · ${s.paymentPending} awaiting payment`,Icon:Clock,tone:'wait'},
-  {label:'Cancellations',value:String(s.cancelled),detail:`${s.cancelledOwn} Gomzo · ${s.cancelledOthers} ${s.rows.length>1?others:'other platforms'}`,Icon:Ban,tone:'cancel'},
-  {label:'Gomzo booking value',value:money(s.value),detail:`${changeLabel(s.valueGrowth,s.compare)} · ${money(s.averageValue)} average`,Icon:Wallet,tone:'value'},
+  {label:'Awaiting approval',value:String(s.awaiting),detail:`${countLabel(s.newRequests,'new request')} · ${s.paymentCheck} payment check · ${s.paymentPending} awaiting payment`,Icon:Clock,tone:'wait',status:'pending'},
+  {label:'Cancellations',value:String(s.cancelled),detail:`${s.cancelledOwn} Gomzo · ${s.cancelledOthers} ${s.rows.length>1?others:'other platforms'}`,Icon:Ban,tone:'cancel',status:'cancelled'},
+  {label:'Gomzo booking value',value:money(s.value),detail:`${changeLabel(s.valueGrowth,s.compare)} · ${money(s.averageValue)} average`,Icon:Wallet,tone:'value',status:'confirmed'},
  ];
  return <div className="host-performance">
   {listings.length>1&&<div className="dash-property"><label><Building2 size={16}/> Property</label><FancySelect menuClassName="host-company-menu" aria-label="Choose property" value={property} onChange={e=>setProperty(e.target.value)}><option value="all">All properties ({listings.length})</option>{listings.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</FancySelect></div>}
@@ -49,10 +51,10 @@ export function HostDashboard({bookings,month,listings,feedError}:{bookings:Book
   </div>
   {feedError&&<p role="alert" className="error">{feedError} Figures may be out of date until the refresh succeeds.</p>}
   {staysError&&<p role="alert" className="error">{staysError} Gomzo figures are still correct.</p>}
-  <article className="performance-stat dash-all"><div><span>Confirmed bookings</span>{s.growth!==null?<em className={s.growth<0?'down':''} title={changeLabel(s.growth,s.compare)}>{s.growth<0?'▼':'▲'} {Math.abs(s.growth)}%</em>:<em className="flat">{s.hasPrevious?'New':'First year'}</em>}</div><strong>{s.total}</strong>
+  {(()=>{const {className:link,...act}=open('all');return <article {...act} className={"performance-stat dash-all"+link}><div><span>Confirmed bookings</span>{s.growth!==null?<em className={s.growth<0?'down':''} title={changeLabel(s.growth,s.compare)}>{s.growth<0?'▼':'▲'} {Math.abs(s.growth)}%</em>:<em className="flat">{s.hasPrevious?'New':'First year'}</em>}</div><strong>{s.total}</strong>
    <div className="dash-split" aria-hidden="true">{s.total?s.rows.filter(r=>r.total).map(r=><span key={r.key} style={{flexGrow:r.total,background:r.color}}/>):<span style={{flexGrow:1,background:'#e6e9e0'}}/>}</div>
-   <ul className="dash-all-list">{s.rows.map(r=><li key={r.key}><i style={{background:r.color}}/><span>{r.name}</span><b>{r.total}</b><small>{r.share}%</small></li>)}</ul></article>
-  <div className="performance-stats dash-stats">{cards.map(({label,value,detail,Icon,extra,tone})=><article className={'performance-stat'+(tone?' dash-'+tone:'')} key={label}><div><span>{label}</span><Icon size={19}/></div><strong>{value}</strong>{extra}<small>{detail}</small></article>)}</div>
+   <ul className="dash-all-list">{s.rows.map(r=><li key={r.key}><i style={{background:r.color}}/><span>{r.name}</span><b>{r.total}</b><small>{r.share}%</small></li>)}</ul></article>})()}
+  <div className="performance-stats dash-stats">{cards.map(({label,value,detail,Icon,extra,tone,status}:any)=>{const {className:link,...act}=open(status);return <article {...act} className={'performance-stat'+(tone?' dash-'+tone:'')+link} key={label}><div><span>{label}</span><Icon size={19}/></div><strong>{value}</strong>{extra}<small>{detail}</small></article>})}</div>
   <div className="performance-panels"><section className="panel performance-trend"><div className="performance-panel-title"><div><span className="eyebrow">GROWTH</span><h3>Bookings by platform</h3></div><TrendingUp size={22}/></div>
    <div className="dash-legend">{s.rows.map(r=><span key={r.key}><i style={{background:r.color}}/>{r.name}</span>)}</div>
    <div className="dash-bars" style={{'--bars':s.bars.length} as CSSProperties} aria-label="Bookings in each part of the period">{s.bars.map(b=><div className="dash-bar" key={b.start} title={b.segs.filter(x=>x.count).map(x=>`${s.rows.find(r=>r.key===x.key)?.name}: ${x.count}`).join(', ')||'No bookings'}><b>{b.total}</b><div className="dash-stack">{b.segs.filter(x=>x.count).map(x=><span key={x.key} style={{height:`${x.count/s.peak*100}%`,background:x.color}}/>)}</div><small>{b.label}</small></div>)}</div>
