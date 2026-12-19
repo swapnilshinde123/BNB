@@ -11,14 +11,17 @@ export function ErrorSpotlight(){
  const [toast,setToast]=useState<{text:string;el:Element}|null>(null);
  const seen=useRef(new WeakMap<Element,string>());
  const timer=useRef<ReturnType<typeof setTimeout>>(undefined);
+ const current=useRef<Element|null>(null);
  useEffect(()=>{
   const check=()=>{
+   // The message it points to is gone (fixed, or the next step opened): drop the popup too.
+   if(current.current&&(!document.contains(current.current)||!(current.current.textContent||'').trim())){current.current=null;setToast(null)}
    const found=[...document.querySelectorAll(SELECTOR)].filter(el=>{const t=(el.textContent||'').trim();if(!t||(el as HTMLElement).offsetParent===null&&getComputedStyle(el).position!=='fixed')return false;if(seen.current.get(el)===t)return false;seen.current.set(el,t);return !el.closest('.gz-error-toast')});
    const el=found[0];if(!el)return;
    const r=el.getBoundingClientRect();
    if(r.top<70||r.bottom>window.innerHeight-90)el.scrollIntoView({behavior:'smooth',block:'center'});
    flash(el);
-   setToast({text:(el.textContent||'').trim().slice(0,220),el});
+   current.current=el;setToast({text:(el.textContent||'').trim().slice(0,220),el});
    clearTimeout(timer.current);timer.current=setTimeout(()=>setToast(null),5000);
   };
   let frame=0;const observer=new MutationObserver(()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(check)});

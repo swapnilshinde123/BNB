@@ -39,6 +39,9 @@ export async function POST(request:Request){
   if(!data.name&&!data.description&&!data.image)return json({error:'We couldn’t read this link. Continue and add the details yourself.'},422);
   const sources=(extra.photos.length?extra.photos:data.image?[data.image]:[]).slice(0,10);
   const photos=(await Promise.all(sources.map(image))).filter(Boolean);
+  // Airbnb's place text is often a suburb ("Wakad", "Pimpri-Chinchwad"). A known Pune neighbourhood means city Pune, Maharashtra.
+  const puneArea=!!extra.area||/\b(pune|pimpri|chinchwad|hinjewadi|wakad|baner|kharadi|viman nagar|hadapsar|magarpatta)\b/i.test([data.city,data.name].join(' '));
+  if(puneArea){data.city='Pune';data.state='Maharashtra'}else if(/^(mumbai|thane|navi mumbai|nashik|nagpur|lonavala)$/i.test(data.city))data.state=data.state||'Maharashtra';
   return json({...data,image:undefined,description:extra.description.length>data.description.length?extra.description:data.description,guests:extra.guests??data.guests,area:extra.area,amenities:extra.amenities,reviews:extra.reviews,photos,link:/\/rooms\/\d/.test(final)?final.split('?')[0]:link.toString()});
  }catch{return json({error:'We couldn’t reach this link right now. Continue and add the details yourself.'},503)}
 }
