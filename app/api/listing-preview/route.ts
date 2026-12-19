@@ -1,6 +1,6 @@
 import {hostAccess,sameOrigin} from '@/lib/tenancy';
 import {json} from '@/lib/server';
-import {parseListingPreview,parseListingExtras,listingHostAllowed} from '@/lib/listing-preview';
+import {parseListingPreview,parseListingExtras,listingHostAllowed,listingPlatform} from '@/lib/listing-preview';
 import {PUNE_AREAS} from '@/lib/india-places';
 
 // Reads only the public link-preview tags of a host's own listing (the same data WhatsApp/Google show), once per click.
@@ -24,11 +24,21 @@ export async function POST(request:Request){
   const r=await fetch(link.toString(),{headers:{'User-Agent':UA,'Accept':'text/html','Accept-Language':'en-IN,en;q=0.8'},redirect:'follow',signal:AbortSignal.timeout(9000)});
   if(!listingHostAllowed(new URL(r.url||link.toString()).hostname))throw Error();
   if(!r.ok)return json({error:'We couldn’t read this link. Continue and add the details yourself.'},422);
-  const html=await readText(r,2500000),final=r.url||link.toString();
+  let html=await readText(r,2500000),final=r.url||link.toString();
+  // Share links from the Airbnb app (abnb.me, /l/…, /rooms/…?share params) can land on a redirect page or a trimmed page.
+  // Find the listing id and read the plain listing page instead.
+  if(listingPlatform(new URL(final).hostname)==='Airbnb'){
+   const id=/\/rooms\/(?:plus\/)?(\d{5,})/.exec(final)?.[1]||/airbnb\.[a-z.]+\/rooms\/(?:plus\/)?(\d{5,})/.exec(html.replace(/\\u002F/gi,'/').replace(/\\\//g,'/'))?.[1];
+   const clean=id?'https://www.airbnb.co.in/rooms/'+id:'';
+   if(clean&&(!/\/rooms\/\d/.test(final)||new URL(final).search||!/muscache\.com\/im\/pictures\//.test(html))&&clean!==final){
+    try{const again=await fetch(clean,{headers:{'User-Agent':UA,'Accept':'text/html','Accept-Language':'en-IN,en;q=0.8'},redirect:'follow',signal:AbortSignal.timeout(9000)});
+     if(again.ok&&listingHostAllowed(new URL(again.url||clean).hostname)){const h=await readText(again,2500000);if(h.length>html.length/2){html=h;final=again.url||clean}}}catch{}
+   }
+  }
   const data=parseListingPreview(html,final),extra=parseListingExtras(html,final,PUNE_AREAS);
   if(!data.name&&!data.description&&!data.image)return json({error:'We couldn’t read this link. Continue and add the details yourself.'},422);
   const sources=(extra.photos.length?extra.photos:data.image?[data.image]:[]).slice(0,10);
   const photos=(await Promise.all(sources.map(image))).filter(Boolean);
-  return json({...data,image:undefined,description:extra.description.length>data.description.length?extra.description:data.description,guests:extra.guests??data.guests,area:extra.area,amenities:extra.amenities,reviews:extra.reviews,photos,link:link.toString()});
+  return json({...data,image:undefined,description:extra.description.length>data.description.length?extra.description:data.description,guests:extra.guests??data.guests,area:extra.area,amenities:extra.amenities,reviews:extra.reviews,photos,link:/\/rooms\/\d/.test(final)?final.split('?')[0]:link.toString()});
  }catch{return json({error:'We couldn’t reach this link right now. Continue and add the details yourself.'},503)}
 }
