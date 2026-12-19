@@ -27,7 +27,7 @@ function validate(input:PropertyInput){
  if(typeof lat!=='number'||!Number.isFinite(lat)||lat< -90||lat>90||typeof lng!=='number'||!Number.isFinite(lng)||lng< -180||lng>180)return 'Set a valid map location.';
  if(Array.isArray(input.amenities))input.amenities=[...new Set(input.amenities.filter(x=>typeof x==='string').map(x=>(x as string).trim().slice(0,60)).filter(x=>x.length>=2))].slice(0,40);
  if(!Array.isArray(input.amenities)||!input.amenities.length)return 'Add at least one amenity, like Wi-Fi.';
- if(!Array.isArray(input.photos)||input.photos.length<1||input.photos.length>10||input.photos.reduce((n:number,x:unknown)=>n+(typeof x==='string'?x.length:0),0)>1800000||input.photos.some(x=>typeof x!=='string'||x.length>210000||!(x.startsWith('https://')||/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(x))))return 'Add 1 to 6 photos. Uploaded photos are compressed before saving.';
+ if(!Array.isArray(input.photos)||input.photos.length<1||input.photos.length>10||input.photos.reduce((n:number,x:unknown)=>n+(typeof x==='string'?x.length:0),0)>1800000||input.photos.some(x=>typeof x!=='string'||x.length>210000||!(x.startsWith('https://')||/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(x))))return 'Add 1 to 10 photos. Uploaded photos are compressed before saving.';
  if(input.active!==undefined&&typeof input.active!=='boolean')return 'Invalid listing visibility.';
  return null;
 }
