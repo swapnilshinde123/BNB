@@ -15,7 +15,9 @@ type Found={platform:string;rating:string;count:number;photos:number;reviews:num
 const amenities=['Wi-Fi','Air conditioning','Kitchen','Free parking','Workspace','TV','Fridge','Microwave','Kettle','Cooking basics','Crockery and cutlery','Hot water','Washing machine','Iron','Hangers','Essentials','Bed linen','Extra pillows and blankets','Balcony','Lift','Gym','Pool','Gated community','Security cameras (outside)','First aid kit','Smoke alarm','Long-term stays allowed'];
 export function PropertyWizard({property,form,setForm,photos,setPhotos,onPhotos,onSubmit,onClose,needsApproval=true,saving,processing,error,MapPicker}:Props){
  const [intro,setIntro]=useState(!property),[listed,setListed]=useState(true),[link,setLink]=useState(''),[fetching,setFetching]=useState(false),[introError,setIntroError]=useState(''),[found,setFound]=useState<Found|null>(null),[filled,setFilled]=useState<string[]>([]);
- const [step,setStep]=useState(0),[furthest,setFurthest]=useState(0),[localError,setLocalError]=useState('');const formRef=useRef<HTMLFormElement>(null);
+ const [step,setStep]=useState(0);
+ // A save error belongs to a field on an earlier step: open that step so the host can fix it in place.
+ useEffect(()=>{if(!error)return;const e=error.toLowerCase();const to=/amenit|photo/.test(e)?1:/price|guest|bed|bath|cleaning/.test(e)?2:/address|map|location|airbnb|link|calendar/.test(e)?3:/whatsapp|name|description|area|city|highlight|category/.test(e)?0:-1;if(to>=0)setStep(to)},[error]),[furthest,setFurthest]=useState(0),[localError,setLocalError]=useState('');const formRef=useRef<HTMLFormElement>(null);
  const change=(name:keyof PropertyDraft,value:string|boolean)=>setForm(current=>({...current,[name]:value}));
  const fromLink=(k:string)=>found&&filled.includes(k)?<em className="wizard-from-link"><Check size={11}/>From {found.platform}</em>:null;
  async function readLink(){
