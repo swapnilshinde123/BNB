@@ -401,3 +401,22 @@ html[data-season=xmas] .guest-shell::after,html[data-season=xmas] .sp-page::afte
 .pricing-quick-input input,.pricing-quick-input input:focus{border:0!important;box-shadow:none!important;background:transparent!important;padding:6px 0!important;min-height:0!important;-moz-appearance:textfield}
 .pricing-quick-input input::-webkit-outer-spin-button,.pricing-quick-input input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .pricing-quick-input em{font-family:inherit}
+/* Pricing panel in plain words */
+.weekend-setting.easy{display:grid;gap:12px}
+.easy-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.easy-head>div{display:grid;gap:3px}.easy-head b{font-size:16px;color:#263b32}.easy-head small{color:#7d827c;font-size:13px}
+.easy-switch{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;color:#33403a;cursor:pointer;white-space:nowrap}
+.easy-switch input{position:absolute;opacity:0;width:1px;height:1px}
+.easy-switch span{position:relative;width:44px;height:26px;border-radius:999px;background:#d5d9d0;transition:background .2s}
+.easy-switch span::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:transform .2s}
+.easy-switch input:checked+span{background:#244c3d}.easy-switch input:checked+span::after{transform:translateX(18px)}
+.easy-switch input:focus-visible+span{outline:2px solid #244c3d;outline-offset:2px}
+.easy-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.easy-chips button{border:1px solid #dfe5d7;background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;color:#33403a;cursor:pointer}
+.easy-chips button.on{background:#244c3d;border-color:#244c3d;color:#fff;font-weight:600}
+.easy-pct{display:inline-flex;align-items:center;gap:4px;border:1px solid #dfe5d7;border-radius:999px;padding:2px 12px;background:#fff;font-size:14px;color:#55615a}
+.easy-pct input{width:46px;border:0!important;background:transparent!important;font:inherit;font-weight:600;text-align:right;padding:6px 0!important;min-height:0!important;box-shadow:none!important}
+.easy-result{margin:0;padding:10px 12px;border-radius:12px;background:#fff;border:1px dashed #cfdccb;font-size:14px;color:#55615a}
+.easy-result b{color:#263b32}
+.easy-intro{margin:-4px 0 6px;color:#7d827c;font-size:13.5px}
+.easy-step{display:block;margin:12px 0 2px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:#6b7a64}
