@@ -377,3 +377,20 @@ html[data-season=xmas] .guest-shell::after,html[data-season=xmas] .sp-page::afte
 .confirm-dialog h2{margin:4px 0 0;font-size:19px}.confirm-dialog p{margin:0;color:#55615a;font-size:14px;line-height:1.6}
 .confirm-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#eef3ec;color:#244c3d}
 .confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:8px}.confirm-actions>*{min-height:44px;border-radius:12px;font:inherit;font-weight:600;cursor:pointer}
+/* Pricing: quick price for one date */
+.pricing-quick{margin-top:14px;padding:16px;border:1px solid #cfdccb;border-radius:18px;background:#fff;box-shadow:0 10px 30px #1c282214;display:grid;gap:12px}
+.pricing-quick-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.pricing-quick-head>div{display:grid;gap:2px}.pricing-quick-head small{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:#8a9087;font-weight:700}
+.pricing-quick-head b{font-size:16px;color:#263b32}.pricing-quick-head span{font-size:13px;color:#7d827c}
+.pricing-quick-x{border:0;background:#f1f2ee;width:32px;height:32px;border-radius:50%;font-size:20px;line-height:1;color:#55615a;cursor:pointer}
+.pricing-quick-input{display:flex;align-items:center;gap:8px;border:1.5px solid #244c3d;border-radius:14px;padding:6px 14px;background:#fafbf8}
+.pricing-quick-input span{font-size:22px;font-weight:600;color:#263b32}
+.pricing-quick-input input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:24px;font-weight:700;color:#263b32;padding:6px 0;outline:none}
+.pricing-quick-input em{font-style:normal;color:#8a8f88;font-size:13px;white-space:nowrap}
+.pricing-quick-chips{display:flex;gap:6px;flex-wrap:wrap}
+.pricing-quick-chips button{border:1px solid #dfe5d7;background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;color:#33403a;cursor:pointer}
+.pricing-quick-chips button:hover{border-color:#244c3d}
+.pricing-quick-actions{display:flex;justify-content:flex-end;align-items:center;gap:12px;flex-wrap:wrap}
+.pricing-quick-actions .primary{min-height:44px;padding:0 20px;border-radius:12px}
+.pricing-quick-actions .text-button{color:#a23a2c}
+.pricing-quick .error{margin:0}
