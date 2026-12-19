@@ -1,5 +1,6 @@
 import {hostAccess,sameOrigin} from '@/lib/tenancy';
 import {json} from '@/lib/server';
+import {addressQueries} from '@/lib/geocode';
 const recent=new Map<string,number>();
 export async function POST(request:Request){
  if(!sameOrigin(request))return json({error:'Invalid request.'},403);
@@ -20,7 +21,8 @@ export async function POST(request:Request){
   const near=(h:Hit)=>centre?Math.hypot(h.lat-centre.lat,h.lng-centre.lng):0,inArea=(h:Hit)=>!!area&&h.label.toLowerCase().includes(area.toLowerCase());
   const seen=new Set<string>(),all:Hit[]=[];for(const h of lists.flat()){const k=h.label.toLowerCase().slice(0,60);if(seen.has(k)||all.some(x=>Math.abs(x.lat-h.lat)<0.0004&&Math.abs(x.lng-h.lng)<0.0004&&x.label.split(',')[0]===h.label.split(',')[0]))continue;seen.add(k);all.push(h)}
   all.sort((x,y)=>Number(inArea(y))-Number(inArea(x))||near(x)-near(y));
-  if(area&&centre&&!all.some(inArea))all.unshift({...centre,label:area+(city?', '+city:'')+' (area centre, move the pin to your building)'});
+  if(!all.some(h=>inArea(h)||(centre&&near(h)<0.055))){for(const piece of addressQueries(address).slice(1)){const extra=[...await photon([piece,area,city].filter(Boolean).join(', '),5,centre),...await nominatim([piece,area,city].filter(Boolean).join(', '))].filter(h=>!centre||near(h)<0.055);if(extra.length){all.unshift(...extra.sort((x,y)=>near(x)-near(y)));break}}}
+  if(area&&centre&&!all.some(h=>inArea(h)||near(h)<0.055))all.unshift({...centre,label:area+(city?', '+city:'')+' (area centre, move the pin to your building)'});
   if(!all.length)return json({error:'No matching location found. Add a landmark and city, or place the pin on the map.',results:[]},404);
   const best=all[0];
   return json({lat:best.lat,lng:best.lng,label:best.label,results:all.slice(0,limit)});
