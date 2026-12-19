@@ -1,5 +1,5 @@
 import {config} from './server';
-import {platformJob,platformMessage,propertyRecipients} from './email/platform';
+import {platformJob,platformMessage,propertyRecipients,isGomzoHome} from './email/platform';
 import {findProperty} from './property-data';
 import {mailJob} from '@/lib/email/service';
 import {pushTo,bookingAlertRecipients} from './push';
@@ -17,7 +17,7 @@ export async function paidBatch(db:D1Database,row:any,utr:string,submittedBy:str
  const booking={...row,property_name:home?.name||row.property_id,utr};
  const online=via==='online';
  const details:Record<string,string>={Reference:row.id,Home:booking.property_name,Guest:row.name,...(utr?{[online?'Payment reference':'UTR / UPI reference']:utr}:{}),Amount:'INR '+row.total,'Check-in':row.check_in,'Check-out':row.check_out};
- const admin=(config().CONTACT_EMAIL||config().ADMIN_EMAIL||'').trim();
+ const admin=isGomzoHome(home?.companyId)?(config().CONTACT_EMAIL||config().ADMIN_EMAIL||'').trim():'';
  const hostEmails=home?await propertyRecipients(home.id,home.companyId):[];
  const subject=online?'New paid booking · paid online, review the ID':quick?'New paid booking · review payment & ID':'Guest payment submitted';
  const text=online?'The guest paid online through Gomzo and Cashfree verified the payment. Review the guest ID, then confirm the booking. If you reject it, the guest is refunded automatically.':quick?'The guest paid by UPI from the Gomzo booking page. Check the exact amount reached your UPI app and review the guest ID, then mark the booking paid to confirm it, or reject it.':'The guest marked this booking as paid. Check your UPI app for this UTR and the exact amount, then mark the booking paid.';

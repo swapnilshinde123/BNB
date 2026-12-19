@@ -108,12 +108,12 @@ export async function syncAirbnbReviews(propertyId:string,roomId:string,f:Fetche
 }
 
 async function tellNewReviews(propertyId:string,roomId:string,n:number,count:number,rating:number|null){
- const [{findProperty},{propertyRecipients,platformJob,platformMessage},{pushTo,bookingAlertRecipients},{config}]=await Promise.all([import('./property-data'),import('./email/platform'),import('./push'),import('./server')]);
+ const [{findProperty},{propertyRecipients,platformJob,platformMessage,isGomzoHome},{pushTo,bookingAlertRecipients},{config}]=await Promise.all([import('./property-data'),import('./email/platform'),import('./push'),import('./server')]);
  const home=await findProperty(propertyId,true);if(!home)return;
  const title=`${n} new Airbnb review${n>1?'s':''} · ${home.name}`;
  const text=`Airbnb now shows ${count} review${count>1?'s':''}${rating?` (${rating.toFixed(2).replace(/0$/,'')}★)`:''} for this home. The rating on Gomzo is updated. Open the Airbnb reviews to read the new one${n>1?'s':''}.`;
  const details={Home:home.name,'Airbnb reviews':`https://www.airbnb.co.in/rooms/${roomId}/reviews`,'Total on Airbnb':String(count)};
- const admin=(config().CONTACT_EMAIL||config().ADMIN_EMAIL||'').trim();
+ const admin=isGomzoHome(home.companyId)?(config().CONTACT_EMAIL||config().ADMIN_EMAIL||'').trim():'';
  const to=[...new Set([...(await propertyRecipients(home.id,home.companyId)),...(admin?[admin]:[])])];
  if(to.length)await database().batch(to.map(email=>platformJob(email,platformMessage(title,text,details,'/host?section=properties'),`airbnb-reviews-${propertyId}-${count}-${email}`)));
  try{await pushTo(await bookingAlertRecipients(home.id),{title:'⭐ '+title,body:text,url:`https://www.airbnb.co.in/rooms/${roomId}/reviews`,tag:'airbnb-reviews-'+propertyId})}catch{}
