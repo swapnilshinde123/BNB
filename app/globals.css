@@ -398,3 +398,6 @@ html[data-season=xmas] .guest-shell::after,html[data-season=xmas] .sp-page::afte
 .pricing-quick-overlay>.pricing-quick{margin:0;width:min(420px,100%);padding:20px;border-radius:22px;box-shadow:0 24px 60px #0003;animation:pq-in .18s ease-out}
 @keyframes pq-in{from{transform:translateY(8px) scale(.98);opacity:0}to{transform:none;opacity:1}}
 @media(max-width:560px){.pricing-quick-overlay{align-items:end;padding:0}.pricing-quick-overlay>.pricing-quick{width:100%;border-radius:22px 22px 0 0;padding-bottom:max(20px,env(safe-area-inset-bottom))}}
+.pricing-quick-input input,.pricing-quick-input input:focus{border:0!important;box-shadow:none!important;background:transparent!important;padding:6px 0!important;min-height:0!important;-moz-appearance:textfield}
+.pricing-quick-input input::-webkit-outer-spin-button,.pricing-quick-input input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.pricing-quick-input em{font-family:inherit}
