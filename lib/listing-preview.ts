@@ -33,7 +33,13 @@ export type ListingExtras={photos:string[];amenities:string[];guests:number|null
 const AMENITY_MAP:[RegExp,string][]=[[/^wi-?fi/i,'Wi-Fi'],[/^(ac\b|air conditioning)/i,'Air conditioning'],[/^kitchen$/i,'Kitchen'],[/free .*parking/i,'Free parking'],[/workspace/i,'Workspace'],[/balcony/i,'Balcony'],[/^(hd)?tv\b/i,'TV'],[/^washing machine/i,'Washing machine'],[/security camera/i,'Security cameras (outside)'],[/pool/i,'Pool'],[/^(refrigerator|fridge)/i,'Fridge']];
 export function parseListingExtras(html:string,url:string,areas:string[]=[]):ListingExtras{
  const id=/\/rooms\/(\d+)/.exec(url)?.[1]||'';
- const photos=[...new Set([...html.matchAll(/https:\/\/a0\.muscache\.com\/im\/pictures\/(?:hosting|miso)\/Hosting-(\d+)\/original\/[A-Za-z0-9-]+\.(?:jpe?g|png|webp)/g)].filter(m=>!id||m[1]===id).map(m=>m[0]))];
+ // Airbnb listing photos come in several URL shapes: Hosting-<number>, Hosting-<base64 of "StaySupplyListing:<number>">,
+ // prohost-api/Hosting-…, or a plain /im/pictures/<uuid>.jpg. Profile pictures and Airbnb's own icons are skipped.
+ const page=html.replace(/\\u002F/gi,'/').replace(/\\\//g,'/');
+ const ownHosting=(tag:string)=>{if(!id)return true;if(tag===id)return true;try{return atob(tag.replace(/[^A-Za-z0-9+/=]/g,'')).endsWith(':'+id)}catch{return false}};
+ const photos=[...new Set([...page.matchAll(/https:\/\/a0\.muscache\.com\/im\/pictures\/[A-Za-z0-9_\-\/.=]+?\.(?:jpe?g|png|webp)/gi)].map(m=>m[0]).filter(u=>{
+  if(/\/(user|airbnb-platform-assets|AirbnbPlatformAssets|mediaverse|search-bar-icons|pictures\/[a-z-]*icons?)\//i.test(u))return false;
+  const h=/Hosting-([A-Za-z0-9=]+)\//.exec(u);return h?ownHosting(h[1]):true}).map(u=>u.split('?')[0]))].slice(0,40);
  const am:string[]=[];for(const m of html.matchAll(/"__typename":"AmenityItem","id":"[^"]*","available":(true|false),"title":"([^"]{1,60})"/g)){if(m[1]!=='true')continue;const raw=decodeJson(m[2]);const name=AMENITY_MAP.find(([re])=>re.test(raw))?.[1]||raw;if(!am.includes(name))am.push(name)}
  const cap=/"personCapacity":(\d{1,2})/.exec(html);
  const texts=[...html.matchAll(/"(?:localizedStringWithTranslationPreference|htmlText)":"((?:[^"\\]|\\.){40,6000})"/g)].map(m=>decodeJson(m[1])).filter(t=>!/^\d{1,2} \w{3} \d{4} ·/.test(t)&&!/cancel|refund|house rules|check-in after/i.test(t.slice(0,120)));
