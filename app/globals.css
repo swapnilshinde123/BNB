@@ -420,3 +420,6 @@ html[data-season=xmas] .guest-shell::after,html[data-season=xmas] .sp-page::afte
 .easy-result b{color:#263b32}
 .easy-intro{margin:-4px 0 6px;color:#7d827c;font-size:13.5px}
 .easy-step{display:block;margin:12px 0 2px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:#6b7a64}
+.weekend-setting.easy .easy-chips{display:flex!important;flex-wrap:wrap;gap:8px;align-items:center}
+.weekend-setting.easy .easy-chips button{width:auto!important;flex:0 0 auto;min-height:40px}
+.weekend-setting.easy .easy-head{display:flex!important}
