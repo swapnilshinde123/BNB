@@ -2,6 +2,7 @@ import {couponsOf,liveOffers,offerText as couponText} from '@/lib/coupons';
 import {indiaToday} from '@/lib/date-pricing';
 import {airbnbSummaries,syncAirbnbNow} from '@/lib/airbnb-reviews';
 import {hostAccess,ensureTenancy,canManageProperty,hostsProperty,sameOrigin,publicHosts,waNumber,airbnbUrl,airbnbLinks,type PublicHost} from '@/lib/tenancy';
+import {geocodeHome,isDefaultPin} from '@/lib/geocode';
 import {platformJob,platformMessage,companyRecipients,propertyRecipients} from '@/lib/email/platform';
 import {config} from '@/lib/server';
 import {identity,isAdmin,database,json} from '@/lib/server';
@@ -30,6 +31,8 @@ function validate(input:PropertyInput){
  return null;
 }
 
+// A pin left on the default city centre is placed from the address instead.
+async function autoPin(input:PropertyInput){if(!isDefaultPin(input.lat,input.lng)||typeof input.address!=='string'||!input.address.trim())return;const hit=await geocodeHome(input.address.trim(),typeof input.area==='string'?input.area.trim():'',typeof input.city==='string'&&input.city.trim()?input.city.trim():'Pune').catch(()=>null);if(hit){input.lat=Number(hit.lat.toFixed(6));input.lng=Number(hit.lng.toFixed(6))}}
 function normalize(input:PropertyInput,id:string,previous?:Property){
  const photos=input.photos as string[],amenities=(input.amenities as string[]).map(x=>x.trim()).filter(Boolean);
  const image=photos[0];
@@ -78,6 +81,7 @@ export async function POST(req:Request){
  if(access.role!=='super_admin'&&!access.companyId)return json({error:'You co-host specific homes. Ask the home’s owner or Gomzo to add a new home.'},403);
  let input:PropertyInput;try{input=await req.json() as PropertyInput}catch{return json({error:'Invalid property details.'},400)}
  const issue=validate(input);if(issue)return json({error:issue},400);
+ await autoPin(input);
  const id='home-'+crypto.randomUUID().slice(0,12),data=normalize(input,id);
  const extra=[...await submission(data,access),locationStatement(id,input),contactStatement(id,input),linkStatement(id,input)];try{const saved=await saveProperty(data,extra);await syncAirbnbNow(id,airbnbUrl(input.airbnb)||'').catch(()=>null);return json({property:saved},201)}catch{return json({error:'Could not save this home. Try fewer or smaller photos.'},413)}
 }
@@ -89,6 +93,7 @@ export async function PATCH(req:Request){
  if(!await canManageProperty(input.id,access))return json({error:'Home not found.'},404);
  const previous=(await allProperties(true,false,true)).find(p=>p.id===input.id);if(!previous)return json({error:'Home not found.'},404);
  const issue=validate(input);if(issue)return json({error:issue},400);
+ await autoPin(input);
  const data=normalize(input,input.id,previous),extra=[...await submission(data,access),locationStatement(input.id,input),contactStatement(input.id,input),linkStatement(input.id,input)];try{const saved=await saveProperty(data,extra);await syncAirbnbNow(input.id,airbnbUrl(input.airbnb)||'').catch(()=>null);return json({property:saved})}catch{return json({error:'Could not save this home. Try fewer or smaller photos.'},413)}
 }
 
