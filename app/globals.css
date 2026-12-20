@@ -423,3 +423,5 @@ html[data-season=xmas] .guest-shell::after,html[data-season=xmas] .sp-page::afte
 .weekend-setting.easy .easy-chips{display:flex!important;flex-wrap:wrap;gap:8px;align-items:center}
 .weekend-setting.easy .easy-chips button{width:auto!important;flex:0 0 auto;min-height:40px}
 .weekend-setting.easy .easy-head{display:flex!important}
+/* Date popover title: centred header, never against the edge */
+.date-popover>h3{margin:0 0 12px;padding:18px 16px 14px;text-align:center;font:700 20px/1.25 'Plus Jakarta Sans',sans-serif;color:#263f33;border-bottom:1px solid #eeefe9;letter-spacing:-.3px}
