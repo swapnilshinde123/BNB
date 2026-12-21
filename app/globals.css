@@ -430,3 +430,7 @@ html[data-season=xmas] .guest-shell::before,html[data-season=xmas] .guest-shell:
 html[data-season=xmas] .guest-shell::before,html[data-season=xmas] .sp-page::before{opacity:1;background-size:220px 200px}
 html[data-season=xmas] .guest-shell::after,html[data-season=xmas] .sp-page::after{opacity:.9;background-size:180px 230px}
 html[data-season=xmas] .logo-hat{overflow:visible}
+/* iPhone Safari blurs whatever scrolls under the status bar. A solid element pinned to the very top
+   makes Safari fill that area with one solid colour instead (guest site, phones only). */
+.ios-top-fill{display:none}
+@media(max-width:760px){.ios-top-fill{display:block;position:fixed;top:0;left:0;right:0;height:max(2px,env(safe-area-inset-top));background:#fff;z-index:2147482000;pointer-events:none}}
