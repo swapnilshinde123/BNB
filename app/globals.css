@@ -425,3 +425,8 @@ html[data-season=xmas] .guest-shell::after,html[data-season=xmas] .sp-page::afte
 .weekend-setting.easy .easy-head{display:flex!important}
 /* Date popover title: centred header, never against the edge */
 .date-popover>h3{margin:0 0 12px;padding:18px 16px 14px;text-align:center;font:700 20px/1.25 'Plus Jakarta Sans',sans-serif;color:#263f33;border-bottom:1px solid #eeefe9;letter-spacing:-.3px}
+/* Christmas: snow readable on light pages and above sticky headers (mobile too) */
+html[data-season=xmas] .guest-shell::before,html[data-season=xmas] .guest-shell::after,html[data-season=xmas] .sp-page::before,html[data-season=xmas] .sp-page::after{z-index:900;filter:drop-shadow(0 0 1.5px #5d7f9acc) drop-shadow(0 0 3px #9fb8cc99)}
+html[data-season=xmas] .guest-shell::before,html[data-season=xmas] .sp-page::before{opacity:1;background-size:220px 200px}
+html[data-season=xmas] .guest-shell::after,html[data-season=xmas] .sp-page::after{opacity:.9;background-size:180px 230px}
+html[data-season=xmas] .logo-hat{overflow:visible}
