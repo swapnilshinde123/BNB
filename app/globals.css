@@ -434,3 +434,43 @@ html[data-season=xmas] .logo-hat{overflow:visible}
    makes Safari fill that area with one solid colour instead (guest site, phones only). */
 .ios-top-fill{display:none}
 @media(max-width:760px){.ios-top-fill{display:block;position:fixed;top:0;left:0;right:0;height:max(2px,env(safe-area-inset-top));background:#fff;z-index:2147482000;pointer-events:none}}
+/* Past bookings + favourites: compact cards */
+.past-stays{margin-top:34px}
+.past-stays h2{font-size:22px;letter-spacing:-.4px;margin:0 0 14px;color:#1f2c26}
+.past-list{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.past-card{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:#fff;border:1px solid #e7e8e1;border-radius:22px;padding:12px;cursor:pointer;font:inherit;color:inherit;box-shadow:0 6px 18px -14px #1c2a2340;transition:transform .15s,box-shadow .15s}
+.past-card:hover{transform:translateY(-1px);box-shadow:0 12px 26px -16px #1c2a2360}
+.past-card:focus-visible{outline:2px solid #244c3d;outline-offset:2px}
+.past-card>img,.past-ph{width:96px;height:96px;border-radius:16px;object-fit:cover;flex-shrink:0;background:#eef0ea}
+.past-text{display:grid;gap:3px;min-width:0;flex:1}
+.past-text>b{font-size:17px;color:#1f2c26}
+.past-name{font-size:13px;color:#6a726c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.past-dates{font-size:14px;color:#3d4a43}
+.past-chip{justify-self:start;margin-top:4px;display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px}
+.past-chip.ok{background:#e9f2ec;color:#2b5a43}.past-chip.off{background:#f3eeea;color:#8a5a45}
+.past-go{color:#9aa39c;flex-shrink:0}
+.past-more{display:block;width:100%;margin-top:14px;padding:14px;border-radius:16px;border:0;background:#eef0ea;font:inherit;font-weight:600;color:#263f33;cursor:pointer}
+.gbk-none{padding:30px 20px}
+.past-dialog{position:fixed;z-index:1001;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 40px);overflow:auto;background:#faf9f6;border-radius:24px;padding:16px;box-shadow:0 24px 60px #0003}
+.past-dialog-head{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 12px}
+.past-dialog-head h2{margin:0;font-size:18px}
+.past-close{width:38px;height:38px;border-radius:50%;border:1px solid #e2e5dc;background:#fff;display:grid;place-items:center;cursor:pointer}
+.past-dialog .booking-card{margin:0;box-shadow:none}
+.past-again{width:100%;margin-top:12px;justify-content:center}
+@media(max-width:760px){.past-list{grid-template-columns:1fr}.past-card>img,.past-ph{width:84px;height:84px}
+ .past-dialog{top:auto;bottom:0;transform:translateX(-50%);width:100vw;border-radius:24px 24px 0 0;max-height:88dvh;padding-bottom:max(16px,env(safe-area-inset-bottom))}}
+/* Property page: summary card with rating, guest favourite and reviews */
+.property-kind{margin:2px 0 0;color:#5f6862;font-size:15px}
+.stay-stats{display:grid;grid-template-columns:1fr 1.25fr 1fr;align-items:center;margin:18px 0 6px;padding:16px 8px;border:1px solid #e7e8e1;border-radius:18px;background:#fff;text-decoration:none;color:#1f2c26}
+.stay-stats.two{grid-template-columns:1fr 1fr}.stay-stats.new{grid-template-columns:1fr}
+.stay-stats>span{display:grid;justify-items:center;gap:2px;text-align:center;padding:0 6px}
+.stay-stats>span+span{border-left:1px solid #e4e6df}
+.stay-stats b{font-size:20px;line-height:1.1}
+.stay-stats small{font-size:12.5px;color:#4b554f;font-weight:600}
+.stay-stars{letter-spacing:1px;font-size:11px!important;color:#1f2c26!important}
+.stay-fav{grid-auto-flow:column;align-items:center;gap:6px!important}
+.stay-fav b{font-size:15px;line-height:1.15}.stay-fav svg{color:#b07a2a}
+@media(max-width:760px){
+ .modal-about>.eyebrow,.modal-about>h2,.modal-about>.property-kind,.modal-about>.property-meta{text-align:center;justify-content:center}
+ .modal-about>h2{font-size:26px;line-height:1.2}
+}
