@@ -161,6 +161,14 @@ export async function POST(req:Request){
  }
  const current=await db.prepare("SELECT name,status FROM property_investors WHERE property_id=? AND email=? AND status IN ('active','invited')").bind(propertyId,email).first<{name:string;status:'active'|'invited'}>();
  if(!current)return json({error:'Investor not found.'},404);
+ if(b.action==='investor.resend'){
+  if(current.status!=='invited')return json({error:'This person has already accepted.'},409);
+  const sent=await db.prepare("SELECT COUNT(*) AS n FROM platform_emails WHERE recipient=? AND subject LIKE 'You’re invited to see the accounts%' AND created_at>?").bind(email,now-3600000).first<{n:number}>().catch(()=>null);
+  if(sent&&sent.n>=3)return json({error:'The invitation was sent 3 times in the last hour. Please wait a little.'},429);
+  const home=await homeName(propertyId),row=await db.prepare('SELECT share FROM property_investors WHERE property_id=? AND email=?').bind(propertyId,email).first<{share:number}>();
+  await platformJob(email,platformMessage('You’re invited to see the accounts of '+home,'Hi '+current.name+', you’ve been added as an investor in '+home+' on Gomzo. Sign in with Google using '+email+' and accept to see its income, expenses and your share every month.',{Property:home,'Your share':percent(row?.share||0),'Sign in with':email},'/investor')).run();
+  return json({ok:true});
+ }
  if(b.action==='investor.update'){const name=text(b.name,100);if(name.length<2)return json({error:'Enter the investor’s name.'},400);return await giveShare(propertyId,email,name,b.share,current.status)||json({ok:true})}
  if(b.action==='investor.remove'){await db.prepare("UPDATE property_investors SET status='removed' WHERE property_id=? AND email=?").bind(propertyId,email).run();return json({ok:true})}
  if(b.action==='contribution.save'){
