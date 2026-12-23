@@ -203,3 +203,27 @@
  .an-shell .ac-toolbar{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 }
 .ac-datefield.stay-date-trigger>span{text-align:left!important;justify-content:flex-start}
+
+/* phone sheet: never taller than the visible screen, so its top and close button stay in view (also with the keyboard open) */
+@media(max-width:760px){
+ .host-invite-dialog.ac-dialog{max-height:calc(100svh - 24px)!important;max-height:calc(100dvh - 24px)!important;top:auto!important;bottom:0!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+ .host-invite-dialog.ac-dialog>h2{padding-top:18px}
+}
+/* phone bar: floating above the iPhone home line, with a compact active pill */
+@media(max-width:760px){
+ .an-tabs{left:16px!important;right:16px!important;bottom:calc(18px + env(safe-area-inset-bottom,0px))!important;padding:7px!important;border-radius:30px!important;border:1px solid #e1e6dc!important;background:#ffffffeb!important;box-shadow:0 14px 34px -14px #14221b66!important;grid-template-columns:repeat(5,minmax(0,1fr))!important}
+ .an-tabs button{min-height:52px!important;border-radius:24px!important;background:transparent!important;color:#6a7465}
+ .an-tabs button .an-tab-icon{display:grid;place-items:center;width:58px;height:44px;border-radius:22px;transition:background .18s,color .18s}
+ .an-tabs button[aria-current=page]{background:transparent!important;color:#fff}
+ .an-tabs button[aria-current=page] .an-tab-icon{background:#244c3c}
+ .an-tabs button:active .an-tab-icon{transform:scale(.94)}
+ .an-shell .an-main,.host-layout .admin-page.an-main{padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))!important}
+}
+@media(prefers-reduced-motion:reduce){.an-tabs button .an-tab-icon{transition:none}}
+/* round + button back on every page, sitting just above the bar */
+@media(max-width:760px){
+ .an-fab{display:grid!important;place-items:center;position:fixed;z-index:96;right:20px;bottom:calc(100px + env(safe-area-inset-bottom,0px))!important;width:58px;height:58px;border:0;border-radius:50%;background:#dd643f;color:#fff;box-shadow:0 10px 24px -8px #dd643fcc}
+ .an-shell .ac-add{display:none!important}
+ .an-shell .an-main,.host-layout .admin-page.an-main{padding-bottom:calc(180px + env(safe-area-inset-bottom,0px))!important}
+}
+.ac-datefield.stay-date-trigger .ac-datefield-text{display:block!important;text-align:left!important;margin:0!important}.ac-datefield.stay-date-trigger{justify-content:space-between!important}
