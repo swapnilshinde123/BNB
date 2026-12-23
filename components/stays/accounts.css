@@ -329,3 +329,14 @@
 .ac-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}.ac-chips .outline{min-height:36px;height:36px;padding:0 14px;border-radius:18px;font-size:14px}
 .an-transfer{height:40px;min-height:40px;white-space:nowrap}
 @media(max-width:760px){.an-shell .ac-investor:not(.invited) .ac-actions{grid-column:2/-1;grid-row:auto}.an-shell .ac-row.ac-investor:not(.invited){grid-template-columns:44px minmax(0,1fr)}.an-shell .ac-investor .ac-actions>.an-transfer{flex:0 0 auto}}
+/* transfer: full-width share field, max hint, confirm step */
+.ac-share-input{width:100%;justify-content:center}
+.host-invite-dialog .ac-share-input input{flex:0 1 auto;width:6ch!important;max-width:70%;text-align:center}
+.ac-share-max{display:block;margin-top:6px;text-align:center;color:#5f6b5f;font-size:13px}
+.ac-confirm-line{margin:0;font-size:16px;line-height:1.55;color:#243d2e}
+.ac-split-row strong.ac-down{color:#b3372a}.ac-split-row strong.ac-up{color:#1f6b45}
+.ac-two-buttons{display:grid!important;grid-template-columns:1fr 2fr;gap:10px}.ac-two-buttons>button{width:100%}
+.host-invite-dialog .ac-share-input input{flex:none;max-width:6ch;text-align:right}
+.ac-share-input{gap:2px}
+.ac-share-max{text-align:center!important}
+.ac-two-buttons>button{height:52px;min-height:52px;margin:0!important;box-shadow:none}

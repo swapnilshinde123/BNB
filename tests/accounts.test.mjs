@@ -116,7 +116,7 @@ test('the main host transfers share from one partner to another',async()=>{
  await post('b@example.com',{action:'investor.invite',propertyId:'home-b',email:'t2@example.com',name:'Tee'});
  const move=(by,from,to,share)=>post(by,{action:'share.transfer',propertyId:'home-b',from,to,share});
  assert.equal((await move('t2@example.com','b@example.com','t2@example.com',1000)).status,403);
- assert.equal((await move('b@example.com','b@example.com','t2@example.com',6000)).status,409,'cannot give more than they have');
+ assert.equal((await move('b@example.com','b@example.com','t2@example.com',6000)).status,409,'cannot give more than they have');assert.equal((await move('b@example.com','b@example.com','t2@example.com',10001)).status,400,'never more than 100%');
  assert.equal((await move('b@example.com','b@example.com','t2@example.com',2000)).status,200);
  const v=await get('b@example.com','view=manage');assert.deepEqual(v.investors.map(i=>[i.email,i.share]).sort(),[['b@example.com',3000],['t2@example.com',7000]]);assert.equal(v.homes[0].lead,true);
  await post('b@example.com',{action:'investor.remove',propertyId:'home-b',email:'t2@example.com'});sql.prepare("DELETE FROM property_investors WHERE property_id='home-b'").run();

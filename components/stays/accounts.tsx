@@ -235,21 +235,30 @@ function ImportPanel({data,homeId,run,onClose}:{data:Data;homeId:string;run:(bod
 /** The main host moves part of one partner's share to another partner. */
 function TransferPanel({data,home,from,run,onClose}:{data:Data;home:AccountHome;from:Investor;run:(body:object,done:string)=>Promise<string>;onClose:()=>void}){
  const people=data.investors.filter(i=>i.propertyId===home.id&&i.status==='active');
- const [src,setSrc]=useState(from.email),[dst,setDst]=useState(people.find(p=>p.email!==from.email)?.email||''),[amount,setAmount]=useState(''),[error,setError]=useState(''),[saving,setSaving]=useState(false);
+ const [src,setSrc]=useState(from.email),[dst,setDst]=useState(people.find(p=>p.email!==from.email)?.email||''),[amount,setAmount]=useState(''),[error,setError]=useState(''),[saving,setSaving]=useState(false),[confirm,setConfirm]=useState(false);
  const a=people.find(p=>p.email===src),c=people.find(p=>p.email===dst),max=a?.share||0;
  const bp=Math.round(Number(amount.replace(/[%\s]/g,''))*100),ok=Number.isFinite(bp)&&bp>0&&bp<=max;
  const fmt=(x:number)=>+(x/100).toFixed(2)+'%';
- const save=async()=>{setError('');if(!a||!c||a.email===c.email)return setError('Choose who gives and who gets the share.');if(!ok)return setError(`Enter a share between 0.01% and ${fmt(max)}.`);
-  setSaving(true);const problem=await run({action:'share.transfer',propertyId:home.id,from:a.email,to:c.email,share:bp},fmt(bp)+' moved to '+c.name);setSaving(false);if(problem)setError(problem);else onClose()};
+ const check=()=>{setError('');if(!a||!c||a.email===c.email)return setError('Choose who gives and who gets the share.');if(bp>10000)return setError('A share cannot be more than 100%.');if(!ok)return setError(`Enter a share between 0.01% and ${fmt(max)}.`);setConfirm(true)};
+ const type=(v:string)=>{const clean=v.replace(/[^0-9.]/g,'').replace(/(\..*)\./g,'$1').replace(/(\.\d{2})\d+/,'$1');const n=Number(clean),cap=Math.min(max,10000);setAmount(clean&&Number.isFinite(n)&&n*100>cap?String(+(cap/100).toFixed(2)):clean)};
+ const save=async()=>{if(!a||!c||!ok)return;
+  setSaving(true);const problem=await run({action:'share.transfer',propertyId:home.id,from:a.email,to:c.email,share:bp},fmt(bp)+' moved to '+c.name);setSaving(false);if(problem){setError(problem);setConfirm(false)}else onClose()};
+ if(confirm&&a&&c)return <><Dialog.Close className="host-invite-close" aria-label="Close" disabled={saving}><X size={20}/></Dialog.Close><Dialog.Title>Confirm transfer</Dialog.Title><div className="ac-split">
+  <p className="ac-confirm-line">Move <b>{fmt(bp)}</b> of {home.name} from <b>{a.name}</b> to <b>{c.name}</b>?</p>
+  <div className="ac-split-list">{[a,c].map(p=><div className="ac-split-row" key={p.email}><span className="ac-avatar">{p.name[0]?.toUpperCase()}</span><span className="ac-split-name"><b>{p.name}</b><small>{fmt(p.share)} → {fmt(p.share+(p===a?-bp:bp))}</small></span><strong className={p===a?'ac-down':'ac-up'}>{p===a?'−':'+'}{fmt(bp)}</strong></div>)}</div>
+  <p className="ac-muted">Profit shares for past months change too. You can move it back later.</p>
+  {error&&<p className="error" role="alert">{error}</p>}
+  <div className="ac-buttons ac-two-buttons"><button type="button" className="outline" disabled={saving} onClick={()=>setConfirm(false)}>Back</button><button type="button" className="primary" disabled={saving} onClick={()=>void save()}>{saving?'Moving…':'Yes, transfer'}</button></div>
+ </div></>;
  return <><Dialog.Close className="host-invite-close" aria-label="Close" disabled={saving}><X size={20}/></Dialog.Close><Dialog.Title>Transfer share</Dialog.Title><div className="ac-split">
   <p className="ac-muted">{home.name}. Move part of one partner’s share to another.</p>
   <label>From<FancySelect menuClassName="host-admin-select-menu ac-menu" aria-label="Partner who gives the share" value={src} onChange={e=>{setSrc(e.target.value);setAmount('');if(e.target.value===dst)setDst(people.find(p=>p.email!==e.target.value)?.email||'')}}>{people.filter(p=>p.share>0).map(p=><option key={p.email} value={p.email}>{p.name} · {fmt(p.share)}</option>)}</FancySelect></label>
   <label>To<FancySelect menuClassName="host-admin-select-menu ac-menu" aria-label="Partner who gets the share" value={dst} onChange={e=>setDst(e.target.value)}>{people.filter(p=>p.email!==src).map(p=><option key={p.email} value={p.email}>{p.name} · {fmt(p.share)}</option>)}</FancySelect></label>
-  <div className="ac-field"><span className="ac-field-label">How much share</span><div className="ac-share-input"><input size={1} inputMode="decimal" autoComplete="off" aria-label="Share to move in percent" placeholder="0" value={amount} onChange={e=>setAmount(e.target.value)}/><span aria-hidden="true">%</span></div>
+  <div className="ac-field"><span className="ac-field-label">How much share</span><div className="ac-share-input"><input size={1} inputMode="decimal" autoComplete="off" aria-label="Share to move in percent" placeholder="0" style={{width:Math.max(1,amount.length)+0.6+'ch'}} value={amount} onChange={e=>type(e.target.value)}/><span aria-hidden="true">%</span></div><small className="ac-share-max">Up to {fmt(max)}, all of {a?.name||'their'} share</small>
    <div className="ac-chips">{[25,50,100].map(n=>{const v=Math.floor(max*n/100);return v>0?<button type="button" key={n} className="outline" onClick={()=>setAmount(String(+(v/100).toFixed(2)))}>{n===100?'All '+fmt(max):n+'% of it'}</button>:null})}</div></div>
   {a&&c&&<div className="ac-split-list">{[a,c].map(p=><div className="ac-split-row" key={p.email}><span className="ac-avatar">{p.name[0]?.toUpperCase()}</span><span className="ac-split-name"><b>{p.name}</b><small>Now {fmt(p.share)}</small></span><strong>{fmt(p.share+(ok?(p===a?-bp:bp):0))}</strong></div>)}</div>}
   {error&&<p className="error" role="alert">{error}</p>}
-  <div className="ac-buttons"><button type="button" className="primary" disabled={saving} onClick={()=>void save()}>{saving?'Saving…':'Transfer share'}</button></div>
+  <div className="ac-buttons"><button type="button" className="primary" disabled={saving} onClick={check}>Continue</button></div>
  </div></>
 }
 

@@ -189,7 +189,7 @@ export async function POST(req:Request){
   // Move part of one partner's share to another. Everyone's current share is saved first, so nothing else changes.
   const from=validEmail(b.from),to=validEmail(b.to),amount=b.share;
   if(!from||!to||from===to)return json({error:'Choose two different partners.'},400);
-  if(!Number.isInteger(amount)||amount<1)return json({error:'Enter a share above 0%.'},400);
+  if(!Number.isInteger(amount)||amount<1||amount>FULL_SHARE)return json({error:'Enter a share between 0.01% and 100%.'},400);
   const v=(await partnersOf([propertyId],new Set(await gomzoOwn(propertyId)?[propertyId]:[]))).get(propertyId)!,act=v.people.filter(x=>x.status==='active'),a=act.find(x=>x.email===from),c=act.find(x=>x.email===to);
   if(!a||!c)return json({error:'Partner not found.'},404);
   if(amount>a.share)return json({error:a.name+' has only '+percent(a.share)+' to give.'},409);
