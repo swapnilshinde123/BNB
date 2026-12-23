@@ -227,3 +227,4 @@
  .an-shell .an-main,.host-layout .admin-page.an-main{padding-bottom:calc(180px + env(safe-area-inset-bottom,0px))!important}
 }
 .ac-datefield.stay-date-trigger .ac-datefield-text{display:block!important;text-align:left!important;margin:0!important}.ac-datefield.stay-date-trigger{justify-content:space-between!important}
+.ac-datefield.stay-date-trigger{margin-top:0!important;min-height:48px!important;height:48px;padding:0 14px!important;font-size:15px!important;border-radius:12px!important;background:#fff!important}
