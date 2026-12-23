@@ -204,8 +204,7 @@ function ProfileMenu({name,email,role}:{name:string;email:string;role:string}){
   <div className="an-profile-head"><b>{name||email}</b><small>{email}</small><small>{role==='super_admin'?'Gomzo admin · all properties':role==='investor'?'Investor · your properties':'Host · your properties'}</small></div><DropdownMenu.Separator className="row-menu-sep"/>
   {role!=='investor'&&<DropdownMenu.Item className="row-menu-item" onSelect={()=>{location.href='/host'}}><ArrowLeft size={16}/>Back to Gomzo admin</DropdownMenu.Item>}
   <DropdownMenu.Item className="row-menu-item" onSelect={()=>{window.open('https://www.gomzo.co/','_blank','noopener')}}><ExternalLink size={16}/>View guest website</DropdownMenu.Item>
-  <DropdownMenu.Item className="row-menu-item" onSelect={()=>{window.open('https://wa.me/'+brand.whatsapp+'?text='+encodeURIComponent('Hi Gomzo team, I need help with Analytics.'),'_blank','noopener')}}><MessageCircle size={16}/>WhatsApp Gomzo support</DropdownMenu.Item><DropdownMenu.Separator className="row-menu-sep"/>
-  <DropdownMenu.Item className="row-menu-item danger" onSelect={()=>{location.href='/api/auth/google/logout?return_to=%2Fanalitic'}}><LogOut size={16}/>Sign out</DropdownMenu.Item>
+  <DropdownMenu.Item className="row-menu-item" onSelect={()=>{window.open('https://wa.me/'+brand.whatsapp+'?text='+encodeURIComponent('Hi Gomzo team, I need help with Analytics.'),'_blank','noopener')}}><MessageCircle size={16}/>WhatsApp Gomzo support</DropdownMenu.Item>
  </DropdownMenu.Content></DropdownMenu.Portal></DropdownMenu.Root>
 }
 
