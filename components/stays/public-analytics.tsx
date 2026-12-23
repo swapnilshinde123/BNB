@@ -6,6 +6,9 @@ export function PublicAnalytics({privateHost}:{privateHost:boolean}){
  useEffect(()=>{
   const w=window as any,key='ga-disable-'+analyticsId;
   if(privateHost||navigator.doNotTrack==='1'||w.doNotTrack==='1'){w[key]=true;return}
+  // Analytics only after the visitor accepts in the cookie notice.
+  let consent='';try{consent=localStorage.getItem('gomzo-cookie-consent')||''}catch{}
+  if(consent!=='accepted'){w[key]=true;const again=()=>{try{if(localStorage.getItem('gomzo-cookie-consent')==='accepted')location.reload()}catch{}};window.addEventListener('gomzo-cookie-consent',again);return()=>window.removeEventListener('gomzo-cookie-consent',again)}
   let timer:ReturnType<typeof setTimeout>|undefined,lastPage='',waiting=false,disposed=false;
   const current=()=>analyticsPage(new URL(window.location.href));
   const send=()=>{

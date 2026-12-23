@@ -3,15 +3,15 @@
 .booking-review-close{position:absolute;top:16px;right:16px;width:36px;height:36px;border:1px solid #dce2d7;border-radius:50%;display:grid;place-items:center;background:#fff}
 .booking-review-dialog>.eyebrow{font-size:10px;letter-spacing:1.8px;margin:0 40px 12px 0}
 .booking-review-dialog>h2{font-size:27px;letter-spacing:-.8px;margin:0 30px 10px 0}
-.booking-review-dialog>p{font-size:14px;line-height:1.65;color:#758070}
+.booking-review-dialog>p{font-size:14px;line-height:1.65;color:#6a7465}
 .booking-review-home{display:flex;align-items:center;gap:15px;padding:20px 0;margin:4px 0 0;border-bottom:1px solid #e0e5da}
 .booking-review-home img{width:80px;height:80px;object-fit:cover;border-radius:14px;flex-shrink:0}
 .booking-review-home h3{font-size:17px;line-height:1.45;overflow-wrap:anywhere}
-.booking-review-home p{display:flex;gap:5px;align-items:center;margin-top:5px;font-size:13px;color:#788071}
+.booking-review-home p{display:flex;gap:5px;align-items:center;margin-top:5px;font-size:13px;color:#6b7265}
 .booking-review-dialog dl{display:grid;grid-template-columns:1fr 1fr;gap:20px 15px;margin:22px 0}
-.booking-review-dialog dt{font-size:12px;display:flex;align-items:center;gap:6px;color:#758070;margin-bottom:7px}
+.booking-review-dialog dt{font-size:12px;display:flex;align-items:center;gap:6px;color:#6a7465;margin-bottom:7px}
 .booking-review-dialog dd{margin:0;font-size:15px;font-weight:650;line-height:1.5;overflow-wrap:anywhere}
-.booking-review-dialog dd small{display:block;font-size:12px;font-weight:400;color:#758070;margin-top:3px}
+.booking-review-dialog dd small{display:block;font-size:12px;font-weight:400;color:#6a7465;margin-top:3px}
 .booking-review-total{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:14px;border-top:1px solid #e0e5da;padding-top:18px}.booking-review-total dt{margin:0}.booking-review-total dd{font-size:24px;white-space:nowrap}
 .booking-review-dialog .booking-review-note{font-size:12px;background:#edf1e7;border-radius:12px;padding:12px 14px}
 .booking-review-actions{display:flex;gap:10px;margin-top:20px}.booking-review-actions button{min-height:48px;font-size:13px;justify-content:center;padding:12px 15px}.booking-review-actions .primary{flex:1}
@@ -21,7 +21,7 @@
 .booking-review-pricing h3{font-size:15px;font-weight:650;margin:0 0 12px}
 .booking-review-nights{list-style:none;padding:0;margin:0;max-height:148px;overflow-y:auto;overscroll-behavior:contain}
 .booking-review-nights li{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:7px 0;font-size:13px;line-height:1.5}
-.booking-review-nights small{display:block;font-size:11px;color:#758070;overflow-wrap:anywhere}
+.booking-review-nights small{display:block;font-size:11px;color:#6a7465;overflow-wrap:anywhere}
 .booking-review-nights b{font-size:13px;font-weight:600;white-space:nowrap}
 .booking-review-pricing dl{display:flex;flex-direction:column;gap:12px;margin:14px 0 0;padding-top:14px;border-top:1px solid #e0e5da}
 .booking-review-pricing dl>div{display:flex;justify-content:space-between;align-items:center;gap:14px}

@@ -12,6 +12,6 @@
 .map-card-body{padding:14px 16px 16px;display:grid;gap:4px}
 .map-card-row{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 .map-card-row b{font-size:15px}.map-card-row span{display:inline-flex;align-items:center;gap:3px;font-size:13px;white-space:nowrap}
-.map-card-body p{margin:0;color:#6f7d68;font-size:14px}
+.map-card-body p{margin:0;color:#687561;font-size:14px}
 .map-card-price{color:#1d2b24!important;margin-top:4px!important}
 .leaflet-price.selected span{background:#1d2b24;color:#fff;border-color:#1d2b24;transform:scale(1.06)}

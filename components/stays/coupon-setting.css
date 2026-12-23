@@ -8,7 +8,7 @@
 .coupon-switch i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0003;transition:transform .2s}
 .coupon-switch.on{background:#2f6b45}.coupon-switch.on i{transform:translateX(22px)}
 .coupon-switch:disabled{opacity:.6;cursor:progress}
-.coupon-example{margin:0;font-size:13px;color:#4f5b4c}.coupon-example s{color:#8a9285;margin-right:4px}.coupon-example b{color:#24352c}
+.coupon-example{margin:0;font-size:13px;color:#4f5b4c}.coupon-example s{color:#6b7367;margin-right:4px}.coupon-example b{color:#24352c}
 .coupon-edit{align-self:flex-start;min-height:40px;border-radius:12px;gap:8px;background:#fff}
 .coupon-overlay{position:fixed;inset:0;background:#15281c8c;backdrop-filter:blur(4px);z-index:2147483300}
 .coupon-dialog{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483301;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:#faf9f5;border-radius:22px;padding:24px;box-shadow:0 25px 80px #15281c40;font-family:inherit;color:#24352c}

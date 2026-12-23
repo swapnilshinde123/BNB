@@ -28,7 +28,7 @@
 .sq-search .search-segment:nth-child(2):before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c8694a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15' rx='3'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E")}
 .sq-search .search-segment:nth-child(3):before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c8694a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6'/%3E%3C/svg%3E")}
 .sq-search .search-segment:hover,.sq-search .search-segment[data-state=open]{background:#f7f5ef}
-.sq-search .search-segment b{font-size:13px;color:#1f2b25}.sq-search .search-segment>span{font-size:14px;color:#7b847c}
+.sq-search .search-segment b{font-size:13px;color:#1f2b25}.sq-search .search-segment>span{font-size:14px;color:#6b736c}
 .search-section.sq-search .search-bar .search-button{height:56px;padding:0 24px;border-radius:999px;background:#d7784e;color:#fff;font-size:15px;font-weight:700;gap:10px;flex-direction:row-reverse}
 .search-section.sq-search .search-bar .search-button:hover{background:#c96a41}
 .sq-search .search-button span:after{content:' stays'}
@@ -55,7 +55,7 @@
 /* neighbourhood ribbon under the hero: aligned with the page, softer */
 .guest-shell:has(.sq) .neighbourhood-ribbon{margin:28px 5.5% 0;padding:16px 0;border:1px solid #ebe7dc;border-radius:999px;background:#fbf9f4}
 .guest-shell:has(.sq) .ribbon-group{gap:30px;padding-right:30px}
-.guest-shell:has(.sq) .ribbon-group>span{gap:30px;font-size:20px;color:#6f7d68}
+.guest-shell:has(.sq) .ribbon-group>span{gap:30px;font-size:20px;color:#687561}
 .guest-shell:has(.sq) .ribbon-star{width:18px;height:18px;color:#d7784e}
 /* full-width green band, even on very wide screens */
 .sq{box-shadow:0 0 0 100vmax #e6eee4;clip-path:inset(0 -100vmax)}

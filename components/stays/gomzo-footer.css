@@ -20,7 +20,7 @@ footer.gf .gf-brand{display:block;padding:0;border:0;background:none;cursor:poin
 .gf-brand img{display:block;width:180px;height:auto}
 .gf-story p{margin:18px 0 0;max-width:320px;font-size:15px;line-height:1.7;color:#5d675f}
 .gf-pill{display:inline-flex;align-items:center;gap:7px;margin-top:18px;padding:8px 14px;border-radius:999px;background:#fff;border:1px solid #e6e1d4;font-size:13px;color:#a85d40}
-.gf-label{display:block;font-size:11px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:#8b9289}
+.gf-label{display:block;font-size:11px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:#6c736b}
 .gf-col{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 .gf-col .gf-label{margin-bottom:12px}
 footer.gf .gf-col a,footer.gf .gf-col button{position:relative;display:inline-flex;align-items:center;gap:6px;padding:6px 0;border:0;background:none;font-size:15px;font-weight:500;color:#2f3b34;text-decoration:none;cursor:pointer;transition:color .2s,transform .2s}
@@ -30,7 +30,7 @@ footer.gf .gf-col a:hover,footer.gf .gf-col button:hover{color:#c8694a;transform
 .gf-postcard .gf-label{max-width:160px;line-height:1.6}
 .gf-postcard p{margin:14px 0 0;font-family:'DM Serif Display',Georgia,serif;font-size:26px;line-height:1.15;color:#1f2b25}
 .gf-postcard p em{color:#c8694a}
-.gf-coord{display:block;margin-top:18px;padding-top:12px;border-top:1px solid #eee7d8;font-size:12px;letter-spacing:.6px;color:#8b9289}
+.gf-coord{display:block;margin-top:18px;padding-top:12px;border-top:1px solid #eee7d8;font-size:12px;letter-spacing:.6px;color:#6c736b}
 .gf-stamp{position:absolute;right:18px;top:-14px;display:grid;place-items:center;align-content:center;width:68px;height:68px;border-radius:50%;border:2px dashed #d7784e;background:#fff6ee;color:#c8694a;transform:rotate(12deg)}
 .gf-stamp b{font-size:12px;letter-spacing:1.4px}.gf-stamp small{font-size:9px;letter-spacing:1px}
 .gf-areas{display:flex;align-items:center;gap:22px;padding:22px 4px;border-top:1px solid #e6e1d4}
@@ -38,7 +38,7 @@ footer.gf .gf-col a:hover,footer.gf .gf-col button:hover{color:#c8694a;transform
 .gf-areas a{padding:9px 16px;border-radius:999px;background:#fff;border:1px solid #e6e1d4;font-size:14px;color:#2f3b34;text-decoration:none;transition:background .2s,color .2s,border-color .2s}
 .gf-areas a:hover{background:#1f2b25;border-color:#1f2b25;color:#fff}
 .gf-bottom{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:20px 4px 24px;border-top:1px solid #e6e1d4}
-footer.gf .gf-bottom small{width:auto;margin:0;padding:0;border:0;font-size:13px;color:#8b9289}
+footer.gf .gf-bottom small{width:auto;margin:0;padding:0;border:0;font-size:13px;color:#6c736b}
 .gf-bottom>div{display:flex;align-items:center;gap:14px}
 .gf-bottom a{font-size:13px;color:#5d675f;text-decoration:none}.gf-bottom a:hover{text-decoration:underline}
 footer.gf .gf-contact{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:1px solid #d9d3c4;background:#fff;color:#1f2b25;font-size:14px;font-weight:600;cursor:pointer;transition:border-color .2s,transform .2s}

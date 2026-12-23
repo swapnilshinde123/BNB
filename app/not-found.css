@@ -8,7 +8,7 @@
 .nf-btn:hover{transform:translateY(-2px)}
 .nf-btn.dark{background:#1f2b25;color:#fff;border:0}.nf-btn.line{border:1px solid #cfc8b8;color:#1f2b25;background:#fff}.nf-btn.ghost{border:0;background:none;color:#c8694a;padding-left:6px;text-decoration:underline;text-underline-offset:4px}
 .nf-areas{margin-top:38px;padding-top:24px;border-top:1px solid #e6e1d4}
-.nf-areas>span{display:block;font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#8b9289;margin-bottom:12px}
+.nf-areas>span{display:block;font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#6c736b;margin-bottom:12px}
 .nf-areas>div{display:flex;flex-wrap:wrap;gap:10px}
 .nf-areas a{display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:999px;background:#fff;border:1px solid #e6e1d4;font-size:14px;color:#2f3b34;text-decoration:none;transition:background .2s,color .2s}
 .nf-areas a svg{color:#c8694a}.nf-areas a:hover{background:#1f2b25;color:#fff;border-color:#1f2b25}.nf-areas a:hover svg{color:#f2c08f}

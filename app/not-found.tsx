@@ -3,6 +3,7 @@ import {SeoPage} from '@/components/stays/seo-page';
 import {ContactButton} from '@/components/stays/contact-dialog';
 import {areaPages,areaPath} from '@/lib/seo';
 import './not-found.css';
+export const metadata={title:'Page not found · Gomzo',robots:{index:false,follow:true}};
 export default function NotFound(){
  const areas=Object.entries(areaPages).filter(([,v])=>v.area).slice(0,6);
  return <SeoPage bare title="Page not found" description="This page or home is not available. Return to Gomzo to explore the current collection." path="/404">

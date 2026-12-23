@@ -72,8 +72,8 @@
 .availability-day.join-left>small{overflow:hidden}
 
 /* Days before today are history: greyed out (past bookings can still be opened). */
-.availability-dates .availability-day.past{background:#f1f1ef!important;border-color:#e4e4e0!important;color:#a3a6a2!important;filter:grayscale(1);opacity:.7;box-shadow:none}
-.availability-dates .availability-day.past small,.availability-dates .availability-day.past .stay-who{color:#9a9d99!important}
+.availability-dates .availability-day.past{background:#f1f1ef!important;border-color:#e4e4e0!important;color:#6e726d!important;filter:grayscale(1);opacity:.7;box-shadow:none}
+.availability-dates .availability-day.past small,.availability-dates .availability-day.past .stay-who{color:#6f726d!important}
 .availability-dates .availability-day.past:disabled{cursor:default}
 .availability-dates .availability-day.past:hover{transform:none}
 /* Confirmed Gomzo bookings in Gomzo orange */
