@@ -71,16 +71,10 @@ test('money put in by each investor is recorded by the host and seen only by tha
  assert.equal((await post('b@example.com',{action:'contribution.delete',id})).status,404);
  assert.equal((await post('a@example.com',{action:'contribution.delete',id})).status,200);
 });
-test('access requests go to that property’s host and need approval',async()=>{
- const ask=(email,propertyId='home-b')=>post(email,{action:'request.create',propertyId,message:'I invested 20%'});
- assert.equal((await ask('new@example.com')).status,201);assert.equal((await ask('new@example.com')).status,409);assert.equal((await ask('new@example.com','missing')).status,404);
+test('only the host gives access: investors cannot ask for it',async()=>{
+ assert.equal((await post('new@example.com',{action:'request.create',propertyId:'home-b',message:'I invested 20%'})).status,403);
  assert.equal((await get('new@example.com','view=investor')).homes.length,0);
- assert.ok(sql.prepare("SELECT 1 FROM platform_emails WHERE recipient='b@example.com' AND subject LIKE 'Investor access request%'").get());
- assert.equal((await get('a@example.com','view=manage')).requests.length,0);const [r]=(await get('b@example.com','view=manage')).requests;
- assert.equal((await post('a@example.com',{action:'request.review',id:r.id,approve:true,share:2000})).status,404);
- assert.equal((await post('b@example.com',{action:'request.review',id:r.id,approve:true,share:0})).status,400);
- assert.equal((await post('b@example.com',{action:'request.review',id:r.id,approve:true,share:2000})).status,200);
- assert.deepEqual((await get('new@example.com','view=investor')).homes.map(h=>h.id),['home-b']);assert.equal((await post('b@example.com',{action:'request.review',id:r.id,approve:false})).status,404);
+ assert.ok(!sql.prepare("SELECT 1 FROM platform_emails WHERE subject LIKE 'Investor access request%'").get());
 });
 test('a deleted property disappears for its host and its investors',async()=>{sql.prepare('INSERT INTO property_deletions VALUES(?,?,?)').run('home-b','b@example.com',now);assert.equal((await get('b@example.com','view=manage')).homes.length,0);assert.equal((await get('new@example.com','view=investor')).homes.length,0);assert.equal((await post('b@example.com',entry('home-b'))).status,404)});
 test('month sums, shares and monthly reminders',()=>{

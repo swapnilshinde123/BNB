@@ -75,7 +75,8 @@ export async function POST(req:Request){
   const r=await db.prepare("UPDATE property_investors SET status=?,joined_at=? WHERE property_id=? AND email=? AND status='invited'").bind(status,now,propertyId,me).run();
   return r.meta.changes?json({ok:true}):json({error:'This invitation is no longer available.'},409);
  }
- if(b.action==='request.create'){
+ if(b.action==='request.create')return json({error:'Only the host can invite you. Ask them to send an invitation to '+me+'.'},403);
+ if(false){
   const home=(await allProperties(false)).find(p=>p.id===propertyId);if(!home)return json({error:'Choose a property.'},404);
   if(await db.prepare("SELECT 1 FROM property_investors WHERE property_id=? AND email=? AND status IN ('active','invited')").bind(propertyId,me).first())return json({error:'You already have access or an invitation for this property.'},409);
   const recent=await db.prepare('SELECT COUNT(*) AS n FROM investor_requests WHERE email=? AND created_at>?').bind(me,now-86400000).first<{n:number}>();
