@@ -1,0 +1,79 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync,readdirSync,mkdirSync,writeFileSync} from 'node:fs';
+import {resolve,dirname} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import ts from 'typescript';
+const root=resolve(import.meta.dirname,'..'),out=resolve(root,'.tmp/accounts-tests');mkdirSync(out,{recursive:true});
+const sql=new DatabaseSync(':memory:');for(const f of readdirSync(resolve(root,'drizzle')).filter(f=>f.endsWith('.sql')).sort())sql.exec(readFileSync(resolve(root,'drizzle',f),'utf8'));
+const db={prepare(query){let args=[];return {bind(...values){args=values;return this},async first(){return sql.prepare(query).get(...args)||null},async all(){return {results:sql.prepare(query).all(...args)}},async run(){const r=sql.prepare(query).run(...args);return {meta:{changes:r.changes}}}}},async batch(commands){sql.exec('BEGIN');try{const results=[];for(const c of commands)results.push(await c.run());sql.exec('COMMIT');return results}catch(e){sql.exec('ROLLBACK');throw e}}};
+const state={email:null};globalThis.__accounts={state,db};
+const mock=resolve(out,'server.mjs');writeFileSync(mock,`const g=globalThis.__accounts;export const config=()=>({ADMIN_EMAIL:'owner@example.com'});export const identity=async()=>g.state.email?{email:g.state.email,userId:g.state.email,displayName:'Person'}:null;export const database=()=>g.db;export const json=(data,status=200)=>Response.json(data,{status});`);
+const built=new Map();
+function compile(file){file=resolve(root,file);if(built.has(file))return built.get(file);const target=resolve(out,file.slice(root.length+1).replaceAll('/','_')+'.mjs');built.set(file,target);let code=ts.transpileModule(readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.ES2022,target:ts.ScriptTarget.ES2022}}).outputText;code=code.replace(/from\s+(['"])([^'"]+)\1/g,(all,q,spec)=>{let d;if(['@/lib/server','./server','../server'].includes(spec))d=mock;else if(spec.startsWith('@/'))d=compile(spec.slice(2)+'.ts');else if(spec.startsWith('.'))d=compile(resolve(dirname(file),spec+'.ts'));else return all;return 'from '+JSON.stringify(pathToFileURL(d).href)});writeFileSync(target,code);return target}
+const load=async file=>import(pathToFileURL(compile(file)).href);
+const api=await load('app/api/accounts/route.ts'),tenancy=await load('lib/tenancy.ts'),accounts=await load('lib/accounts.ts'),math=await load('lib/account-math.ts');
+const post=async(email,body,origin='https://host.test')=>{state.email=email;const r=await api.POST(new Request('https://host.test/api/accounts',{method:'POST',headers:{origin,'Content-Type':'application/json'},body:JSON.stringify(body)}));return {status:r.status,...await r.json()}};
+const get=async(email,query)=>{state.email=email;const r=await api.GET(new Request('https://host.test/api/accounts?'+query));return {status:r.status,...(r.headers.get('content-type')?.includes('json')?await r.json():{type:r.headers.get('content-type')})}};
+await accounts.ensureAccounts();
+const now=Date.now();
+for(const c of ['a','b']){sql.prepare('INSERT INTO host_companies VALUES(?,?,?,?)').run(c,'Company '+c,c,now);sql.prepare('INSERT INTO host_members(email,company_id,active,joined_at) VALUES(?,?,1,?)').run(c+'@example.com',c,now);
+ sql.prepare("INSERT INTO properties(id,name,area,address,type,guests,beds,baths,price,rating,reviews,tag,category,image,lat,lng,description,amenities_json,photos_json,cleaning_fee,active,created_at,updated_at) VALUES(?,?,'Baner','Private','2 BHK',4,2,2,3500,'New',0,'','Design-led','https://example.com/a.jpg','18.5','73.7','','[]','[]',0,1,'now','now')").run('home-'+c,'Home '+c);
+ sql.prepare("INSERT INTO property_governance(property_id,company_id,status,requested_active,submitted_at) VALUES(?,?,'approved',1,?)").run('home-'+c,c,now)}
+const entry=(propertyId,extra={})=>({action:'entry.save',entries:[{propertyId,kind:'expense',category:'Electricity',amount:150050,date:'2026-12-05',note:'',repeat:false,...extra}]});
+const PNG='data:image/png;base64,iVBORw0KGgo=';
+
+test('hosts manage only their own properties and the super admin sees all',async()=>{
+ assert.equal((await post(null,entry('home-a'))).status,401);
+ assert.equal((await post('stranger@example.com',entry('home-a'))).status,403);
+ assert.equal((await post('a@example.com',entry('home-a'),'https://evil.test')).status,403);
+ assert.equal((await post('a@example.com',entry('home-a',{bill:PNG}))).status,201);
+ assert.equal((await post('a@example.com',entry('home-b'))).status,404);
+ assert.equal((await post('b@example.com',entry('home-b',{kind:'income',category:'Airbnb',amount:900000}))).status,201);
+ const a=await get('a@example.com','view=manage');assert.deepEqual(a.homes.map(h=>h.id),['home-a']);assert.equal(a.entries.length,1);assert.equal(a.entries[0].amount,150050);
+ const id=a.entries[0].id;
+ assert.equal((await post('b@example.com',{action:'entry.delete',id})).status,404);
+ assert.equal((await post('b@example.com',{...entry('home-b'),entries:[{...entry('home-b').entries[0],id}]})).status,404,'cannot move another host’s entry into my home');
+ for(const body of [{action:'settings.save',propertyId:'home-a',invested:1,budget:1},{action:'investor.invite',propertyId:'home-a',email:'x@example.com',name:'Xx',share:100},{action:'payout.save',propertyId:'home-a',email:'x@example.com',amount:1,date:'2026-12-01'}])assert.equal((await post('b@example.com',body)).status,404);
+ assert.equal((await get('b@example.com','bill='+id)).status,404);assert.equal((await get('a@example.com','bill='+id)).type,'image/png');
+ const all=await get('owner@example.com','view=manage');assert.equal(all.role,'super_admin');assert.ok(['home-a','home-b'].every(h=>all.homes.some(x=>x.id===h)));assert.equal(all.entries.length,2);
+ assert.equal((await get('stranger@example.com','view=manage')).status,403);
+});
+test('entries reject bad input',async()=>{for(const bad of [{amount:0},{amount:1.5},{amount:'5'},{date:'2026-02-31'},{kind:'gift'},{category:''},{bill:'data:text/html;base64,AAAA'}])assert.equal((await post('a@example.com',entry('home-a',bad))).status,400)});
+test('investors are invited by email, accept, and read only their own property',async()=>{
+ const invite=(email,share,name='Raj Patil')=>post('a@example.com',{action:'investor.invite',propertyId:'home-a',email,name,share});
+ assert.equal((await invite('Raj@Example.com',6000)).status,201);assert.ok(sql.prepare("SELECT 1 FROM platform_emails WHERE recipient='raj@example.com'").get());
+ assert.equal((await invite('meena@example.com',5000,'Meena')).status,409);assert.equal((await invite('meena@example.com',4000,'Meena')).status,201);
+ let raj=await get('raj@example.com','view=investor');assert.equal(raj.homes.length,0);assert.equal(raj.entries.length,0);assert.equal(raj.invites.length,1);
+ assert.equal((await post('stranger@example.com',{action:'invite.answer',propertyId:'home-a',accept:true})).status,409);
+ assert.equal((await post('raj@example.com',{action:'invite.answer',propertyId:'home-a',accept:true})).status,200);
+ raj=await get('raj@example.com','view=investor');assert.deepEqual(raj.homes.map(h=>[h.id,h.share]),[['home-a',6000]]);assert.equal(raj.entries.length,1);assert.deepEqual(raj.investors,[]);
+ assert.equal((await get('raj@example.com','view=manage')).status,403);assert.equal((await post('raj@example.com',entry('home-a'))).status,403);
+ assert.equal((await get('raj@example.com','bill='+raj.entries[0].id)).type,'image/png');
+ await post('meena@example.com',{action:'invite.answer',propertyId:'home-a',accept:true});
+ assert.equal((await post('a@example.com',{action:'payout.save',propertyId:'home-a',email:'meena@example.com',amount:500,date:'2026-12-10',note:'UPI'})).status,201);
+ assert.equal((await get('raj@example.com','view=investor')).payouts.length,0);assert.equal((await get('meena@example.com','view=investor')).payouts.length,1);
+ assert.equal((await post('a@example.com',{action:'investor.update',propertyId:'home-a',email:'raj@example.com',name:'Raj',share:7000})).status,409);
+ assert.equal((await post('a@example.com',{action:'investor.remove',propertyId:'home-a',email:'raj@example.com'})).status,200);
+ assert.equal((await get('raj@example.com','view=investor')).homes.length,0);assert.equal((await get('raj@example.com','bill='+raj.entries[0].id)).status,404);
+});
+test('access requests go to that property’s host and need approval',async()=>{
+ const ask=(email,propertyId='home-b')=>post(email,{action:'request.create',propertyId,message:'I invested 20%'});
+ assert.equal((await ask('new@example.com')).status,201);assert.equal((await ask('new@example.com')).status,409);assert.equal((await ask('new@example.com','missing')).status,404);
+ assert.equal((await get('new@example.com','view=investor')).homes.length,0);
+ assert.ok(sql.prepare("SELECT 1 FROM platform_emails WHERE recipient='b@example.com' AND subject LIKE 'Investor access request%'").get());
+ assert.equal((await get('a@example.com','view=manage')).requests.length,0);const [r]=(await get('b@example.com','view=manage')).requests;
+ assert.equal((await post('a@example.com',{action:'request.review',id:r.id,approve:true,share:2000})).status,404);
+ assert.equal((await post('b@example.com',{action:'request.review',id:r.id,approve:true,share:0})).status,400);
+ assert.equal((await post('b@example.com',{action:'request.review',id:r.id,approve:true,share:2000})).status,200);
+ assert.deepEqual((await get('new@example.com','view=investor')).homes.map(h=>h.id),['home-b']);assert.equal((await post('b@example.com',{action:'request.review',id:r.id,approve:false})).status,404);
+});
+test('a deleted property disappears for its host and its investors',async()=>{sql.prepare('INSERT INTO property_deletions VALUES(?,?,?)').run('home-b','b@example.com',now);assert.equal((await get('b@example.com','view=manage')).homes.length,0);assert.equal((await get('new@example.com','view=investor')).homes.length,0);assert.equal((await post('b@example.com',entry('home-b'))).status,404)});
+test('month sums, shares and monthly reminders',()=>{
+ const e=(o)=>({id:'1',propertyId:'p',kind:'expense',category:'Rent',amount:100,date:'2026-10-31',note:'',repeat:false,repeatDay:31,hasBill:false,...o});
+ const r=math.report([e({}),e({kind:'income',amount:1000,date:'2026-12-01'}),e({amount:50,date:'2025-01-01'})],'12','2026-12-23');assert.equal(r.rows.length,12);assert.equal(r.net,900);assert.equal(r.rows.at(-1).net,1000);
+ assert.equal(math.monthsIn('fy',[],'2027-02-10')[0],'2026-04');assert.equal(math.monthsIn('fy',[],'2026-04-01').length,1);assert.equal(math.shareOf(900,3333),300);
+ assert.deepEqual(math.dueEntries([e({repeat:true})],'2026-12-31').map(x=>x.date),['2026-11-30','2026-12-31']);
+ assert.equal(math.dueEntries([e({repeat:true}),e({date:'2026-11-30'})],'2026-12-31').length,0);
+});

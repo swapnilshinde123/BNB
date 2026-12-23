@@ -11,3 +11,16 @@
 @media(max-width:480px){.account-content{padding:46px 22px 20px}.account-banner{padding-left:22px}.account-avatar{left:22px}.account-name{font-size:26px}.account-links>button{padding:14px 11px;gap:10px}.account-links small{font-size:11px}.account-footer{gap:8px}.account-footer>span{font-size:10px}}
 
 .account-links>button.account-switch{border-color:#d8c4b4;background:#fbf6f1}.account-links>button.account-switch .account-link-icon{background:#f6e6da;color:#a0583b}.account-links>button.account-switch:hover{background:#f6ece3;border-color:#c79b7e}.account-links>button:disabled{opacity:.7;cursor:progress}.account-switch-error{margin:10px 0 0;font-size:12.5px;color:#a33b2b}
+
+/* WhatsApp support row, same as the other profile rows */
+.account-links>a.account-support{width:100%;display:flex;align-items:center;gap:13px;padding:16px 14px;border:1px solid #e1e6da;background:#fff;border-radius:15px;text-align:left;color:#294334;cursor:pointer;font:inherit;transition:background .18s,border-color .18s}
+.account-links>a.account-support:hover{background:#f2f5ed;border-color:#a7b69c}
+.account-links>a.account-support>span:nth-child(2){flex:1;min-width:0}
+.account-links>a.account-support>svg{flex-shrink:0}
+.account-links>a.account-support:focus-visible{outline:2px solid #b17b50;outline-offset:3px}
+.account-links>a.account-support{padding:14px 11px;gap:10px}
+.account-links>a.account-support.account-switch{border-color:#d8c4b4;background:#fbf6f1}
+.account-links>a.account-support.account-switch .account-link-icon{background:#f6e6da;color:#a0583b}
+.account-links>a.account-support.account-switch:hover{background:#f6ece3;border-color:#c79b7e}
+.account-links>a.account-support:disabled{opacity:.7;cursor:progress}
+.account-links>a.account-support{text-decoration:none;box-sizing:border-box}

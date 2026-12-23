@@ -26,7 +26,7 @@ export function junkPathRedirect(path:string){
 }
 export function isPrivateSurface(host:string,path:string,query=''){
  const first=path.split('/')[1];
- return host.startsWith('admin.')||host.includes('stays-admin.')||host.endsWith('.workers.dev')||['api','admin','host','account','checkout','payment','payments','booking','confirmation','s','login','join','my-bookings','saved','saved-homes','tv','tv-app','tvscreen'].includes(first)||['section','property','resume','search','checkIn','checkOut','guests','sort','category'].some(key=>new URLSearchParams(query).has(key));
+ return host.startsWith('admin.')||host.includes('stays-admin.')||host.endsWith('.workers.dev')||['api','admin','host','account','checkout','payment','payments','booking','confirmation','s','login','join','investor','analitic','analytics','my-bookings','saved','saved-homes','tv','tv-app','tvscreen'].includes(first)||['section','property','resume','search','checkIn','checkOut','guests','sort','category'].some(key=>new URLSearchParams(query).has(key));
 }
 
 export function homepageSchema(){const base=brandSchema();return {'@context':base['@context'],'@graph':[...base['@graph'],{'@type':'WebPage','@id':origin+'/#webpage',url:origin+'/',name:homeTitle,description:homeDescription,inLanguage:brand.language,isPartOf:{'@id':origin+'/#website'},about:{'@id':origin+'/#organization'},author:{'@id':origin+'/#organization'},dateModified:homepageReviewedDate},{'@type':'FAQPage','@id':origin+'/#faq',isPartOf:{'@id':origin+'/#webpage'},mainEntity:homepageFaqs.map(item=>({'@type':'Question',name:item.question,acceptedAnswer:{'@type':'Answer',text:item.answer}}))}]}}
