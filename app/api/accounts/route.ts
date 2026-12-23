@@ -20,8 +20,25 @@ async function investorShare(email:string,propertyId:string){
 }
 // A home with no host company is run by Gomzo itself.
 async function gomzoOwn(id:string){const db=database();return !await db.prepare('SELECT 1 FROM property_governance WHERE property_id=?').bind(id).first()&&!await db.prepare('SELECT 1 FROM property_deletions WHERE property_id=?').bind(id).first()&&(await allProperties(true)).some(p=>p.id===id)}
-// Everyone with host access to a property: its company's team and the partners added to that one property.
-async function hostsOf(id:string){const db=database();const [team,partners]=await Promise.all([db.prepare('SELECT m.email FROM host_members m JOIN property_governance g ON g.company_id=m.company_id WHERE g.property_id=? AND m.active=1').bind(id).all<{email:string}>(),db.prepare('SELECT email FROM property_hosts WHERE property_id=? AND active=1').bind(id).all<{email:string}>()]);return {team:new Set(team.results.map(r=>r.email.toLowerCase())),partners:new Set(partners.results.map(r=>r.email.toLowerCase()))}}
+// Everyone with host access to a property: Gomzo itself for its own homes, the company's team, and partners added to that home.
+async function hostsOf(id:string){const db=database();const [team,partners]=await Promise.all([db.prepare('SELECT m.email FROM host_members m JOIN property_governance g ON g.company_id=m.company_id WHERE g.property_id=? AND m.active=1').bind(id).all<{email:string}>(),db.prepare('SELECT email FROM property_hosts WHERE property_id=? AND active=1').bind(id).all<{email:string}>()]);const t=new Set(team.results.map(r=>r.email.toLowerCase()));const admin=(config().ADMIN_EMAIL||'').toLowerCase();if(admin&&await gomzoOwn(id))t.add(admin);return {team:t,partners:new Set(partners.results.map(r=>r.email.toLowerCase()))}}
+/** The partners of each property with their share. Until anyone sets a share by hand, the active partners split 100% equally
+ *  (a Gomzo home with no partners is 100% Gomzo). */
+async function partnersOf(ids:string[],own:Set<string>){
+ const db=database(),list=JSON.stringify(ids),admin=(config().ADMIN_EMAIL||'').toLowerCase();
+ const [inv,team,partners]=await Promise.all([
+  db.prepare("SELECT property_id,email,name,share,status,joined_at FROM property_investors WHERE status IN ('active','invited') AND property_id "+inList+' ORDER BY created_at').bind(list).all<any>(),
+  db.prepare('SELECT g.property_id,m.email,hp.name,m.joined_at FROM property_governance g JOIN host_members m ON m.company_id=g.company_id AND m.active=1 LEFT JOIN host_profiles hp ON hp.email=m.email WHERE g.property_id '+inList+' ORDER BY m.joined_at').bind(list).all<any>(),
+  db.prepare('SELECT h.property_id,h.email,hp.name,h.added_at AS joined_at FROM property_hosts h LEFT JOIN host_profiles hp ON hp.email=h.email WHERE h.active=1 AND h.property_id '+inList+' ORDER BY h.added_at').bind(list).all<any>()]);
+ const out=new Map<string,Map<string,any>>(ids.map(id=>[id,new Map()]));
+ const put=(r:any,kind:string)=>{const m=out.get(r.property_id);if(!m)return;const e=String(r.email).toLowerCase();if(!m.has(e))m.set(e,{property_id:r.property_id,email:e,name:r.name||e.split('@')[0],share:0,status:'active',joined_at:r.joined_at??null,kind})};
+ for(const id of ids)if(own.has(id)&&admin)put({property_id:id,email:admin,name:'Gomzo'},'team');
+ for(const r of team.results)put(r,'team');for(const r of partners.results)put(r,'partner');
+ for(const r of inv.results){const m=out.get(r.property_id);if(!m)continue;const e=String(r.email).toLowerCase(),old=m.get(e);m.set(e,{...(old||{}),property_id:r.property_id,email:e,name:old?.kind==='team'&&e===admin?'Gomzo':r.name,share:r.share,status:r.status,joined_at:r.joined_at??old?.joined_at??null,kind:old?.kind||'investor'})}
+ const res=new Map<string,{people:any[];custom:boolean}>();
+ for(const [id,m] of out){const people=[...m.values()],custom=people.some(x=>x.share>0);if(!custom){const act=people.filter(x=>x.status==='active');act.forEach((x,i)=>{x.share=Math.floor(10000/act.length)+(i<10000%act.length?1:0)})}res.set(id,{people,custom})}
+ return res;
+}
 async function homeName(id:string){return (await allProperties(true)).find(p=>p.id===id)?.name||'your property'}
 
 export async function GET(req:Request){
@@ -50,17 +67,11 @@ export async function GET(req:Request){
   manage?db.prepare("SELECT id,property_id,email,name,message,created_at FROM investor_requests WHERE status='pending' AND property_id "+inList+' ORDER BY created_at').bind(ids).all<any>():db.prepare("SELECT id,property_id,email,name,message,created_at FROM investor_requests WHERE status='pending' AND email=? ORDER BY created_at").bind(email).all<any>(),
   manage?db.prepare('SELECT id,property_id,email,amount,paid_on,note FROM investor_contributions WHERE property_id '+inList+' ORDER BY paid_on DESC').bind(ids).all<any>():db.prepare('SELECT id,property_id,email,amount,paid_on,note FROM investor_contributions WHERE email=? AND property_id '+inList+' ORDER BY paid_on DESC').bind(email,ids).all<any>()
  ]);
- // Partners of a property are all of its hosts plus anyone given a share; hosts without a share show 0%.
- const people=new Map<string,any>();
- for(const i of investors.results)people.set(i.property_id+'|'+i.email,{...i,kind:'investor'});
- if(manage){
-  const [team,partners]=await Promise.all([
-   db.prepare('SELECT g.property_id,m.email,hp.name,m.joined_at FROM property_governance g JOIN host_members m ON m.company_id=g.company_id AND m.active=1 LEFT JOIN host_profiles hp ON hp.email=m.email WHERE g.property_id '+inList).bind(ids).all<any>(),
-   db.prepare('SELECT h.property_id,h.email,hp.name,h.added_at AS joined_at FROM property_hosts h LEFT JOIN host_profiles hp ON hp.email=h.email WHERE h.active=1 AND h.property_id '+inList).bind(ids).all<any>()]);
-  for(const [kind,rows] of [['team',team.results],['partner',partners.results]] as const)for(const r of rows){const k=r.property_id+'|'+String(r.email).toLowerCase(),old=people.get(k);people.set(k,old?{...old,kind}:{property_id:r.property_id,email:String(r.email).toLowerCase(),name:r.name||String(r.email).split('@')[0],share:0,status:'active',joined_at:r.joined_at,kind})}
- }
+ const people=new Map<string,any>(),auto=new Set<string>();
+ if(manage){for(const [id,v] of await partnersOf(homes.map(h=>h.id),new Set(homes.filter(h=>!(h as any).companyId).map(h=>h.id)))){if(!v.custom)auto.add(id);for(const x of v.people)people.set(id+'|'+x.email,x)}}
+ else for(const i of investors.results)people.set(i.property_id+'|'+i.email,{...i,kind:'investor'});
  const set=new Map(settings.results.map(s=>[s.property_id,s]));
- const shape=(p:(typeof all)[number]):AccountHome=>({id:p.id,name:p.name,area:p.area,image:photoUrl(p,0,900),type:p.type||'',company:(p as any).companyName||'Gomzo',invested:set.get(p.id)?.invested||0,budget:manage?set.get(p.id)?.budget||0:0,...(manage?{canManage:manageable(p),canEdit:manageable(p)||members.has(p.id)}:{share:shares.get(p.id)})});
+ const shape=(p:(typeof all)[number]):AccountHome=>({id:p.id,name:p.name,area:p.area,image:photoUrl(p,0,900),type:p.type||'',company:(p as any).companyName||'Gomzo',invested:set.get(p.id)?.invested||0,budget:manage?set.get(p.id)?.budget||0:0,...(manage?{equalShares:auto.has(p.id),canManage:manageable(p),canEdit:manageable(p)||members.has(p.id)}:{share:shares.get(p.id)})});
  const label=(id:string)=>{const p=all.find(x=>x.id===id);return p?{id,name:p.name,area:p.area,image:photoUrl(p,0,900)}:null};
  return json({
   role:access.role==='guest'?'investor':access.role,user:{name:user.displayName,email},homes:homes.map(shape),
@@ -176,10 +187,12 @@ export async function POST(req:Request){
   const name=text(b.name,100);if(name.length<2)return json({error:'Enter the partner’s name.'},400);
   const hosts=await hostsOf(propertyId),admin=(config().ADMIN_EMAIL||'').toLowerCase();
   if(await db.prepare("SELECT 1 FROM property_investors WHERE property_id=? AND email=? AND status='active'").bind(propertyId,email).first())return json({error:'This person is already a partner in this property.'},409);
-  const done=await giveShare(propertyId,email,name,b.share,'active');if(done)return done;
+  const blank=b.share===undefined||b.share===null||b.share===0;
+  if(blank)await db.prepare("INSERT INTO property_investors(property_id,email,name,share,status,invited_by,created_at,joined_at) VALUES(?,?,?,0,'active',?,?,?) ON CONFLICT(property_id,email) DO UPDATE SET name=excluded.name,share=0,status='active'").bind(propertyId,email,name,access.email,now,now).run();
+  else{const done=await setShare(propertyId,email,name,b.share,'active');if(done)return done}
   if(email!==admin&&!hosts.team.has(email))await db.prepare('INSERT INTO property_hosts(property_id,email,active,added_at,added_by) VALUES(?,?,1,?,?) ON CONFLICT(property_id,email) DO UPDATE SET active=1,added_at=excluded.added_at,added_by=excluded.added_by').bind(propertyId,email,now,access.email).run();
   const home=await homeName(propertyId);
-  await platformJob(email,platformMessage('You’re now a partner in '+home+' on Gomzo','Hi '+name+', you’ve been added as a partner and host of '+home+' on Gomzo. Sign in with Google using '+email+' at admin.gomzo.co to manage the home, its bookings and its accounts.',{Property:home,'Your share':percent(b.share),'Sign in with':email},'/analitic')).run();
+  await platformJob(email,platformMessage('You’re now a partner in '+home+' on Gomzo','Hi '+name+', you’ve been added as a partner and host of '+home+' on Gomzo. Sign in with Google using '+email+' at admin.gomzo.co to manage the home, its bookings and its accounts.',{Property:home,...(blank?{}:{'Your share':percent(b.share)}),'Sign in with':email},'/analitic')).run();
   return json({ok:true},201);
  }
  const hosts=await hostsOf(propertyId),isHost=hosts.team.has(email)||hosts.partners.has(email);
@@ -194,7 +207,7 @@ export async function POST(req:Request){
   await platformJob(email,platformMessage('You’re invited to see the accounts of '+home,'Hi '+current.name+', you’ve been added as an investor in '+home+' on Gomzo. Sign in with Google using '+email+' and accept to see its income, expenses and your share every month.',{Property:home,'Your share':percent(row?.share||0),'Sign in with':email},'/investor')).run();
   return json({ok:true});
  }
- if(b.action==='investor.update'){const name=text(b.name,100);if(name.length<2)return json({error:'Enter the partner’s name.'},400);return await giveShare(propertyId,email,name,b.share,current.status)||json({ok:true})}
+ if(b.action==='investor.update'){const name=text(b.name,100);if(name.length<2)return json({error:'Enter the partner’s name.'},400);return await setShare(propertyId,email,name,b.share,current.status)||json({ok:true})}
  if(b.action==='investor.remove'){
   if(email===access.email)return json({error:'You cannot remove yourself. Ask another host of this property.'},409);
   if(hosts.team.has(email))return json({error:'This host belongs to the host company and is managed by Gomzo. You can change their share.'},409);
@@ -211,6 +224,17 @@ export async function POST(req:Request){
  return json({error:'Unknown action.'},400);
 
  // Adds or changes one share. The total check runs inside the same statement, so two hosts saving together cannot pass 100%.
+ // Sets one partner's share. While the home still splits equally, the others share what is left equally.
+ async function setShare(home:string,who:string,name:string,share:unknown,status:'active'|'invited'){
+  const v=(await partnersOf([home],new Set(await gomzoOwn(home)?[home]:[]))).get(home)!;
+  if(v.custom)return giveShare(home,who,name,share,status);
+  if(!Number.isInteger(share)||(share as number)<1||(share as number)>FULL_SHARE)return json({error:'Enter a share between 0.01% and 100%.'},400);
+  const others=v.people.filter(x=>x.status==='active'&&x.email!==who),left=FULL_SHARE-(share as number);
+  if(!others.length&&left>0&&v.people.every(x=>x.email===who))return giveShare(home,who,name,share,status);
+  const up=(e:string,n:string,sh:number,st:string)=>db.prepare("INSERT INTO property_investors(property_id,email,name,share,status,invited_by,created_at,joined_at) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(property_id,email) DO UPDATE SET name=excluded.name,share=excluded.share,status=excluded.status").bind(home,e,n,sh,st,access.email,now,st==='active'?now:null);
+  await db.batch([up(who,name,share as number,status),...others.map((x,i)=>up(x.email,x.name,Math.floor(left/others.length)+(i<left%others.length?1:0),'active'))]);
+  return null;
+ }
  async function giveShare(home:string,who:string,name:string,share:unknown,status:'active'|'invited'){
   if(!Number.isInteger(share)||(share as number)<1||(share as number)>FULL_SHARE)return json({error:'Enter a share between 0.01% and 100%.'},400);
   const r=await db.prepare("INSERT INTO property_investors(property_id,email,name,share,status,invited_by,created_at,joined_at) SELECT ?,?,?,?,?,?,?,? WHERE (SELECT COALESCE(SUM(share),0) FROM property_investors WHERE property_id=? AND email<>? AND status IN ('active','invited'))+?<=10000 ON CONFLICT(property_id,email) DO UPDATE SET name=excluded.name,share=excluded.share,status=excluded.status,joined_at=COALESCE(property_investors.joined_at,excluded.joined_at)").bind(home,who,name,share,status,access.email,now,status==='active'?now:null,home,who,share).run();

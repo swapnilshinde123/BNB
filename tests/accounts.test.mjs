@@ -42,24 +42,34 @@ test('hosts manage only their own properties and the super admin sees all',async
  assert.ok(all.homes.every(h=>!h.canEdit&&!h.canManage));for(const body of [entry('home-a'),{action:'investor.invite',propertyId:'home-a',email:'q@example.com',name:'Qq',share:100},{action:'settings.save',propertyId:'home-a',invested:1,budget:1}])assert.equal((await post('owner@example.com',body)).status,404,'super admin only views a host’s home');
  sql.prepare("INSERT INTO properties(id,name,area,address,type,guests,beds,baths,price,rating,reviews,tag,category,image,lat,lng,description,amenities_json,photos_json,cleaning_fee,active,created_at,updated_at) VALUES('home-g','Gomzo home','Baner','Private','2 BHK',4,2,2,3500,'New',0,'','Design-led','https://example.com/a.jpg','18.5','73.7','','[]','[]',0,1,'now','now')").run();
  const g=(await get('owner@example.com','view=manage')).homes.find(h=>h.id==='home-g');assert.ok(g&&g.canManage,'Gomzo’s own home is managed by the super admin');
+ assert.deepEqual((await get('owner@example.com','view=manage')).investors.filter(i=>i.propertyId==='home-g').map(i=>[i.name,i.share]),[['Gomzo',10000]],'a Gomzo home is 100% Gomzo');
  assert.equal((await post('owner@example.com',{action:'investor.invite',propertyId:'home-g',email:'pal@example.com',name:'Pal',share:2500})).status,201);
  assert.equal((await post('pal@example.com',entry('home-g'))).status,201,'partner of a Gomzo home has host access');
+ assert.deepEqual((await get('owner@example.com','view=manage')).investors.filter(i=>i.propertyId==='home-g').map(i=>[i.name,i.share]),[['Gomzo',7500],['Pal',2500]]);
  sql.prepare("INSERT INTO property_deletions VALUES('home-g','owner@example.com',?)").run(now);
 });
 test('entries reject bad input',async()=>{for(const bad of [{amount:0},{amount:1.5},{amount:'5'},{date:'2026-02-31'},{kind:'gift'},{category:''},{bill:'data:text/html;base64,AAAA'}])assert.equal((await post('a@example.com',entry('home-a',bad))).status,400)});
+test('hosts split a home equally until someone changes a share',async()=>{
+ let b=await get('b@example.com','view=manage');assert.deepEqual(b.investors.map(i=>[i.email,i.share]),[['b@example.com',10000]]);assert.equal(b.homes[0].equalShares,true);
+ assert.equal((await post('b@example.com',{action:'investor.invite',propertyId:'home-b',email:'b2@example.com',name:'Bee Two'})).status,201);
+ b=await get('b@example.com','view=manage');assert.deepEqual(b.investors.map(i=>[i.email,i.share]).sort(),[['b2@example.com',5000],['b@example.com',5000]]);
+ assert.equal((await post('b2@example.com',{action:'investor.update',propertyId:'home-b',email:'b2@example.com',name:'Bee Two',share:3000})).status,200);
+ b=await get('b@example.com','view=manage');assert.deepEqual(b.investors.map(i=>[i.email,i.share]).sort(),[['b2@example.com',3000],['b@example.com',7000]]);assert.equal(b.homes[0].equalShares,false);
+ await post('b@example.com',{action:'investor.remove',propertyId:'home-b',email:'b2@example.com'});sql.prepare("DELETE FROM property_investors WHERE property_id='home-b'").run();
+});
 test('a host adds partners who get full host access to that property',async()=>{
  const add=(by,email,share,name='Raj Patil')=>post(by,{action:'investor.invite',propertyId:'home-a',email,name,share});
  assert.equal((await add('a@example.com','Raj@Example.com',6000)).status,201);assert.ok(sql.prepare("SELECT 1 FROM platform_emails WHERE recipient='raj@example.com' AND subject LIKE '%partner%'").get());
- assert.equal((await add('a@example.com','meena@example.com',5000,'Meena')).status,409,'shares stay within 100%');assert.equal((await add('a@example.com','meena@example.com',4000,'Meena')).status,201);
+ assert.equal((await add('a@example.com','meena@example.com',5000,'Meena')).status,409,'shares stay within 100%');assert.equal((await add('a@example.com','meena@example.com',null,'Meena')).status,201,'share can be set later');
  const raj=await get('raj@example.com','view=manage');assert.deepEqual(raj.homes.map(h=>[h.id,h.canManage,h.canEdit]),[['home-a',true,true]]);
- assert.deepEqual(raj.investors.map(i=>[i.email,i.share,i.kind]).sort(),[['a@example.com',0,'team'],['meena@example.com',4000,'partner'],['raj@example.com',6000,'partner']]);
+ assert.deepEqual(raj.investors.map(i=>[i.email,i.share,i.kind]).sort(),[['a@example.com',4000,'team'],['meena@example.com',0,'partner'],['raj@example.com',6000,'partner']]);
  assert.equal((await post('raj@example.com',entry('home-a',{note:'Paid by Raj'}))).status,201);assert.equal((await post('raj@example.com',entry('home-b'))).status,404);
  assert.equal((await get('raj@example.com','bill='+raj.entries.at(-1).id)).type,'image/png');
  assert.equal((await post('raj@example.com',{action:'payout.save',propertyId:'home-a',email:'meena@example.com',amount:500,date:'2026-12-10',note:'UPI'})).status,201,'every host manages the property');
  assert.equal((await get('meena@example.com','view=investor')).payouts.length,1);
  assert.equal((await post('raj@example.com',{action:'investor.remove',propertyId:'home-a',email:'a@example.com'})).status,409,'company hosts are managed by Gomzo');
  assert.equal((await post('raj@example.com',{action:'investor.remove',propertyId:'home-a',email:'raj@example.com'})).status,409,'cannot remove yourself');
- assert.equal((await post('a@example.com',{action:'investor.update',propertyId:'home-a',email:'a@example.com',name:'Host A',share:100})).status,409,'no share left for the host');
+ assert.equal((await post('a@example.com',{action:'investor.update',propertyId:'home-a',email:'a@example.com',name:'Host A',share:5000})).status,409,'shares stay within 100%');
  assert.equal((await post('a@example.com',{action:'investor.remove',propertyId:'home-a',email:'raj@example.com'})).status,200);
  assert.equal((await get('raj@example.com','view=manage')).status,403);assert.equal((await get('raj@example.com','bill='+raj.entries.at(-1).id)).status,404);
 });
