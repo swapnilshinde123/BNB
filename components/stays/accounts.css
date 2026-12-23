@@ -265,3 +265,9 @@
 }
 @media(max-width:760px){.ac-drop{display:none!important}.ac-import-dl .outline{flex:1 1 140px;font-size:13.5px}}
 .an-capital{display:grid;gap:4px;margin-top:6px;max-width:420px}.an-capital .an-track{height:7px}.an-capital small{font-size:12.5px;color:#5d6a60}.an-capital.due small{color:#8a5a12;font-weight:650}
+
+/* phone sheets ride above the keyboard and never get taller than what is visible */
+@media(max-width:760px){
+ .host-invite-dialog.ac-dialog{bottom:var(--an-kb,0px)!important;max-height:calc(var(--an-vh,100dvh) - 16px)!important;transition:bottom .15s ease-out}
+}
+@media(prefers-reduced-motion:reduce){.host-invite-dialog.ac-dialog{transition:none}}
