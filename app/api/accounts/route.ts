@@ -18,6 +18,10 @@ async function investorShare(email:string,propertyId:string){
  const row=await database().prepare("SELECT share FROM property_investors WHERE email=? AND property_id=? AND status='active' AND NOT EXISTS(SELECT 1 FROM property_deletions d WHERE d.property_id=property_investors.property_id)").bind(email,propertyId).first<{share:number}>();
  return row?.share||0;
 }
+// A home with no host company is run by Gomzo itself.
+async function gomzoOwn(id:string){const db=database();return !await db.prepare('SELECT 1 FROM property_governance WHERE property_id=?').bind(id).first()&&!await db.prepare('SELECT 1 FROM property_deletions WHERE property_id=?').bind(id).first()&&(await allProperties(true)).some(p=>p.id===id)}
+// Everyone with host access to a property: its company's team and the partners added to that one property.
+async function hostsOf(id:string){const db=database();const [team,partners]=await Promise.all([db.prepare('SELECT m.email FROM host_members m JOIN property_governance g ON g.company_id=m.company_id WHERE g.property_id=? AND m.active=1').bind(id).all<{email:string}>(),db.prepare('SELECT email FROM property_hosts WHERE property_id=? AND active=1').bind(id).all<{email:string}>()]);return {team:new Set(team.results.map(r=>r.email.toLowerCase())),partners:new Set(partners.results.map(r=>r.email.toLowerCase()))}}
 async function homeName(id:string){return (await allProperties(true)).find(p=>p.id===id)?.name||'your property'}
 
 export async function GET(req:Request){
@@ -37,7 +41,7 @@ export async function GET(req:Request){
  forgetProperties();// access must follow a removed or transferred home at once, not after the guest cache expires
  const all=await allProperties(true),mine=manage?null:await db.prepare("SELECT property_id,share,status FROM property_investors WHERE email=? AND status IN ('active','invited')").bind(email).all<{property_id:string;share:number;status:string}>();
  const shares=new Map((mine?.results||[]).filter(r=>r.status==='active').map(r=>[r.property_id,r.share]));
- const hosted=(p:(typeof all)[number])=>access.role!=='guest'&&hostsProperty(access,p),homes=all.filter(p=>manage?hosted(p)||members.has(p.id):shares.has(p.id)),ids=JSON.stringify(homes.map(p=>p.id));
+ const hosted=(p:(typeof all)[number])=>access.role!=='guest'&&hostsProperty(access,p),manageable=(p:(typeof all)[number])=>access.role==='company_admin'?hosted(p):access.role==='super_admin'&&!(p as any).companyId,homes=all.filter(p=>manage?hosted(p)||members.has(p.id):shares.has(p.id)),ids=JSON.stringify(homes.map(p=>p.id));
  const [settings,entries,investors,payouts,requests,contributions]=await Promise.all([
   db.prepare('SELECT property_id,invested,budget FROM property_account_settings WHERE property_id '+inList).bind(ids).all<{property_id:string;invested:number;budget:number}>(),
   db.prepare('SELECT l.id,l.property_id,l.kind,l.category,l.amount,l.entry_date,l.note,l.repeats,l.repeat_day,l.created_by,l.created_name,l.updated_by,l.updated_name,hp.name AS profile_name,up.name AS updater_profile,EXISTS(SELECT 1 FROM property_ledger_bills b WHERE b.entry_id=l.id) AS bill FROM property_ledger l LEFT JOIN host_profiles hp ON hp.email=l.created_by LEFT JOIN host_profiles up ON up.email=l.updated_by WHERE l.property_id '+inList+' ORDER BY l.entry_date DESC,l.created_at DESC').bind(ids).all<any>(),
@@ -46,13 +50,22 @@ export async function GET(req:Request){
   manage?db.prepare("SELECT id,property_id,email,name,message,created_at FROM investor_requests WHERE status='pending' AND property_id "+inList+' ORDER BY created_at').bind(ids).all<any>():db.prepare("SELECT id,property_id,email,name,message,created_at FROM investor_requests WHERE status='pending' AND email=? ORDER BY created_at").bind(email).all<any>(),
   manage?db.prepare('SELECT id,property_id,email,amount,paid_on,note FROM investor_contributions WHERE property_id '+inList+' ORDER BY paid_on DESC').bind(ids).all<any>():db.prepare('SELECT id,property_id,email,amount,paid_on,note FROM investor_contributions WHERE email=? AND property_id '+inList+' ORDER BY paid_on DESC').bind(email,ids).all<any>()
  ]);
+ // Partners of a property are all of its hosts plus anyone given a share; hosts without a share show 0%.
+ const people=new Map<string,any>();
+ for(const i of investors.results)people.set(i.property_id+'|'+i.email,{...i,kind:'investor'});
+ if(manage){
+  const [team,partners]=await Promise.all([
+   db.prepare('SELECT g.property_id,m.email,hp.name,m.joined_at FROM property_governance g JOIN host_members m ON m.company_id=g.company_id AND m.active=1 LEFT JOIN host_profiles hp ON hp.email=m.email WHERE g.property_id '+inList).bind(ids).all<any>(),
+   db.prepare('SELECT h.property_id,h.email,hp.name,h.added_at AS joined_at FROM property_hosts h LEFT JOIN host_profiles hp ON hp.email=h.email WHERE h.active=1 AND h.property_id '+inList).bind(ids).all<any>()]);
+  for(const [kind,rows] of [['team',team.results],['partner',partners.results]] as const)for(const r of rows){const k=r.property_id+'|'+String(r.email).toLowerCase(),old=people.get(k);people.set(k,old?{...old,kind}:{property_id:r.property_id,email:String(r.email).toLowerCase(),name:r.name||String(r.email).split('@')[0],share:0,status:'active',joined_at:r.joined_at,kind})}
+ }
  const set=new Map(settings.results.map(s=>[s.property_id,s]));
- const shape=(p:(typeof all)[number]):AccountHome=>({id:p.id,name:p.name,area:p.area,image:photoUrl(p,0,900),type:p.type||'',company:(p as any).companyName||'Gomzo',invested:set.get(p.id)?.invested||0,budget:manage?set.get(p.id)?.budget||0:0,...(manage?{canManage:access.role==='company_admin'&&hosted(p),canEdit:access.role!=='super_admin'&&(hosted(p)||members.has(p.id))}:{share:shares.get(p.id)})});
+ const shape=(p:(typeof all)[number]):AccountHome=>({id:p.id,name:p.name,area:p.area,image:photoUrl(p,0,900),type:p.type||'',company:(p as any).companyName||'Gomzo',invested:set.get(p.id)?.invested||0,budget:manage?set.get(p.id)?.budget||0:0,...(manage?{canManage:manageable(p),canEdit:manageable(p)||members.has(p.id)}:{share:shares.get(p.id)})});
  const label=(id:string)=>{const p=all.find(x=>x.id===id);return p?{id,name:p.name,area:p.area,image:photoUrl(p,0,900)}:null};
  return json({
   role:access.role==='guest'?'investor':access.role,user:{name:user.displayName,email},homes:homes.map(shape),
   entries:entries.results.map(e=>({id:e.id,propertyId:e.property_id,kind:e.kind,category:e.category,amount:e.amount,date:e.entry_date,note:e.note,repeat:manage&&!!e.repeats,repeatDay:e.repeat_day,hasBill:!!e.bill,addedBy:who(e.created_name||e.profile_name,e.created_by),editedBy:e.updated_by&&e.updated_by!==e.created_by?who(e.updated_name||e.updater_profile,e.updated_by):''})),
-  investors:investors.results.map(i=>({propertyId:i.property_id,email:i.email,name:i.name,share:i.share,status:i.status,joinedAt:i.joined_at})),
+  investors:[...people.values()].map(i=>({propertyId:i.property_id,email:i.email,name:i.name,share:i.share,status:i.status,joinedAt:i.joined_at,kind:i.kind,you:i.email===email})),
   payouts:payouts.results.map(p=>({id:p.id,propertyId:p.property_id,email:p.email,amount:p.amount,date:p.paid_on,note:p.note})),
   contributions:contributions.results.map(p=>({id:p.id,propertyId:p.property_id,email:p.email,amount:p.amount,date:p.paid_on,note:p.note})),
   requests:requests.results.map(r=>({id:r.id,propertyId:r.property_id,email:r.email,name:r.name,message:r.message,createdAt:r.created_at,home:label(r.property_id)?.name||''})),
@@ -94,12 +107,10 @@ export async function POST(req:Request){
 
  // ---- Hosts and super admin: every action below checks the property it touches ----
  const access=await hostAccess();
- // Gomzo's super admin can see every property's accounts but cannot change them.
- if(access.role==='super_admin')return json({error:'Gomzo admin can view the accounts but cannot change them. The property host makes changes.'},403);
  const members=new Set((await db.prepare("SELECT property_id FROM property_investors WHERE email=? AND status='active'").bind(me).all<{property_id:string}>()).results.map(r=>r.property_id));
  if(access.role==='guest'&&!members.size)return json({error:'Host access required.'},403);
- // Hosts manage everything; investor members can add and change entries of their property.
- const allowed=async(p:string)=>access.role==='company_admin'&&await canManageProperty(p,access);
+ // Every host of a property manages it fully. Gomzo's super admin manages only Gomzo's own homes and views the rest.
+ const allowed=async(p:string)=>access.role==='company_admin'?await canManageProperty(p,access):access.role==='super_admin'&&await gomzoOwn(p);
  const canEdit=async(p:string)=>members.has(p)?(await investorShare(me,p))>0:allowed(p);
 
  if(b.action==='entry.save'){
@@ -161,15 +172,20 @@ export async function POST(req:Request){
  }
  const email=validEmail(b.email);if(!email)return json({error:'Enter a valid email address.'},400);
  if(b.action==='investor.invite'){
-  const name=text(b.name,100);if(name.length<2)return json({error:'Enter the investor’s name.'},400);
-  if(await db.prepare("SELECT 1 FROM property_investors WHERE property_id=? AND email=? AND status='active'").bind(propertyId,email).first())return json({error:'This person is already an investor in this property.'},409);
-  const done=await giveShare(propertyId,email,name,b.share,'invited');if(done)return done;
+  // Adding a partner gives them full host access to this property right away, no Gomzo approval needed.
+  const name=text(b.name,100);if(name.length<2)return json({error:'Enter the partner’s name.'},400);
+  const hosts=await hostsOf(propertyId),admin=(config().ADMIN_EMAIL||'').toLowerCase();
+  if(await db.prepare("SELECT 1 FROM property_investors WHERE property_id=? AND email=? AND status='active'").bind(propertyId,email).first())return json({error:'This person is already a partner in this property.'},409);
+  const done=await giveShare(propertyId,email,name,b.share,'active');if(done)return done;
+  if(email!==admin&&!hosts.team.has(email))await db.prepare('INSERT INTO property_hosts(property_id,email,active,added_at,added_by) VALUES(?,?,1,?,?) ON CONFLICT(property_id,email) DO UPDATE SET active=1,added_at=excluded.added_at,added_by=excluded.added_by').bind(propertyId,email,now,access.email).run();
   const home=await homeName(propertyId);
-  await platformJob(email,platformMessage('You’re invited to see the accounts of '+home,'Hi '+name+', you’ve been added as an investor in '+home+' on Gomzo. Sign in with Google using '+email+' and accept to see its income, expenses and your share every month.',{Property:home,'Your share':percent(b.share),'Sign in with':email},'/investor')).run();
+  await platformJob(email,platformMessage('You’re now a partner in '+home+' on Gomzo','Hi '+name+', you’ve been added as a partner and host of '+home+' on Gomzo. Sign in with Google using '+email+' at admin.gomzo.co to manage the home, its bookings and its accounts.',{Property:home,'Your share':percent(b.share),'Sign in with':email},'/analitic')).run();
   return json({ok:true},201);
  }
- const current=await db.prepare("SELECT name,status FROM property_investors WHERE property_id=? AND email=? AND status IN ('active','invited')").bind(propertyId,email).first<{name:string;status:'active'|'invited'}>();
- if(!current)return json({error:'Investor not found.'},404);
+ const hosts=await hostsOf(propertyId),isHost=hosts.team.has(email)||hosts.partners.has(email);
+ let current=await db.prepare("SELECT name,status FROM property_investors WHERE property_id=? AND email=? AND status IN ('active','invited')").bind(propertyId,email).first<{name:string;status:'active'|'invited'}>();
+ if(!current&&isHost){const pr=await db.prepare('SELECT name FROM host_profiles WHERE email=?').bind(email).first<{name:string}>().catch(()=>null);current={name:pr?.name||email.split('@')[0],status:'active'}}
+ if(!current)return json({error:'Partner not found.'},404);
  if(b.action==='investor.resend'){
   if(current.status!=='invited')return json({error:'This person has already accepted.'},409);
   const sent=await db.prepare("SELECT COUNT(*) AS n FROM platform_emails WHERE recipient=? AND subject LIKE 'You’re invited to see the accounts%' AND created_at>?").bind(email,now-3600000).first<{n:number}>().catch(()=>null);
@@ -178,8 +194,12 @@ export async function POST(req:Request){
   await platformJob(email,platformMessage('You’re invited to see the accounts of '+home,'Hi '+current.name+', you’ve been added as an investor in '+home+' on Gomzo. Sign in with Google using '+email+' and accept to see its income, expenses and your share every month.',{Property:home,'Your share':percent(row?.share||0),'Sign in with':email},'/investor')).run();
   return json({ok:true});
  }
- if(b.action==='investor.update'){const name=text(b.name,100);if(name.length<2)return json({error:'Enter the investor’s name.'},400);return await giveShare(propertyId,email,name,b.share,current.status)||json({ok:true})}
- if(b.action==='investor.remove'){await db.prepare("UPDATE property_investors SET status='removed' WHERE property_id=? AND email=?").bind(propertyId,email).run();return json({ok:true})}
+ if(b.action==='investor.update'){const name=text(b.name,100);if(name.length<2)return json({error:'Enter the partner’s name.'},400);return await giveShare(propertyId,email,name,b.share,current.status)||json({ok:true})}
+ if(b.action==='investor.remove'){
+  if(email===access.email)return json({error:'You cannot remove yourself. Ask another host of this property.'},409);
+  if(hosts.team.has(email))return json({error:'This host belongs to the host company and is managed by Gomzo. You can change their share.'},409);
+  await db.batch([db.prepare("UPDATE property_investors SET status='removed' WHERE property_id=? AND email=?").bind(propertyId,email),db.prepare('UPDATE property_hosts SET active=0 WHERE property_id=? AND email=?').bind(propertyId,email)]);return json({ok:true});
+ }
  if(b.action==='contribution.save'){
   if(!validAmount(b.amount))return json({error:'Enter an amount above zero.'},400);if(!validDate(b.date))return json({error:'Choose a valid date.'},400);
   await db.prepare('INSERT INTO investor_contributions(id,property_id,email,amount,paid_on,note,created_by,created_at) VALUES(?,?,?,?,?,?,?,?)').bind(crypto.randomUUID(),propertyId,email,b.amount,b.date,text(b.note,200),access.email,now).run();return json({ok:true},201);
