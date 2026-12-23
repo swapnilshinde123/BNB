@@ -2,10 +2,11 @@
 import {useCallback,useEffect,useMemo,useState,type FormEvent,type ReactNode} from 'react';
 import {Dialog,DropdownMenu,Popover} from 'radix-ui';
 import {DayPicker} from 'react-day-picker';
-import {Plus,X,Zap,Droplets,Sparkles,Wrench,Wifi,KeyRound,Landmark,UserRound,Percent,ShoppingBag,Armchair,FileText,ShieldCheck,Building2,BedDouble,CalendarCheck,Ellipsis,Repeat,TriangleAlert,Camera,Download,Banknote,Send,Check,Trash2,Pencil,House,LayoutDashboard,List,Users,ChartNoAxesColumn,ArrowLeft,LogOut,Copy,Receipt,CalendarDays,ExternalLink,ChevronDown,MessageCircle,type LucideIcon} from 'lucide-react';
+import {Plus,X,Zap,Droplets,Sparkles,Wrench,Wifi,KeyRound,Landmark,UserRound,Percent,ShoppingBag,Armchair,FileText,ShieldCheck,Building2,BedDouble,CalendarCheck,Ellipsis,Repeat,TriangleAlert,Camera,Download,Banknote,Send,Check,Trash2,Pencil,House,LayoutDashboard,List,Users,ChartNoAxesColumn,ArrowLeft,LogOut,Copy,Receipt,CalendarDays,FileSpreadsheet,Upload,ExternalLink,ChevronDown,MessageCircle,type LucideIcon} from 'lucide-react';
 import {FancySelect} from './controls';
 import {Pager,pageOf} from './pager';
 import {brand} from '@/lib/brand';
+import {readSheet,toEntries,type ImportRow} from '@/lib/sheet-import';
 import {dueEntries,report,shareOf,totals,type Range} from '@/lib/account-math';
 import type {AccessRequest,AccountHome,Entry,Investor,Payout} from '@/lib/accounts';
 import './controls.css';
@@ -73,7 +74,7 @@ function EntryRow({entry,home,onOpen}:{entry:Entry;home?:string;onOpen?:()=>void
  return <div className="ac-entry">{onOpen?<button type="button" className="ac-row" onClick={onOpen}>{body}</button>:<div className="ac-row">{body}</div>}{entry.hasBill&&<a href={'/api/accounts?bill='+encodeURIComponent(entry.id)} target="_blank" rel="noreferrer">Bill</a>}</div>
 }
 
-type Sheet={type:'entry';entry?:Entry;kind?:'income'|'expense'}|{type:'settings';home:AccountHome}|{type:'investor';home:string;investor?:Investor}|{type:'payout';investor:Investor;due:number}|{type:'review';request:AccessRequest&{home:string}}|{type:'confirm';title:string;text:string;action:string;body:object};
+type Sheet={type:'import'}|{type:'entry';entry?:Entry;kind?:'income'|'expense'}|{type:'settings';home:AccountHome}|{type:'investor';home:string;investor?:Investor}|{type:'payout';investor:Investor;due:number}|{type:'review';request:AccessRequest&{home:string}}|{type:'confirm';title:string;text:string;action:string;body:object};
 
 type Tab='overview'|'properties'|'entries'|'investors'|'reports';
 const SECTIONS:[Tab,string,LucideIcon][]=[['overview','Overview',LayoutDashboard],['properties','Properties',Building2],['entries','Entries',List],['investors','Investors',Users],['reports','Reports',ChartNoAxesColumn]];
@@ -118,7 +119,7 @@ export function Accounts({view}:{view:'manage'|'investor'}){
      <p>{(tab==='properties'||!selected)&&<button type="button" className="outline" onClick={()=>go('overview',h.id)}>Open accounts</button>}{manage&&<button type="button" className="outline" onClick={()=>setSheet({type:'settings',home:h})}><Pencil size={14}/>Budget</button>}</p></div></article>})}</div>;
  const body=<div className="accounts">
   {error&&<p className="error" role="alert">{error}</p>}
-  {manage&&<header className="admin-heading an-title"><div><span className="eyebrow">GOMZO ANALYTICS</span><h1>{SECTIONS.find(([id])=>id===tab)?.[1]}</h1><p className="ac-muted">{tab==='properties'?'Tap a property to see its accounts, budget and investors.':tab==='entries'?'Every expense and income, newest first.':tab==='investors'?'Each investor sees only the properties you add them to.':tab==='reports'?'Totals for any period, ready to export.':(selected?.name||(homes.length===1?homes[0].name:homes.length+' properties'))+', '+period}</p></div>{tab==='properties'&&<a className="primary an-add-prop" href={ADD_PROPERTY}><Plus size={17}/>Add property</a>}</header>}
+  {manage&&<header className="admin-heading an-title"><div><span className="eyebrow">GOMZO ANALYTICS</span><h1>{SECTIONS.find(([id])=>id===tab)?.[1]}</h1><p className="ac-muted">{tab==='properties'?'Tap a property to see its accounts, budget and investors.':tab==='entries'?'Every expense and income, newest first.':tab==='investors'?'Each investor sees only the properties you add them to.':tab==='reports'?'Totals for any period, ready to export.':(selected?.name||(homes.length===1?homes[0].name:homes.length+' properties'))+', '+period}</p></div>{tab==='properties'&&<a className="primary an-add-prop" href={ADD_PROPERTY}><Plus size={17}/>Add property</a>}{tab==='entries'&&homes.length>0&&<button type="button" className="outline an-add-prop" onClick={()=>setSheet({type:'import'})}><FileSpreadsheet size={17}/>Import from Excel</button>}</header>}
   {manage&&!homes.length&&<div className="panel ac-empty"><Building entries={[]} index={0} today={today}/><h2>Add a property to start its accounts</h2><p>Every property you add on Gomzo gets its own income, expenses and investors here.</p><a className="primary" href={ADD_PROPERTY}><Plus size={16}/>Add property</a></div>}
   {homes.length>0&&(!manage||tab!=='properties')&&<><div className="ac-toolbar">
    <div className="ac-picker"><FancySelect menuClassName="host-admin-select-menu ac-menu" aria-label="Choose property" value={homeId} onChange={e=>{setHomeId(e.target.value);setLimit(40);setPageNo(1)}}><option value="all">All properties ({homes.length})</option>{homes.map(h=><option key={h.id} value={h.id}>{h.name}{data.role==='super_admin'&&manage?' · '+h.company:''}</option>)}</FancySelect></div>
@@ -193,7 +194,31 @@ function ProfileMenu({name,email,role}:{name:string;email:string;role:string}){
  </DropdownMenu.Content></DropdownMenu.Portal></DropdownMenu.Root>
 }
 
+/** Excel or CSV import: read the file in the browser, show every row, then save the good ones in batches. */
+function ImportPanel({data,homeId,run,onClose}:{data:Data;homeId:string;run:(body:object,done:string)=>Promise<string>;onClose:()=>void}){
+ const [rows,setRows]=useState<ImportRow[]|null>(null),[file,setFile]=useState(''),[error,setError]=useState(''),[reading,setReading]=useState(false),[saving,setSaving]=useState(''),[show,setShow]=useState(30);
+ const ready=(rows||[]).filter(r=>!r.problem&&!r.duplicate),dupes=(rows||[]).filter(r=>r.duplicate).length,bad=(rows||[]).filter(r=>r.problem);
+ const choose=async(f?:File)=>{if(!f)return;setError('');setReading(true);setRows(null);setShow(30);try{const sheet=await readSheet(f);const list=toEntries(sheet,data.homes,data.entries,homeId!=='all'?homeId:undefined);if(!list.length)throw new Error('No rows were found under the column names.');setRows(list);setFile(f.name)}catch(e){setError(e instanceof Error?e.message:'This file could not be read.')}finally{setReading(false)}};
+ const save=async()=>{const list=ready.map(r=>({propertyId:r.propertyId,kind:r.kind,category:r.category,amount:r.amount,date:r.date,note:r.note,repeat:false}));setError('');
+  for(let i=0;i<list.length;i+=60){setSaving(`Saving ${Math.min(i+60,list.length)} of ${list.length}…`);const last=i+60>=list.length;try{if(last){const problem=await run({action:'entry.save',entries:list.slice(i,i+60)},list.length+' entries imported');if(problem)throw new Error(problem)}else await send({action:'entry.save',entries:list.slice(i,i+60)})}catch(e){setSaving('');setError((e instanceof Error?e.message:'Could not save.')+(i?` The first ${i} entries were saved; upload the same file again to add the rest.`:''));return}}
+  setSaving('');onClose()};
+ return <><Dialog.Close className="host-invite-close" aria-label="Close" disabled={!!saving}><X size={20}/></Dialog.Close><Dialog.Title>Import from Excel</Dialog.Title><div className="ac-import">
+  {!rows&&<><p className="ac-muted">Add many entries at once from your own sheet. Each row becomes one entry on its own date. You will see every row before anything is saved.</p>
+   <div className="ac-import-steps"><div><b>1</b><span>Download the sample and add your rows. Keep the first row of column names.</span></div><div><b>2</b><span>Use the property names as on Gomzo, Type as Income or Expense, and the amount in rupees.</span></div><div><b>3</b><span>Upload the file here and check the rows.</span></div></div>
+   <div className="ac-import-dl"><a className="outline" href="/samples/gomzo-accounts-sample.xlsx" download><Download size={16}/>Sample Excel (.xlsx)</a><a className="outline" href="/samples/gomzo-accounts-sample.csv" download><Download size={16}/>Sample CSV</a></div>
+   <label className="ac-drop"><Upload size={26}/><b>{reading?'Reading the file…':'Choose your Excel or CSV file'}</b><small>.xlsx or .csv, up to 5 MB</small><input type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" disabled={reading} onChange={e=>{const f=e.target.files?.[0];e.target.value='';void choose(f)}}/></label></>}
+  {rows&&<><div className="ac-import-file"><FileSpreadsheet size={20}/><span><b>{file}</b><small>{rows.length} rows found</small></span><label className="text-button ac-import-again">Choose another<input type="file" accept=".xlsx,.csv" onChange={e=>{const f=e.target.files?.[0];e.target.value='';void choose(f)}}/></label></div>
+   <div className="ac-import-sum"><span className="ok"><Check size={15}/>{ready.length} ready</span>{dupes>0&&<span className="dupe">{dupes} already added</span>}{bad.length>0&&<span className="bad"><TriangleAlert size={15}/>{bad.length} need fixing</span>}</div>
+   {bad.length>0&&<p className="ac-import-note">Rows that need fixing are skipped. Fix them in your sheet and upload it again: rows already added are skipped, so nothing is added twice.</p>}
+   <div className="ac-import-list">{[...bad,...ready,...rows.filter(r=>r.duplicate)].slice(0,show).map(r=><div key={r.line} className={'ac-import-row'+(r.problem?' bad':r.duplicate?' dupe':'')}><span className="ac-import-line">Row {r.line}</span><span className="ac-row-text"><b>{r.category||'—'}{r.note?' · '+r.note:''}</b><small>{r.property||'No property'} · {r.date?dayLabel(r.date):'No date'}</small>{r.problem&&<small className="ac-import-problem">{r.problem}</small>}{r.duplicate&&<small>Already added, will be skipped</small>}</span><strong className={r.kind==='income'?'ac-pos':''}>{r.amount?(r.kind==='income'?'+':r.kind==='expense'?'−':'')+rupees(r.amount):'—'}</strong></div>)}
+    {rows.length>show&&<button type="button" className="outline" onClick={()=>setShow(show+100)}>Show more rows ({rows.length-show} left)</button>}</div></>}
+  {error&&<p className="error" role="alert">{error}</p>}
+  {rows&&<div className="ac-buttons"><button type="button" className="primary" disabled={!ready.length||!!saving} onClick={()=>void save()}>{saving||(ready.length?`Import ${ready.length} ${ready.length===1?'entry':'entries'}`:'Nothing new to import')}</button></div>}
+ </div></>
+}
+
 function SheetForm({sheet,data,homeId,busy,run,onClose,onConfirm}:{sheet:Sheet;data:Data;homeId:string;busy:boolean;run:(body:object,done:string)=>Promise<string>;onClose:()=>void;onConfirm:(s:Sheet)=>void}){
+ if(sheet.type==='import')return <ImportPanel data={data} homeId={homeId} run={run} onClose={onClose}/>;
  const entry=sheet.type==='entry'?sheet.entry:undefined,investor=sheet.type==='investor'?sheet.investor:undefined;
  const [error,setError]=useState(''),[kind,setKind]=useState<'income'|'expense'>(entry?.kind||'expense');
  const plain=(paise:number)=>paise>0?String(paise/100):'';

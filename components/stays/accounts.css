@@ -228,3 +228,27 @@
 }
 .ac-datefield.stay-date-trigger .ac-datefield-text{display:block!important;text-align:left!important;margin:0!important}.ac-datefield.stay-date-trigger{justify-content:space-between!important}
 .ac-datefield.stay-date-trigger{margin-top:0!important;min-height:48px!important;height:48px;padding:0 14px!important;font-size:15px!important;border-radius:12px!important;background:#fff!important}
+/* calendar popup: grid fills the card and sits centred, also on phones */
+.ac-date-pop{width:min(360px,calc(100vw - 24px));box-sizing:border-box}
+.ac-date-pop .rdp-root{width:100%;margin:0 auto;--rdp-day-width:auto;--rdp-day_button-width:40px;--rdp-day_button-height:40px}
+.ac-date-pop .rdp-months{width:100%;max-width:none;justify-content:center}.ac-date-pop .rdp-month{width:100%}
+.ac-date-pop .rdp-month_grid{width:100%;table-layout:fixed;border-collapse:collapse}
+.ac-date-pop .rdp-weekday,.ac-date-pop .rdp-day{text-align:center;padding:2px 0}
+.ac-date-pop .rdp-day_button{margin:0 auto}
+.ac-date-pop .rdp-month_caption{justify-content:center}
+/* Excel import window */
+.ac-import{display:grid;gap:16px;padding:8px 26px 0}
+.ac-import-steps{display:grid;gap:10px}.ac-import-steps>div{display:flex;gap:12px;align-items:flex-start;font-size:14.5px;line-height:1.5;color:#3d4f44}.ac-import-steps b{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#eaf0e7;color:#244c3c;font-size:13px}
+.ac-import-dl{display:flex;flex-wrap:wrap;gap:8px}.ac-import-dl .outline{flex:1 1 180px;min-height:44px;border-radius:12px;font-weight:650;background:#fff;border:1px solid #dce1d6;color:#243d2e;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px}
+.ac-drop{position:relative;display:grid;justify-items:center;gap:6px;padding:28px 16px;border:2px dashed #c9d3c2;border-radius:18px;background:#f8faf6;color:#244c3c;text-align:center;cursor:pointer}.ac-drop:hover,.ac-drop:focus-within{border-color:#244c3c;background:#f1f5ee}.ac-drop b{font-size:16px}.ac-drop small{color:#6a7465;font-size:13px}.ac-drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.ac-import-file{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #e1e6dc;border-radius:14px;background:#fff;color:#244c3c}.ac-import-file>span{flex:1;min-width:0;display:grid}.ac-import-file b{color:#243d2e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ac-import-file small{color:#6a7465;font-size:13px}.ac-import-again{position:relative;overflow:hidden;font-weight:650;color:#244c3c;cursor:pointer}.ac-import-again input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.ac-import-sum{display:flex;flex-wrap:wrap;gap:8px}.ac-import-sum span{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:16px;font-size:13.5px;font-weight:700}.ac-import-sum .ok{background:#e6f1e9;color:#1f5a3c}.ac-import-sum .dupe{background:#eef0ea;color:#55615a}.ac-import-sum .bad{background:#fdecea;color:#a3341f}
+.ac-import-note{margin:0;font-size:13.5px;line-height:1.55;color:#6a5a1c;background:#fdf8ea;border:1px solid #ecdcb0;border-radius:12px;padding:10px 12px}
+.ac-import-list{display:grid;max-height:min(46vh,420px);overflow:auto;border:1px solid #e1e6dc;border-radius:14px;padding:0 12px;background:#fff}
+.ac-import-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #eef0ea}.ac-import-row:first-child{border-top:0}.ac-import-row>strong{white-space:nowrap;font-size:14.5px}
+.ac-import-line{flex:none;min-width:52px;font-size:12px;font-weight:700;color:#6a7465}.ac-import-row.bad .ac-import-line{color:#a3341f}.ac-import-problem{color:#a3341f!important;font-weight:650}.ac-import-row.dupe{opacity:.6}
+.ac-import-list>.outline{margin:10px 0}
+.ac-import .ac-buttons{margin:0 -26px}
+@media(max-width:760px){.ac-import{padding:8px 18px 0}.ac-import .ac-buttons{margin:0 -18px}}
+@media(max-width:760px){.an-shell .an-title{display:block!important}.an-shell .an-title .an-add-prop{margin-top:14px!important;width:100%}}
+.an-shell .ac-datefield.stay-date-trigger>span.ac-datefield-text{flex:1 1 auto!important;text-align:left!important}
