@@ -10,6 +10,8 @@ const text=(v:unknown,max:number)=>typeof v==='string'?v.replace(/\s+/g,' ').tri
 const percent=(share:number)=>+(share/100).toFixed(2)+'%';
 const isBill=(v:unknown):v is string=>typeof v==='string'&&v.length<=1_400_000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
 const denied=()=>json({error:'Property not found.'},404);
+// A person's name for "added by"; the email's first part when no name was saved.
+const who=(name:unknown,email:unknown)=>(typeof name==='string'&&name.trim())||(typeof email==='string'&&email?email.split('@')[0]:'');
 const inList='IN (SELECT value FROM json_each(?))';
 
 async function investorShare(email:string,propertyId:string){
@@ -36,7 +38,7 @@ export async function GET(req:Request){
  const homes=all.filter(p=>manage?hostsProperty(access,p):shares.has(p.id)),ids=JSON.stringify(homes.map(p=>p.id));
  const [settings,entries,investors,payouts,requests,contributions]=await Promise.all([
   db.prepare('SELECT property_id,invested,budget FROM property_account_settings WHERE property_id '+inList).bind(ids).all<{property_id:string;invested:number;budget:number}>(),
-  db.prepare('SELECT l.id,l.property_id,l.kind,l.category,l.amount,l.entry_date,l.note,l.repeats,l.repeat_day,EXISTS(SELECT 1 FROM property_ledger_bills b WHERE b.entry_id=l.id) AS bill FROM property_ledger l WHERE l.property_id '+inList+' ORDER BY l.entry_date DESC,l.created_at DESC').bind(ids).all<any>(),
+  db.prepare('SELECT l.id,l.property_id,l.kind,l.category,l.amount,l.entry_date,l.note,l.repeats,l.repeat_day,l.created_by,l.created_name,l.updated_by,l.updated_name,hp.name AS profile_name,up.name AS updater_profile,EXISTS(SELECT 1 FROM property_ledger_bills b WHERE b.entry_id=l.id) AS bill FROM property_ledger l LEFT JOIN host_profiles hp ON hp.email=l.created_by LEFT JOIN host_profiles up ON up.email=l.updated_by WHERE l.property_id '+inList+' ORDER BY l.entry_date DESC,l.created_at DESC').bind(ids).all<any>(),
   manage?db.prepare("SELECT property_id,email,name,share,status,joined_at FROM property_investors WHERE status IN ('active','invited') AND property_id "+inList+' ORDER BY created_at').bind(ids).all<any>():Promise.resolve({results:[] as any[]}),
   manage?db.prepare('SELECT id,property_id,email,amount,paid_on,note FROM investor_payouts WHERE property_id '+inList+' ORDER BY paid_on DESC').bind(ids).all<any>():db.prepare('SELECT id,property_id,email,amount,paid_on,note FROM investor_payouts WHERE email=? AND property_id '+inList+' ORDER BY paid_on DESC').bind(email,ids).all<any>(),
   manage?db.prepare("SELECT id,property_id,email,name,message,created_at FROM investor_requests WHERE status='pending' AND property_id "+inList+' ORDER BY created_at').bind(ids).all<any>():db.prepare("SELECT id,property_id,email,name,message,created_at FROM investor_requests WHERE status='pending' AND email=? ORDER BY created_at").bind(email).all<any>(),
@@ -47,7 +49,7 @@ export async function GET(req:Request){
  const label=(id:string)=>{const p=all.find(x=>x.id===id);return p?{id,name:p.name,area:p.area,image:photoUrl(p,0,900)}:null};
  return json({
   role:access.role,user:{name:user.displayName,email},homes:homes.map(shape),
-  entries:entries.results.map(e=>({id:e.id,propertyId:e.property_id,kind:e.kind,category:e.category,amount:e.amount,date:e.entry_date,note:e.note,repeat:manage&&!!e.repeats,repeatDay:e.repeat_day,hasBill:!!e.bill})),
+  entries:entries.results.map(e=>({id:e.id,propertyId:e.property_id,kind:e.kind,category:e.category,amount:e.amount,date:e.entry_date,note:e.note,repeat:manage&&!!e.repeats,repeatDay:e.repeat_day,hasBill:!!e.bill,addedBy:who(e.created_name||e.profile_name,e.created_by),editedBy:e.updated_by&&e.updated_by!==e.created_by?who(e.updated_name||e.updater_profile,e.updated_by):''})),
   investors:investors.results.map(i=>({propertyId:i.property_id,email:i.email,name:i.name,share:i.share,status:i.status,joinedAt:i.joined_at})),
   payouts:payouts.results.map(p=>({id:p.id,propertyId:p.property_id,email:p.email,amount:p.amount,date:p.paid_on,note:p.note})),
   contributions:contributions.results.map(p=>({id:p.id,propertyId:p.property_id,email:p.email,amount:p.amount,date:p.paid_on,note:p.note})),
@@ -92,6 +94,7 @@ export async function POST(req:Request){
  const allowed=(p:string)=>canManageProperty(p,access);
 
  if(b.action==='entry.save'){
+  const myName=text(user.displayName,100);
   const list:Body[]=Array.isArray(b.entries)?b.entries:[];if(!list.length||list.length>60)return json({error:'Add between 1 and 60 entries at a time.'},400);
   const commands:D1PreparedStatement[]=[],checked=new Set<string>();
   for(const e of list){
@@ -108,8 +111,8 @@ export async function POST(req:Request){
    if(entryId){
     const old=await db.prepare('SELECT property_id FROM property_ledger WHERE id=?').bind(entryId).first<{property_id:string}>();
     if(!old||!await allowed(old.property_id))return json({error:'Entry not found.'},404);
-    commands.push(db.prepare('UPDATE property_ledger SET property_id=?,kind=?,category=?,amount=?,entry_date=?,note=?,repeats=?,repeat_day=?,updated_at=? WHERE id=?').bind(e.propertyId,e.kind,category,e.amount,e.date,note,e.repeat?1:0,day,now,entryId));
-   }else{entryId=crypto.randomUUID();commands.push(db.prepare('INSERT INTO property_ledger(id,property_id,kind,category,amount,entry_date,note,repeats,repeat_day,created_by,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)').bind(entryId,e.propertyId,e.kind,category,e.amount,e.date,note,e.repeat?1:0,day,access.email,now,now))}
+    commands.push(db.prepare('UPDATE property_ledger SET property_id=?,kind=?,category=?,amount=?,entry_date=?,note=?,repeats=?,repeat_day=?,updated_at=?,updated_by=?,updated_name=? WHERE id=?').bind(e.propertyId,e.kind,category,e.amount,e.date,note,e.repeat?1:0,day,now,access.email,myName,entryId));
+   }else{entryId=crypto.randomUUID();commands.push(db.prepare('INSERT INTO property_ledger(id,property_id,kind,category,amount,entry_date,note,repeats,repeat_day,created_by,created_name,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(entryId,e.propertyId,e.kind,category,e.amount,e.date,note,e.repeat?1:0,day,access.email,myName,now,now))}
    if(e.bill===null)commands.push(db.prepare('DELETE FROM property_ledger_bills WHERE entry_id=?').bind(entryId));
    else if(e.bill)commands.push(db.prepare('INSERT INTO property_ledger_bills(entry_id,data,created_at) VALUES(?,?,?) ON CONFLICT(entry_id) DO UPDATE SET data=excluded.data,created_at=excluded.created_at').bind(entryId,e.bill,now));
   }

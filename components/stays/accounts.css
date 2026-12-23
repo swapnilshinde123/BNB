@@ -271,3 +271,4 @@
  .host-invite-dialog.ac-dialog{bottom:var(--an-kb,0px)!important;max-height:calc(var(--an-vh,100dvh) - 16px)!important;transition:bottom .15s ease-out}
 }
 @media(prefers-reduced-motion:reduce){.host-invite-dialog.ac-dialog{transition:none}}
+.ac-byline{display:flex;align-items:center;gap:7px;margin:0!important;font-size:13.5px}

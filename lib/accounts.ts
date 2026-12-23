@@ -12,7 +12,7 @@ import {ensureTenancy} from './tenancy';
 export const FULL_SHARE=10000;
 export const EXPENSE_CATEGORIES=['Maintenance','Electricity','Water','Cleaning','Repairs','Internet','Rent','EMI','Staff','Commission','Supplies','Furniture','Tax','Insurance','Other'];
 export const INCOME_CATEGORIES=['Gomzo bookings','Airbnb','Booking.com','Direct booking','Monthly rent','Other'];
-export type Entry={id:string;propertyId:string;kind:'income'|'expense';category:string;amount:number;date:string;note:string;repeat:boolean;repeatDay:number;hasBill:boolean};
+export type Entry={id:string;propertyId:string;kind:'income'|'expense';category:string;amount:number;date:string;note:string;repeat:boolean;repeatDay:number;hasBill:boolean;addedBy?:string;editedBy?:string};
 export type Investor={propertyId:string;email:string;name:string;share:number;status:'invited'|'active';joinedAt:number|null};
 export type Contribution={id:string;propertyId:string;email:string;amount:number;date:string;note:string};
 export type Payout={id:string;propertyId:string;email:string;amount:number;date:string;note:string};
@@ -37,6 +37,8 @@ export async function ensureAccounts(){
   db.prepare("CREATE TABLE IF NOT EXISTS investor_requests(id TEXT PRIMARY KEY,property_id TEXT NOT NULL,email TEXT NOT NULL,name TEXT NOT NULL,message TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'pending',created_at INTEGER NOT NULL,reviewed_at INTEGER,reviewed_by TEXT)"),
   db.prepare("CREATE UNIQUE INDEX IF NOT EXISTS investor_requests_pending ON investor_requests(property_id,email) WHERE status='pending'"),
  ]);
+ // Who added and last changed each entry, by name (older databases get the columns here).
+ for(const col of ['created_name TEXT NOT NULL DEFAULT \'\'','updated_by TEXT NOT NULL DEFAULT \'\'','updated_name TEXT NOT NULL DEFAULT \'\''])await db.prepare('ALTER TABLE property_ledger ADD COLUMN '+col).run().catch(()=>{});
  ready=true;
 }
 

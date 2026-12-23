@@ -31,7 +31,7 @@ test('hosts manage only their own properties and the super admin sees all',async
  assert.equal((await post('a@example.com',entry('home-a',{bill:PNG}))).status,201);
  assert.equal((await post('a@example.com',entry('home-b'))).status,404);
  assert.equal((await post('b@example.com',entry('home-b',{kind:'income',category:'Airbnb',amount:900000}))).status,201);
- const a=await get('a@example.com','view=manage');assert.deepEqual(a.homes.map(h=>h.id),['home-a']);assert.equal(a.entries.length,1);assert.equal(a.entries[0].amount,150050);
+ const a=await get('a@example.com','view=manage');assert.deepEqual(a.homes.map(h=>h.id),['home-a']);assert.equal(a.entries.length,1);assert.equal(a.entries[0].amount,150050);assert.equal(a.entries[0].addedBy,'Person');
  const id=a.entries[0].id;
  assert.equal((await post('b@example.com',{action:'entry.delete',id})).status,404);
  assert.equal((await post('b@example.com',{...entry('home-b'),entries:[{...entry('home-b').entries[0],id}]})).status,404,'cannot move another host’s entry into my home');
