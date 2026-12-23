@@ -90,6 +90,13 @@ test('only the host gives access: investors cannot ask for it',async()=>{
  assert.equal((await get('new@example.com','view=investor')).homes.length,0);
  assert.ok(!sql.prepare("SELECT 1 FROM platform_emails WHERE subject LIKE 'Investor access request%'").get());
 });
+test('anyone with a share is a co-host with full host access',async()=>{
+ sql.prepare("INSERT INTO property_investors(property_id,email,name,share,status,invited_by,created_at,joined_at) VALUES('home-b','old@example.com','Old Partner',2000,'active','b@example.com',?,?)").run(now,now);
+ const a=await tenancy.accessForEmail('old@example.com');assert.equal(a.role,'company_admin');assert.deepEqual(a.propertyIds,['home-b']);
+ const v=await get('old@example.com','view=manage');assert.deepEqual(v.homes.map(h=>[h.id,h.canManage]),[['home-b',true]]);
+ assert.equal((await post('old@example.com',{action:'investor.invite',propertyId:'home-b',email:'new2@example.com',name:'New Two'})).status,201,'a co-host adds co-hosts');
+ sql.prepare("DELETE FROM property_investors WHERE property_id='home-b'").run();sql.prepare("DELETE FROM property_hosts WHERE property_id='home-b'").run();
+});
 test('a deleted property disappears for its host and its investors',async()=>{sql.prepare('INSERT INTO property_deletions VALUES(?,?,?)').run('home-b','b@example.com',now);assert.equal((await get('b@example.com','view=manage')).homes.length,0);assert.equal((await get('new@example.com','view=investor')).homes.length,0);assert.equal((await post('b@example.com',entry('home-b'))).status,404)});
 test('month sums, shares and monthly reminders',()=>{
  const e=(o)=>({id:'1',propertyId:'p',kind:'expense',category:'Rent',amount:100,date:'2026-10-31',note:'',repeat:false,repeatDay:31,hasBill:false,...o});
