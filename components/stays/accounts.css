@@ -314,3 +314,11 @@
 .host-invite-dialog .ac-split-input input{flex:1;min-width:0;width:auto!important;height:100%!important;min-height:0!important;border:0!important;outline:0;background:transparent!important;box-shadow:none!important;padding:0!important;margin:0!important;font-size:17px!important;font-weight:700;text-align:right;border-radius:0!important}
 .host-invite-dialog .ac-split-input{flex:none}
 .ac-split .ac-amount{margin-top:0}
+.ac-split-row.pick{grid-template-columns:24px 36px minmax(0,1fr) auto}
+.host-invite-dialog .ac-split-check{width:22px!important;height:22px!important;min-height:0!important;margin:0!important;padding:0!important;accent-color:#244c3c;cursor:pointer}
+.ac-split-row.off .ac-avatar{opacity:.4}.ac-split-row.off .ac-split-name b,.ac-split-row.off strong{color:#8a948a}
+.ac-split-hint{margin:-4px 0 0!important;font-size:13.5px}
+/* no inner focus box in the split amount field: the rounded field itself shows focus */
+.host-invite-dialog .ac-split-input input:focus,.host-invite-dialog .ac-split-input input:focus-visible{outline:none!important;box-shadow:none!important;border:0!important}
+.host-invite-dialog .ac-split-input:focus-within{border-color:#244c3c;box-shadow:0 0 0 3px rgba(36,76,60,.14)}
+.host-invite-dialog .ac-split-check:focus{outline:none!important}.host-invite-dialog .ac-split-check:focus-visible{outline:2px solid #70936b!important;outline-offset:2px}
