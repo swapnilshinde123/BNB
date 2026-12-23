@@ -181,6 +181,24 @@ export async function POST(req:Request){
   if(!validAmount(b.invested,true)||!validAmount(b.budget,true))return json({error:'Enter amounts as numbers.'},400);
   await db.prepare('INSERT INTO property_account_settings(property_id,invested,budget,updated_by,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(property_id) DO UPDATE SET invested=excluded.invested,budget=excluded.budget,updated_by=excluded.updated_by,updated_at=excluded.updated_at').bind(propertyId,b.invested,b.budget,access.email,now).run();return json({ok:true});
  }
+ if(b.action==='split.save'){
+  // Total investment split between the partners, equally or by what each one put in. Shares follow the money.
+  const list:Body[]=Array.isArray(b.people)?b.people:[];if(!validDate(b.date))return json({error:'Choose a valid date.'},400);
+  const v=(await partnersOf([propertyId],new Set(await gomzoOwn(propertyId)?[propertyId]:[]))).get(propertyId)!,active=v.people.filter(x=>x.status==='active');
+  if(!active.length)return json({error:'Add a partner first.'},400);
+  const given=new Map<string,number>();for(const x of list){const e=typeof x?.email==='string'?x.email.toLowerCase():'';if(!active.some(a=>a.email===e)||given.has(e)||!validAmount(x.amount,true))return json({error:'Check the amounts for each partner.'},400);given.set(e,x.amount)}
+  if(given.size!==active.length)return json({error:'Enter an amount for every partner.'},400);
+  const total=[...given.values()].reduce((a,n)=>a+n,0);if(total<=0)return json({error:'Enter the total investment.'},400);
+  // Shares in basis points that add up to exactly 100%: largest remainders get the leftover points.
+  const raw=active.map(a=>({a,exact:given.get(a.email)!*FULL_SHARE/total}));const sh=raw.map(r=>({...r,bp:Math.floor(r.exact)}));let rest=FULL_SHARE-sh.reduce((n,r)=>n+r.bp,0);
+  [...sh].sort((x,y)=>(y.exact-y.bp)-(x.exact-x.bp)).forEach(r=>{if(rest>0){r.bp++;rest--}});
+  await db.batch([
+   ...sh.map(r=>db.prepare("INSERT INTO property_investors(property_id,email,name,share,status,invited_by,created_at,joined_at) VALUES(?,?,?,?,'active',?,?,?) ON CONFLICT(property_id,email) DO UPDATE SET share=excluded.share,status='active'").bind(propertyId,r.a.email,r.a.name,r.bp,access.email,now,now)),
+   db.prepare('INSERT INTO property_account_settings(property_id,invested,budget,updated_by,updated_at) VALUES(?,?,0,?,?) ON CONFLICT(property_id) DO UPDATE SET invested=excluded.invested,updated_by=excluded.updated_by,updated_at=excluded.updated_at').bind(propertyId,total,access.email,now),
+   db.prepare("DELETE FROM investor_contributions WHERE property_id=? AND note='Investment split'").bind(propertyId),
+   ...sh.filter(r=>given.get(r.a.email)!>0).map(r=>db.prepare("INSERT INTO investor_contributions(id,property_id,email,amount,paid_on,note,created_by,created_at) VALUES(?,?,?,?,?,'Investment split',?,?)").bind(crypto.randomUUID(),propertyId,r.a.email,given.get(r.a.email),b.date,access.email,now))]);
+  return json({ok:true});
+ }
  const email=validEmail(b.email);if(!email)return json({error:'Enter a valid email address.'},400);
  if(b.action==='investor.invite'){
   // Adding a partner gives them full host access to this property right away, no Gomzo approval needed.

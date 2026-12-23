@@ -97,6 +97,20 @@ test('anyone with a share is a co-host with full host access',async()=>{
  assert.equal((await post('old@example.com',{action:'investor.invite',propertyId:'home-b',email:'new2@example.com',name:'New Two'})).status,201,'a co-host adds co-hosts');
  sql.prepare("DELETE FROM property_investors WHERE property_id='home-b'").run();sql.prepare("DELETE FROM property_hosts WHERE property_id='home-b'").run();
 });
+test('splitting the investment sets shares from the money each partner put in',async()=>{
+ for(const [e,n] of [['c2@example.com','Cee'],['d2@example.com','Dee'],['e2@example.com','Eee']])assert.equal((await post('b@example.com',{action:'investor.invite',propertyId:'home-b',email:e,name:n})).status,201);
+ const split=(people)=>post('b@example.com',{action:'split.save',propertyId:'home-b',date:'2026-12-01',people});
+ assert.equal((await split([{email:'b@example.com',amount:7000000}])).status,400,'every partner needs an amount');
+ assert.equal((await split([['b@example.com',7000000],['c2@example.com',3000000],['d2@example.com',10000000],['e2@example.com',5000000]].map(([email,amount])=>({email,amount})))).status,200);
+ let v=await get('b@example.com','view=manage');
+ assert.deepEqual(v.investors.map(i=>[i.email,i.share]).sort(),[['b@example.com',2800],['c2@example.com',1200],['d2@example.com',4000],['e2@example.com',2000]]);
+ assert.equal(v.homes[0].invested,25000000);assert.equal(v.contributions.filter(c=>c.propertyId==='home-b').length,4);
+ assert.equal((await split(['b@example.com','c2@example.com','d2@example.com','e2@example.com'].map(email=>({email,amount:1000000})))).status,200);
+ v=await get('b@example.com','view=manage');assert.deepEqual(v.investors.map(i=>i.share),[2500,2500,2500,2500]);assert.equal(v.contributions.filter(c=>c.propertyId==='home-b').length,4,'a new split replaces the last one');
+ assert.equal((await post('a@example.com',{action:'split.save',propertyId:'home-b',date:'2026-12-01',people:[]})).status,404);
+ for(const e of ['c2@example.com','d2@example.com','e2@example.com'])await post('b@example.com',{action:'investor.remove',propertyId:'home-b',email:e});
+ sql.prepare("DELETE FROM property_investors WHERE property_id='home-b'").run();sql.prepare("DELETE FROM investor_contributions WHERE property_id='home-b'").run();sql.prepare("DELETE FROM property_account_settings WHERE property_id='home-b'").run();
+});
 test('a deleted property disappears for its host and its investors',async()=>{sql.prepare('INSERT INTO property_deletions VALUES(?,?,?)').run('home-b','b@example.com',now);assert.equal((await get('b@example.com','view=manage')).homes.length,0);assert.equal((await get('new@example.com','view=investor')).homes.length,0);assert.equal((await post('b@example.com',entry('home-b'))).status,404)});
 test('month sums, shares and monthly reminders',()=>{
  const e=(o)=>({id:'1',propertyId:'p',kind:'expense',category:'Rent',amount:100,date:'2026-10-31',note:'',repeat:false,repeatDay:31,hasBill:false,...o});

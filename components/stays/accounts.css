@@ -295,3 +295,22 @@
  .an-pill{min-height:22px;padding:0 9px;font-size:12px}
 }
 @media(max-width:760px){.an-shell .ac-investor.invited .ac-actions>button{padding:0 8px;gap:6px;font-size:14px}.an-shell section.panel>header .an-add-partner,.an-shell section.panel>header>button.outline{width:100%;justify-content:center}}
+/* partner header buttons and the split popup */
+.an-partner-buttons{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:760px){.an-partner-buttons{width:100%}.an-partner-buttons>button{flex:1 1 0;min-width:0;justify-content:center}
+ .an-shell .ac-row.ac-investor:not(.invited){grid-template-columns:44px minmax(0,1fr) auto}
+ .an-shell .ac-investor:not(.invited) .ac-actions{grid-column:3;grid-row:1;width:auto}}
+.ac-split{display:grid;gap:14px;min-width:0}
+.ac-split-list{display:grid;border:1px solid #e4e8df;border-radius:14px;overflow:hidden}
+.ac-split-row{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid #edf0ea}.ac-split-row:first-child{border-top:0}
+.ac-split-row .ac-avatar{width:36px;height:36px;font-size:15px}
+.ac-split-name{display:grid;min-width:0}.ac-split-name b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ac-split-name small{color:#5f6b5f;font-size:13px}
+.ac-split-input{display:flex;align-items:center;gap:4px;width:140px;height:44px;padding:0 12px;border:1px solid #dce1d6;border-radius:12px;background:#fff;box-sizing:border-box}
+.ac-split-input input{border:0!important;outline:0;background:transparent;width:100%;min-width:0;height:100%;padding:0!important;font:inherit;font-weight:700;text-align:right;box-shadow:none!important}
+.ac-split-input:focus-within{border-color:#244c3c;box-shadow:0 0 0 3px rgba(36,76,60,.12)}
+.ac-split-total{display:flex;justify-content:space-between;align-items:center;margin:0;padding:12px 14px;border-radius:12px;background:#eef2e9;font-size:15px}.ac-split-total strong{font-size:17px}
+@media(max-width:420px){.ac-split-input{width:118px}}
+.ac-split{padding:8px 26px 4px}@media(max-width:760px){.ac-split{padding:8px 18px 4px;gap:12px}}
+.host-invite-dialog .ac-split-input input{flex:1;min-width:0;width:auto!important;height:100%!important;min-height:0!important;border:0!important;outline:0;background:transparent!important;box-shadow:none!important;padding:0!important;margin:0!important;font-size:17px!important;font-weight:700;text-align:right;border-radius:0!important}
+.host-invite-dialog .ac-split-input{flex:none}
+.ac-split .ac-amount{margin-top:0}
