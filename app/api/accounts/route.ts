@@ -31,11 +31,13 @@ export async function GET(req:Request){
   return new Response(Uint8Array.from(atob(m[2]),c=>c.charCodeAt(0)),{headers:{'Content-Type':m[1],'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
  }
  const manage=url.searchParams.get('view')==='manage',access=await hostAccess();
- if(manage&&access.role==='guest')return json({error:'Host access required.'},403);
+ // An active investor is a member of that property: they see all of its accounts and can add entries.
+ const members=new Set((await db.prepare("SELECT property_id FROM property_investors WHERE email=? AND status='active'").bind(email).all<{property_id:string}>()).results.map(r=>r.property_id));
+ if(manage&&access.role==='guest'&&!members.size)return json({error:'Host access required.'},403);
  forgetProperties();// access must follow a removed or transferred home at once, not after the guest cache expires
  const all=await allProperties(true),mine=manage?null:await db.prepare("SELECT property_id,share,status FROM property_investors WHERE email=? AND status IN ('active','invited')").bind(email).all<{property_id:string;share:number;status:string}>();
  const shares=new Map((mine?.results||[]).filter(r=>r.status==='active').map(r=>[r.property_id,r.share]));
- const homes=all.filter(p=>manage?hostsProperty(access,p):shares.has(p.id)),ids=JSON.stringify(homes.map(p=>p.id));
+ const hosted=(p:(typeof all)[number])=>access.role!=='guest'&&hostsProperty(access,p),homes=all.filter(p=>manage?hosted(p)||members.has(p.id):shares.has(p.id)),ids=JSON.stringify(homes.map(p=>p.id));
  const [settings,entries,investors,payouts,requests,contributions]=await Promise.all([
   db.prepare('SELECT property_id,invested,budget FROM property_account_settings WHERE property_id '+inList).bind(ids).all<{property_id:string;invested:number;budget:number}>(),
   db.prepare('SELECT l.id,l.property_id,l.kind,l.category,l.amount,l.entry_date,l.note,l.repeats,l.repeat_day,l.created_by,l.created_name,l.updated_by,l.updated_name,hp.name AS profile_name,up.name AS updater_profile,EXISTS(SELECT 1 FROM property_ledger_bills b WHERE b.entry_id=l.id) AS bill FROM property_ledger l LEFT JOIN host_profiles hp ON hp.email=l.created_by LEFT JOIN host_profiles up ON up.email=l.updated_by WHERE l.property_id '+inList+' ORDER BY l.entry_date DESC,l.created_at DESC').bind(ids).all<any>(),
@@ -45,10 +47,10 @@ export async function GET(req:Request){
   manage?db.prepare('SELECT id,property_id,email,amount,paid_on,note FROM investor_contributions WHERE property_id '+inList+' ORDER BY paid_on DESC').bind(ids).all<any>():db.prepare('SELECT id,property_id,email,amount,paid_on,note FROM investor_contributions WHERE email=? AND property_id '+inList+' ORDER BY paid_on DESC').bind(email,ids).all<any>()
  ]);
  const set=new Map(settings.results.map(s=>[s.property_id,s]));
- const shape=(p:(typeof all)[number]):AccountHome=>({id:p.id,name:p.name,area:p.area,image:photoUrl(p,0,900),type:p.type||'',company:(p as any).companyName||'Gomzo',invested:set.get(p.id)?.invested||0,budget:manage?set.get(p.id)?.budget||0:0,...(manage?{}:{share:shares.get(p.id)})});
+ const shape=(p:(typeof all)[number]):AccountHome=>({id:p.id,name:p.name,area:p.area,image:photoUrl(p,0,900),type:p.type||'',company:(p as any).companyName||'Gomzo',invested:set.get(p.id)?.invested||0,budget:manage?set.get(p.id)?.budget||0:0,...(manage?{canManage:access.role==='company_admin'&&hosted(p),canEdit:access.role!=='super_admin'&&(hosted(p)||members.has(p.id))}:{share:shares.get(p.id)})});
  const label=(id:string)=>{const p=all.find(x=>x.id===id);return p?{id,name:p.name,area:p.area,image:photoUrl(p,0,900)}:null};
  return json({
-  role:access.role,user:{name:user.displayName,email},homes:homes.map(shape),
+  role:access.role==='guest'?'investor':access.role,user:{name:user.displayName,email},homes:homes.map(shape),
   entries:entries.results.map(e=>({id:e.id,propertyId:e.property_id,kind:e.kind,category:e.category,amount:e.amount,date:e.entry_date,note:e.note,repeat:manage&&!!e.repeats,repeatDay:e.repeat_day,hasBill:!!e.bill,addedBy:who(e.created_name||e.profile_name,e.created_by),editedBy:e.updated_by&&e.updated_by!==e.created_by?who(e.updated_name||e.updater_profile,e.updated_by):''})),
   investors:investors.results.map(i=>({propertyId:i.property_id,email:i.email,name:i.name,share:i.share,status:i.status,joinedAt:i.joined_at})),
   payouts:payouts.results.map(p=>({id:p.id,propertyId:p.property_id,email:p.email,amount:p.amount,date:p.paid_on,note:p.note})),
@@ -91,8 +93,14 @@ export async function POST(req:Request){
  }
 
  // ---- Hosts and super admin: every action below checks the property it touches ----
- const access=await hostAccess();if(access.role==='guest')return json({error:'Host access required.'},403);
- const allowed=(p:string)=>canManageProperty(p,access);
+ const access=await hostAccess();
+ // Gomzo's super admin can see every property's accounts but cannot change them.
+ if(access.role==='super_admin')return json({error:'Gomzo admin can view the accounts but cannot change them. The property host makes changes.'},403);
+ const members=new Set((await db.prepare("SELECT property_id FROM property_investors WHERE email=? AND status='active'").bind(me).all<{property_id:string}>()).results.map(r=>r.property_id));
+ if(access.role==='guest'&&!members.size)return json({error:'Host access required.'},403);
+ // Hosts manage everything; investor members can add and change entries of their property.
+ const allowed=async(p:string)=>access.role==='company_admin'&&await canManageProperty(p,access);
+ const canEdit=async(p:string)=>members.has(p)?(await investorShare(me,p))>0:allowed(p);
 
  if(b.action==='entry.save'){
   const myName=text(user.displayName,100);
@@ -100,7 +108,7 @@ export async function POST(req:Request){
   const commands:D1PreparedStatement[]=[],checked=new Set<string>();
   for(const e of list){
    if(!e||typeof e!=='object'||typeof e.propertyId!=='string')return json({error:'Choose a property.'},400);
-   if(!checked.has(e.propertyId)){if(!await allowed(e.propertyId))return denied();checked.add(e.propertyId)}
+   if(!checked.has(e.propertyId)){if(!await canEdit(e.propertyId))return denied();checked.add(e.propertyId)}
    const category=text(e.category,40),note=text(e.note,200);
    if(!['income','expense'].includes(e.kind))return json({error:'Choose income or expense.'},400);
    if(!category)return json({error:'Choose a category.'},400);
@@ -111,7 +119,7 @@ export async function POST(req:Request){
    let entryId=typeof e.id==='string'?e.id:'';
    if(entryId){
     const old=await db.prepare('SELECT property_id FROM property_ledger WHERE id=?').bind(entryId).first<{property_id:string}>();
-    if(!old||!await allowed(old.property_id))return json({error:'Entry not found.'},404);
+    if(!old||!await canEdit(old.property_id))return json({error:'Entry not found.'},404);
     commands.push(db.prepare('UPDATE property_ledger SET property_id=?,kind=?,category=?,amount=?,entry_date=?,note=?,repeats=?,repeat_day=?,updated_at=?,updated_by=?,updated_name=? WHERE id=?').bind(e.propertyId,e.kind,category,e.amount,e.date,note,e.repeat?1:0,day,now,access.email,myName,entryId));
    }else{entryId=crypto.randomUUID();commands.push(db.prepare('INSERT INTO property_ledger(id,property_id,kind,category,amount,entry_date,note,repeats,repeat_day,created_by,created_name,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(entryId,e.propertyId,e.kind,category,e.amount,e.date,note,e.repeat?1:0,day,access.email,myName,now,now))}
    if(e.bill===null)commands.push(db.prepare('DELETE FROM property_ledger_bills WHERE entry_id=?').bind(entryId));
@@ -121,7 +129,7 @@ export async function POST(req:Request){
  }
  if(b.action==='entry.delete'){
   const row=await db.prepare('SELECT property_id FROM property_ledger WHERE id=?').bind(id).first<{property_id:string}>();
-  if(!row||!await allowed(row.property_id))return json({error:'Entry not found.'},404);
+  if(!row||!await canEdit(row.property_id))return json({error:'Entry not found.'},404);
   await db.batch([db.prepare('DELETE FROM property_ledger_bills WHERE entry_id=?').bind(id),db.prepare('DELETE FROM property_ledger WHERE id=?').bind(id)]);return json({ok:true});
  }
  if(b.action==='contribution.delete'){

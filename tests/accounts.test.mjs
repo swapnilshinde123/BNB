@@ -39,6 +39,7 @@ test('hosts manage only their own properties and the super admin sees all',async
  assert.equal((await get('b@example.com','bill='+id)).status,404);assert.equal((await get('a@example.com','bill='+id)).type,'image/png');
  const all=await get('owner@example.com','view=manage');assert.equal(all.role,'super_admin');assert.ok(['home-a','home-b'].every(h=>all.homes.some(x=>x.id===h)));assert.equal(all.entries.length,2);
  assert.equal((await get('stranger@example.com','view=manage')).status,403);
+ assert.ok(all.homes.every(h=>!h.canEdit&&!h.canManage));for(const body of [entry('home-a'),{action:'investor.invite',propertyId:'home-a',email:'q@example.com',name:'Qq',share:100},{action:'settings.save',propertyId:'home-a',invested:1,budget:1}])assert.equal((await post('owner@example.com',body)).status,403,'super admin only views');
 });
 test('entries reject bad input',async()=>{for(const bad of [{amount:0},{amount:1.5},{amount:'5'},{date:'2026-02-31'},{kind:'gift'},{category:''},{bill:'data:text/html;base64,AAAA'}])assert.equal((await post('a@example.com',entry('home-a',bad))).status,400)});
 test('investors are invited by email, accept, and read only their own property',async()=>{
@@ -49,7 +50,9 @@ test('investors are invited by email, accept, and read only their own property',
  assert.equal((await post('stranger@example.com',{action:'invite.answer',propertyId:'home-a',accept:true})).status,409);
  assert.equal((await post('raj@example.com',{action:'invite.answer',propertyId:'home-a',accept:true})).status,200);
  raj=await get('raj@example.com','view=investor');assert.deepEqual(raj.homes.map(h=>[h.id,h.share]),[['home-a',6000]]);assert.equal(raj.entries.length,1);assert.deepEqual(raj.investors,[]);
- assert.equal((await get('raj@example.com','view=manage')).status,403);assert.equal((await post('raj@example.com',entry('home-a'))).status,403);
+ const team=await get('raj@example.com','view=manage');assert.equal(team.role,'investor');assert.deepEqual(team.homes.map(h=>[h.id,h.canEdit,h.canManage]),[['home-a',true,false]]);assert.equal(team.investors.length,2,'members see everyone on their property');
+ assert.equal((await post('raj@example.com',entry('home-a',{note:'Paid by Raj'}))).status,201);assert.equal((await post('raj@example.com',entry('home-b'))).status,404);
+ assert.equal((await post('raj@example.com',{action:'investor.invite',propertyId:'home-a',email:'z@example.com',name:'Zed',share:100})).status,404,'only the host invites');
  assert.equal((await get('raj@example.com','bill='+raj.entries[0].id)).type,'image/png');
  await post('meena@example.com',{action:'invite.answer',propertyId:'home-a',accept:true});
  assert.equal((await post('a@example.com',{action:'payout.save',propertyId:'home-a',email:'meena@example.com',amount:500,date:'2026-12-10',note:'UPI'})).status,201);
@@ -64,7 +67,7 @@ test('money put in by each investor is recorded by the host and seen only by tha
  assert.equal((await post('a@example.com',{action:'contribution.save',propertyId:'home-a',email:'cap@example.com',amount:5000000,date:'2026-12-01',note:'NEFT'})).status,201);
  assert.equal((await post('b@example.com',{action:'contribution.save',propertyId:'home-a',email:'cap@example.com',amount:1,date:'2026-12-01'})).status,404);
  assert.equal((await post('a@example.com',{action:'contribution.save',propertyId:'home-a',email:'nobody@example.com',amount:1,date:'2026-12-01'})).status,404);
- assert.equal((await post('cap@example.com',{action:'contribution.save',propertyId:'home-a',email:'cap@example.com',amount:1,date:'2026-12-01'})).status,403);
+ assert.equal((await post('cap@example.com',{action:'contribution.save',propertyId:'home-a',email:'cap@example.com',amount:1,date:'2026-12-01'})).status,404);
  const mine=await get('cap@example.com','view=investor');assert.equal(mine.contributions.length,1);assert.equal(mine.contributions[0].amount,5000000);
  assert.equal((await get('meena@example.com','view=investor')).contributions.length,0);
  const id=(await get('a@example.com','view=manage')).contributions.find(c=>c.email==='cap@example.com').id;
