@@ -14,6 +14,7 @@ export const EXPENSE_CATEGORIES=['Maintenance','Electricity','Water','Cleaning',
 export const INCOME_CATEGORIES=['Gomzo bookings','Airbnb','Booking.com','Direct booking','Monthly rent','Other'];
 export type Entry={id:string;propertyId:string;kind:'income'|'expense';category:string;amount:number;date:string;note:string;repeat:boolean;repeatDay:number;hasBill:boolean};
 export type Investor={propertyId:string;email:string;name:string;share:number;status:'invited'|'active';joinedAt:number|null};
+export type Contribution={id:string;propertyId:string;email:string;amount:number;date:string;note:string};
 export type Payout={id:string;propertyId:string;email:string;amount:number;date:string;note:string};
 export type AccessRequest={id:string;propertyId:string;email:string;name:string;message:string;createdAt:number};
 export type AccountHome={id:string;name:string;area:string;image:string;type:string;company:string;invested:number;budget:number;share?:number};
@@ -30,6 +31,9 @@ export async function ensureAccounts(){
   db.prepare('CREATE INDEX IF NOT EXISTS property_investors_email ON property_investors(email,status)'),
   db.prepare('CREATE TABLE IF NOT EXISTS investor_payouts(id TEXT PRIMARY KEY,property_id TEXT NOT NULL,email TEXT NOT NULL,amount INTEGER NOT NULL,paid_on TEXT NOT NULL,note TEXT NOT NULL DEFAULT \'\',created_by TEXT NOT NULL,created_at INTEGER NOT NULL)'),
   db.prepare('CREATE INDEX IF NOT EXISTS investor_payouts_home ON investor_payouts(property_id,email)'),
+  // Money each investor has put into the property, against their share of the total investment.
+  db.prepare("CREATE TABLE IF NOT EXISTS investor_contributions(id TEXT PRIMARY KEY,property_id TEXT NOT NULL,email TEXT NOT NULL,amount INTEGER NOT NULL,paid_on TEXT NOT NULL,note TEXT NOT NULL DEFAULT '',created_by TEXT NOT NULL,created_at INTEGER NOT NULL)"),
+  db.prepare('CREATE INDEX IF NOT EXISTS investor_contributions_home ON investor_contributions(property_id,email)'),
   db.prepare("CREATE TABLE IF NOT EXISTS investor_requests(id TEXT PRIMARY KEY,property_id TEXT NOT NULL,email TEXT NOT NULL,name TEXT NOT NULL,message TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'pending',created_at INTEGER NOT NULL,reviewed_at INTEGER,reviewed_by TEXT)"),
   db.prepare("CREATE UNIQUE INDEX IF NOT EXISTS investor_requests_pending ON investor_requests(property_id,email) WHERE status='pending'"),
  ]);

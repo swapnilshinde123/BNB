@@ -58,6 +58,19 @@ test('investors are invited by email, accept, and read only their own property',
  assert.equal((await post('a@example.com',{action:'investor.remove',propertyId:'home-a',email:'raj@example.com'})).status,200);
  assert.equal((await get('raj@example.com','view=investor')).homes.length,0);assert.equal((await get('raj@example.com','bill='+raj.entries[0].id)).status,404);
 });
+test('money put in by each investor is recorded by the host and seen only by that investor',async()=>{
+ await post('a@example.com',{action:'investor.invite',propertyId:'home-a',email:'cap@example.com',name:'Cap One',share:1000});
+ await post('cap@example.com',{action:'invite.answer',propertyId:'home-a',accept:true});
+ assert.equal((await post('a@example.com',{action:'contribution.save',propertyId:'home-a',email:'cap@example.com',amount:5000000,date:'2026-12-01',note:'NEFT'})).status,201);
+ assert.equal((await post('b@example.com',{action:'contribution.save',propertyId:'home-a',email:'cap@example.com',amount:1,date:'2026-12-01'})).status,404);
+ assert.equal((await post('a@example.com',{action:'contribution.save',propertyId:'home-a',email:'nobody@example.com',amount:1,date:'2026-12-01'})).status,404);
+ assert.equal((await post('cap@example.com',{action:'contribution.save',propertyId:'home-a',email:'cap@example.com',amount:1,date:'2026-12-01'})).status,403);
+ const mine=await get('cap@example.com','view=investor');assert.equal(mine.contributions.length,1);assert.equal(mine.contributions[0].amount,5000000);
+ assert.equal((await get('meena@example.com','view=investor')).contributions.length,0);
+ const id=(await get('a@example.com','view=manage')).contributions.find(c=>c.email==='cap@example.com').id;
+ assert.equal((await post('b@example.com',{action:'contribution.delete',id})).status,404);
+ assert.equal((await post('a@example.com',{action:'contribution.delete',id})).status,200);
+});
 test('access requests go to that property’s host and need approval',async()=>{
  const ask=(email,propertyId='home-b')=>post(email,{action:'request.create',propertyId,message:'I invested 20%'});
  assert.equal((await ask('new@example.com')).status,201);assert.equal((await ask('new@example.com')).status,409);assert.equal((await ask('new@example.com','missing')).status,404);

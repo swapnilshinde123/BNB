@@ -34,12 +34,13 @@ export async function GET(req:Request){
  const all=await allProperties(true),mine=manage?null:await db.prepare("SELECT property_id,share,status FROM property_investors WHERE email=? AND status IN ('active','invited')").bind(email).all<{property_id:string;share:number;status:string}>();
  const shares=new Map((mine?.results||[]).filter(r=>r.status==='active').map(r=>[r.property_id,r.share]));
  const homes=all.filter(p=>manage?hostsProperty(access,p):shares.has(p.id)),ids=JSON.stringify(homes.map(p=>p.id));
- const [settings,entries,investors,payouts,requests]=await Promise.all([
+ const [settings,entries,investors,payouts,requests,contributions]=await Promise.all([
   db.prepare('SELECT property_id,invested,budget FROM property_account_settings WHERE property_id '+inList).bind(ids).all<{property_id:string;invested:number;budget:number}>(),
   db.prepare('SELECT l.id,l.property_id,l.kind,l.category,l.amount,l.entry_date,l.note,l.repeats,l.repeat_day,EXISTS(SELECT 1 FROM property_ledger_bills b WHERE b.entry_id=l.id) AS bill FROM property_ledger l WHERE l.property_id '+inList+' ORDER BY l.entry_date DESC,l.created_at DESC').bind(ids).all<any>(),
   manage?db.prepare("SELECT property_id,email,name,share,status,joined_at FROM property_investors WHERE status IN ('active','invited') AND property_id "+inList+' ORDER BY created_at').bind(ids).all<any>():Promise.resolve({results:[] as any[]}),
   manage?db.prepare('SELECT id,property_id,email,amount,paid_on,note FROM investor_payouts WHERE property_id '+inList+' ORDER BY paid_on DESC').bind(ids).all<any>():db.prepare('SELECT id,property_id,email,amount,paid_on,note FROM investor_payouts WHERE email=? AND property_id '+inList+' ORDER BY paid_on DESC').bind(email,ids).all<any>(),
   manage?db.prepare("SELECT id,property_id,email,name,message,created_at FROM investor_requests WHERE status='pending' AND property_id "+inList+' ORDER BY created_at').bind(ids).all<any>():db.prepare("SELECT id,property_id,email,name,message,created_at FROM investor_requests WHERE status='pending' AND email=? ORDER BY created_at").bind(email).all<any>(),
+  manage?db.prepare('SELECT id,property_id,email,amount,paid_on,note FROM investor_contributions WHERE property_id '+inList+' ORDER BY paid_on DESC').bind(ids).all<any>():db.prepare('SELECT id,property_id,email,amount,paid_on,note FROM investor_contributions WHERE email=? AND property_id '+inList+' ORDER BY paid_on DESC').bind(email,ids).all<any>()
  ]);
  const set=new Map(settings.results.map(s=>[s.property_id,s]));
  const shape=(p:(typeof all)[number]):AccountHome=>({id:p.id,name:p.name,area:p.area,image:photoUrl(p,0,900),type:p.type||'',company:(p as any).companyName||'Gomzo',invested:set.get(p.id)?.invested||0,budget:manage?set.get(p.id)?.budget||0:0,...(manage?{}:{share:shares.get(p.id)})});
@@ -49,6 +50,7 @@ export async function GET(req:Request){
   entries:entries.results.map(e=>({id:e.id,propertyId:e.property_id,kind:e.kind,category:e.category,amount:e.amount,date:e.entry_date,note:e.note,repeat:manage&&!!e.repeats,repeatDay:e.repeat_day,hasBill:!!e.bill})),
   investors:investors.results.map(i=>({propertyId:i.property_id,email:i.email,name:i.name,share:i.share,status:i.status,joinedAt:i.joined_at})),
   payouts:payouts.results.map(p=>({id:p.id,propertyId:p.property_id,email:p.email,amount:p.amount,date:p.paid_on,note:p.note})),
+  contributions:contributions.results.map(p=>({id:p.id,propertyId:p.property_id,email:p.email,amount:p.amount,date:p.paid_on,note:p.note})),
   requests:requests.results.map(r=>({id:r.id,propertyId:r.property_id,email:r.email,name:r.name,message:r.message,createdAt:r.created_at,home:label(r.property_id)?.name||''})),
   ...(manage?{}:{
    invites:(mine?.results||[]).filter(r=>r.status==='invited').map(r=>({share:r.share,home:label(r.property_id)})).filter(r=>r.home),
@@ -118,6 +120,11 @@ export async function POST(req:Request){
   if(!row||!await allowed(row.property_id))return json({error:'Entry not found.'},404);
   await db.batch([db.prepare('DELETE FROM property_ledger_bills WHERE entry_id=?').bind(id),db.prepare('DELETE FROM property_ledger WHERE id=?').bind(id)]);return json({ok:true});
  }
+ if(b.action==='contribution.delete'){
+  const row=await db.prepare('SELECT property_id FROM investor_contributions WHERE id=?').bind(id).first<{property_id:string}>();
+  if(!row||!await allowed(row.property_id))return json({error:'Record not found.'},404);
+  await db.prepare('DELETE FROM investor_contributions WHERE id=?').bind(id).run();return json({ok:true});
+ }
  if(b.action==='payout.delete'){
   const row=await db.prepare('SELECT property_id FROM investor_payouts WHERE id=?').bind(id).first<{property_id:string}>();
   if(!row||!await allowed(row.property_id))return json({error:'Payout not found.'},404);
@@ -153,6 +160,10 @@ export async function POST(req:Request){
  if(!current)return json({error:'Investor not found.'},404);
  if(b.action==='investor.update'){const name=text(b.name,100);if(name.length<2)return json({error:'Enter the investor’s name.'},400);return await giveShare(propertyId,email,name,b.share,current.status)||json({ok:true})}
  if(b.action==='investor.remove'){await db.prepare("UPDATE property_investors SET status='removed' WHERE property_id=? AND email=?").bind(propertyId,email).run();return json({ok:true})}
+ if(b.action==='contribution.save'){
+  if(!validAmount(b.amount))return json({error:'Enter an amount above zero.'},400);if(!validDate(b.date))return json({error:'Choose a valid date.'},400);
+  await db.prepare('INSERT INTO investor_contributions(id,property_id,email,amount,paid_on,note,created_by,created_at) VALUES(?,?,?,?,?,?,?,?)').bind(crypto.randomUUID(),propertyId,email,b.amount,b.date,text(b.note,200),access.email,now).run();return json({ok:true},201);
+ }
  if(b.action==='payout.save'){
   if(!validAmount(b.amount))return json({error:'Enter an amount above zero.'},400);if(!validDate(b.date))return json({error:'Choose a valid date.'},400);
   await db.prepare('INSERT INTO investor_payouts(id,property_id,email,amount,paid_on,note,created_by,created_at) VALUES(?,?,?,?,?,?,?,?)').bind(crypto.randomUUID(),propertyId,email,b.amount,b.date,text(b.note,200),access.email,now).run();return json({ok:true},201);

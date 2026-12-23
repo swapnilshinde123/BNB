@@ -252,3 +252,16 @@
 @media(max-width:760px){.ac-import{padding:8px 18px 0}.ac-import .ac-buttons{margin:0 -18px}}
 @media(max-width:760px){.an-shell .an-title{display:block!important}.an-shell .an-title .an-add-prop{margin-top:14px!important;width:100%}}
 .an-shell .ac-datefield.stay-date-trigger>span.ac-datefield-text{flex:1 1 auto!important;text-align:left!important}
+
+/* import: the action button stays at the bottom of the sheet, nothing cut off */
+.ac-pick{position:relative;overflow:hidden;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}.ac-pick input{position:absolute;inset:0;opacity:0;cursor:pointer}.ac-pick.busy{opacity:.7}
+.ac-import .ac-buttons{position:sticky;bottom:0;background:#fffefa;padding:12px 26px calc(16px + env(safe-area-inset-bottom,0px));z-index:2;border-top:1px solid #eef0ea}
+.ac-import .ac-buttons>*{flex:1 1 0;min-height:50px}
+@media(max-width:760px){
+ .ac-import{gap:12px}.ac-import-steps>div{font-size:14px}
+ .ac-drop{padding:18px 14px}.ac-drop svg{width:22px;height:22px}
+ .ac-import .ac-buttons{padding:12px 18px calc(16px + env(safe-area-inset-bottom,0px))}
+ .ac-import-list{max-height:none}
+}
+@media(max-width:760px){.ac-drop{display:none!important}.ac-import-dl .outline{flex:1 1 140px;font-size:13.5px}}
+.an-capital{display:grid;gap:4px;margin-top:6px;max-width:420px}.an-capital .an-track{height:7px}.an-capital small{font-size:12.5px;color:#5d6a60}.an-capital.due small{color:#8a5a12;font-weight:650}
