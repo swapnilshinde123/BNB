@@ -5,7 +5,7 @@ import {PayFlow,savedPayFlow,type PayFlowData} from '@/components/stays/pay-flow
 import {ErrorSpotlight,spotlight} from '@/components/stays/error-spotlight';
 import {Pager,pageOf} from '@/components/stays/pager';
 import {countLabel} from '@/lib/count-label';
-import {gomzoLinkedIn} from '@/lib/brand-links';
+import {gomzoLinkedIn,gomzoInstagram} from '@/lib/brand-links';
 import {areaPages,areaPath} from '@/lib/seo';
 import '@/components/stays/social-links.css';
 import {PropertyGallery} from "@/components/stays/property-gallery";
@@ -254,7 +254,7 @@ export default function StayApp({initialPage='explore'}:{initialPage?:'explore'|
   <div className="gf-main">
    <div className="gf-story"><button className="gf-brand" onClick={()=>navigate('explore')} aria-label="Gomzo home"><span className="logo-hat"><img src="/brand/gomzo-wordmark.png" alt="Gomzo" width={240} height={43}/></span></button><p>Thoughtful stays across cities, with a real host just a message away.</p><span className="gf-pill"><MapPin size={14}/> Pune, Maharashtra</span><a className="gf-pill" href={"https://wa.me/"+brand.whatsapp} target="_blank" rel="noreferrer"><MessageCircle size={14}/> Customer care (WhatsApp) {brand.whatsappLabel}</a></div>
    <nav className="gf-col" aria-label="Explore Gomzo"><span className="gf-label">Explore</span><button onClick={()=>navigate('explore')}>Find a stay</button><button onClick={()=>navigate('saved')}>Saved homes</button><a href="/list-your-property">List your property</a><a href="/how-it-works">How it works</a></nav>
-   <nav className="gf-col" aria-label="Your account"><span className="gf-label">Your stays</span><button onClick={()=>navigate('bookings')}>My bookings</button><button onClick={()=>navigate('login','/my-bookings')}>Sign in</button><a href="/faq">Booking FAQs</a><a href={gomzoLinkedIn} target="_blank" rel="noopener noreferrer" aria-label="Gomzo on LinkedIn">LinkedIn <ArrowUpRight size={13}/></a></nav>
+   <nav className="gf-col" aria-label="Your account"><span className="gf-label">Your stays</span><button onClick={()=>navigate('bookings')}>My bookings</button><button onClick={()=>navigate('login','/my-bookings')}>Sign in</button><a href="/faq">Booking FAQs</a><a href={gomzoLinkedIn} target="_blank" rel="noopener noreferrer" aria-label="Gomzo on LinkedIn">LinkedIn <ArrowUpRight size={13}/></a><a href={gomzoInstagram} target="_blank" rel="noopener noreferrer" aria-label="Gomzo on Instagram">Instagram <ArrowUpRight size={13}/></a></nav>
    <div className="gf-postcard" aria-label="A little escape. A lot like home."><span className="gf-stamp" aria-hidden="true"><b>PUNE</b><small>MH · IN</small></span><span className="gf-label">A little escape. A lot like home.</span><p>Find a place that feels like <em>yours.</em></p><span className="gf-coord">18.5204° N · 73.8567° E</span></div>
   </div>
   {(()=>{const areas=listingsReady?Object.entries(areaPages).filter(([,v])=>v.area&&listings.some(p=>p.active!==false&&p.area.toLowerCase()===v.area!.toLowerCase())):[];return <nav className="gf-areas" aria-label="Stays in Pune"><span className="gf-label">Stays in Pune</span><div><a href="/stays/pune">All Pune stays</a><a href="/guides/where-to-stay-in-pune">Where to stay in Pune</a>{areas.map(([slug,v])=><a key={slug} href={areaPath(slug)}>{v.area}</a>)}<a href="/about">About Gomzo</a><a href="/host-plan">Host plan</a><a href="/contact">Contact</a></div></nav>})()}
