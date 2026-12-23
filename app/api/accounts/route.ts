@@ -71,7 +71,7 @@ export async function GET(req:Request){
  if(manage){for(const [id,v] of await partnersOf(homes.map(h=>h.id),new Set(homes.filter(h=>!(h as any).companyId).map(h=>h.id)))){if(!v.custom)auto.add(id);for(const x of v.people)people.set(id+'|'+x.email,x)}}
  else for(const i of investors.results)people.set(i.property_id+'|'+i.email,{...i,kind:'investor'});
  const set=new Map(settings.results.map(s=>[s.property_id,s]));
- const shape=(p:(typeof all)[number]):AccountHome=>({id:p.id,name:p.name,area:p.area,image:photoUrl(p,0,900),type:p.type||'',company:(p as any).companyName||'Gomzo',invested:set.get(p.id)?.invested||0,budget:manage?set.get(p.id)?.budget||0:0,...(manage?{equalShares:auto.has(p.id),canManage:manageable(p),canEdit:manageable(p)||members.has(p.id)}:{share:shares.get(p.id)})});
+ const shape=(p:(typeof all)[number]):AccountHome=>({id:p.id,name:p.name,area:p.area,image:photoUrl(p,0,900),type:p.type||'',company:(p as any).companyName||'Gomzo',invested:set.get(p.id)?.invested||0,budget:manage?set.get(p.id)?.budget||0:0,...(manage?{equalShares:auto.has(p.id),lead:access.role==='super_admin'?!(p as any).companyId:access.role==='company_admin'&&!!access.companyId&&(p as any).companyId===access.companyId,canManage:manageable(p),canEdit:manageable(p)||members.has(p.id)}:{share:shares.get(p.id)})});
  const label=(id:string)=>{const p=all.find(x=>x.id===id);return p?{id,name:p.name,area:p.area,image:photoUrl(p,0,900)}:null};
  return json({
   role:access.role==='guest'?'investor':access.role,user:{name:user.displayName,email},homes:homes.map(shape),
@@ -122,6 +122,9 @@ export async function POST(req:Request){
  if(access.role==='guest'&&!members.size)return json({error:'Host access required.'},403);
  // Every host of a property manages it fully. Gomzo's super admin manages only Gomzo's own homes and views the rest.
  const allowed=async(p:string)=>access.role==='company_admin'?await canManageProperty(p,access):access.role==='super_admin'&&await gomzoOwn(p);
+ // The main host (Gomzo for its own homes, the host company's team for theirs) decides partners and shares; co-hosts manage the rest.
+ const lead=async(p:string)=>access.role==='super_admin'?await gomzoOwn(p):access.role==='company_admin'&&!!access.companyId&&!!await db.prepare('SELECT 1 FROM property_governance WHERE property_id=? AND company_id=?').bind(p,access.companyId).first();
+ const leadOnly=['split.save','share.transfer','investor.invite','investor.update','investor.remove','investor.resend'];
  const canEdit=async(p:string)=>members.has(p)?(await investorShare(me,p))>0:allowed(p);
 
  if(b.action==='entry.save'){
@@ -180,6 +183,19 @@ export async function POST(req:Request){
  if(b.action==='settings.save'){
   if(!validAmount(b.invested,true)||!validAmount(b.budget,true))return json({error:'Enter amounts as numbers.'},400);
   await db.prepare('INSERT INTO property_account_settings(property_id,invested,budget,updated_by,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(property_id) DO UPDATE SET invested=excluded.invested,budget=excluded.budget,updated_by=excluded.updated_by,updated_at=excluded.updated_at').bind(propertyId,b.invested,b.budget,access.email,now).run();return json({ok:true});
+ }
+ if(leadOnly.includes(b.action)&&!await lead(propertyId))return json({error:'Only the main host of this property can change partners and shares.'},403);
+ if(b.action==='share.transfer'){
+  // Move part of one partner's share to another. Everyone's current share is saved first, so nothing else changes.
+  const from=validEmail(b.from),to=validEmail(b.to),amount=b.share;
+  if(!from||!to||from===to)return json({error:'Choose two different partners.'},400);
+  if(!Number.isInteger(amount)||amount<1)return json({error:'Enter a share above 0%.'},400);
+  const v=(await partnersOf([propertyId],new Set(await gomzoOwn(propertyId)?[propertyId]:[]))).get(propertyId)!,act=v.people.filter(x=>x.status==='active'),a=act.find(x=>x.email===from),c=act.find(x=>x.email===to);
+  if(!a||!c)return json({error:'Partner not found.'},404);
+  if(amount>a.share)return json({error:a.name+' has only '+percent(a.share)+' to give.'},409);
+  a.share-=amount;c.share+=amount;
+  await db.batch(act.map(x=>db.prepare("INSERT INTO property_investors(property_id,email,name,share,status,invited_by,created_at,joined_at) VALUES(?,?,?,?,'active',?,?,?) ON CONFLICT(property_id,email) DO UPDATE SET share=excluded.share,status='active'").bind(propertyId,x.email,x.name,x.share,access.email,now,now)));
+  return json({ok:true});
  }
  if(b.action==='split.save'){
   // Total investment split between the partners, equally or by what each one put in. Shares follow the money.

@@ -17,7 +17,7 @@ export type Investor={propertyId:string;email:string;name:string;share:number;st
 export type Contribution={id:string;propertyId:string;email:string;amount:number;date:string;note:string};
 export type Payout={id:string;propertyId:string;email:string;amount:number;date:string;note:string};
 export type AccessRequest={id:string;propertyId:string;email:string;name:string;message:string;createdAt:number};
-export type AccountHome={id:string;name:string;area:string;image:string;type:string;company:string;invested:number;budget:number;share?:number;equalShares?:boolean;canManage?:boolean;canEdit?:boolean};
+export type AccountHome={id:string;name:string;area:string;image:string;type:string;company:string;invested:number;budget:number;share?:number;equalShares?:boolean;lead?:boolean;canManage?:boolean;canEdit?:boolean};
 
 let ready=false;
 export async function ensureAccounts(){

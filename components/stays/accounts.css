@@ -322,3 +322,10 @@
 .host-invite-dialog .ac-split-input input:focus,.host-invite-dialog .ac-split-input input:focus-visible{outline:none!important;box-shadow:none!important;border:0!important}
 .host-invite-dialog .ac-split-input:focus-within{border-color:#244c3c;box-shadow:0 0 0 3px rgba(36,76,60,.14)}
 .host-invite-dialog .ac-split-check:focus{outline:none!important}.host-invite-dialog .ac-split-check:focus-visible{outline:2px solid #70936b!important;outline-offset:2px}
+/* transfer share */
+.ac-share-input{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 auto;width:min(240px,100%);min-height:72px;padding:0 18px;border:1px solid #dce1d6;border-radius:18px;background:#fff;box-sizing:border-box;font-size:36px;font-weight:700;color:#243d2e}
+.host-invite-dialog .ac-share-input input{flex:1;min-width:0;width:auto!important;border:0!important;outline:none!important;background:transparent!important;box-shadow:none!important;padding:0!important;font-size:36px!important;font-weight:700;text-align:right;color:inherit}
+.ac-share-input:focus-within{border-color:#244c3c;box-shadow:0 0 0 3px rgba(36,76,60,.14)}
+.ac-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}.ac-chips .outline{min-height:36px;height:36px;padding:0 14px;border-radius:18px;font-size:14px}
+.an-transfer{height:40px;min-height:40px;white-space:nowrap}
+@media(max-width:760px){.an-shell .ac-investor:not(.invited) .ac-actions{grid-column:2/-1;grid-row:auto}.an-shell .ac-row.ac-investor:not(.invited){grid-template-columns:44px minmax(0,1fr)}.an-shell .ac-investor .ac-actions>.an-transfer{flex:0 0 auto}}
