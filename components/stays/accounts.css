@@ -340,3 +340,8 @@
 .ac-share-input{gap:2px}
 .ac-share-max{text-align:center!important}
 .ac-two-buttons>button{height:52px;min-height:52px;margin:0!important;box-shadow:none}
+/* partner faces on property cards */
+.an-prop-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}.an-prop-head>b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.an-faces{display:inline-flex;flex:none;align-items:center;padding-left:8px}
+.an-face{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;margin-left:-10px;border-radius:50%;border:2.5px solid #fff;color:#fff;font-size:14px;font-weight:700;box-sizing:border-box;position:relative}
+.an-face.more{background:#eef2e9;color:#244c3c;font-size:13px;z-index:0}

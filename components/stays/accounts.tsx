@@ -158,7 +158,7 @@ export function Accounts({view}:{view:'manage'|'investor'}){
    <div className="ac-two"><section className="panel"><header><h2>Month by month</h2><button type="button" className="outline" onClick={csv}><Download size={15}/>CSV</button></header><MonthTable data={sums} share={manage?undefined:m=>myShare(m?sums.entries.filter(e=>e.date.startsWith(m)):sums.entries)}/></section><section className="panel"><h2>Where the money goes</h2><Categories entries={sums.entries}/></section></div></>}
   </>}
 
-  {homes.length>0&&tab==='properties'&&<div className="an-props">{mine.map(h=>{const t=totals(sums.entries.filter(e=>e.propertyId===h.id)),n=data.investors.filter(i=>i.propertyId===h.id&&i.status==='active').length;return <button type="button" className="an-prop" key={h.id} onClick={()=>go('overview',h.id)} aria-label={'Open accounts for '+h.name}><HomeImage home={h} className="an-prop-photo"/><span className="an-prop-body"><b>{h.name}</b><small>{[h.type,h.area].filter(Boolean).join(', ')}{manage?(n?' · '+n+' investor'+(n===1?'':'s'):''):h.share?' · your share '+pct(h.share):''}</small><span className="an-prop-figs"><span><small>Income</small><strong>{compact(t.income)}</strong></span><span><small>Expenses</small><strong>{compact(t.expense)}</strong></span><span><small>{t.net<0?'Loss':'Profit'}</small><strong className={t.net<0?'ac-neg':'ac-pos'}>{compact(t.net)}</strong></span></span></span></button>})}</div>}
+  {homes.length>0&&tab==='properties'&&<div className="an-props">{mine.map(h=>{const t=totals(sums.entries.filter(e=>e.propertyId===h.id)),team=data.investors.filter(i=>i.propertyId===h.id&&i.status==='active'),n=team.length;return <button type="button" className="an-prop" key={h.id} onClick={()=>go('overview',h.id)} aria-label={'Open accounts for '+h.name}><HomeImage home={h} className="an-prop-photo"/><span className="an-prop-body"><span className="an-prop-head"><b>{h.name}</b>{manage&&n>0&&<Faces people={team}/>}</span><small>{[h.type,h.area].filter(Boolean).join(', ')}{manage?(n?' · '+n+' partner'+(n===1?'':'s'):''):h.share?' · your share '+pct(h.share):''}</small><span className="an-prop-figs"><span><small>Income</small><strong>{compact(t.income)}</strong></span><span><small>Expenses</small><strong>{compact(t.expense)}</strong></span><span><small>{t.net<0?'Loss':'Profit'}</small><strong className={t.net<0?'ac-neg':'ac-pos'}>{compact(t.net)}</strong></span></span></span></button>})}</div>}
 
   {homes.length>0&&tab==='reports'&&<><section className="panel"><header><h2>Property-wise</h2><button type="button" className="outline" onClick={csv}><Download size={15}/>Download CSV</button></header><table className="ac-table"><thead><tr><th>Property</th><th>Income</th><th>Expenses</th><th>Profit</th><th>Margin</th></tr></thead><tbody>{mine.map(h=>{const t=totals(sums.entries.filter(e=>e.propertyId===h.id));return <tr key={h.id}><td>{h.name}</td><td data-label="Income">{rupees(t.income)}</td><td data-label="Expenses">{rupees(t.expense)}</td><td><Money value={t.net} signed/></td><td data-label="Margin">{t.income?Math.round(t.net/t.income*100)+'%':'–'}</td></tr>})}</tbody></table></section><div className="ac-two"><section className="panel"><h2>Month-wise</h2><MonthTable data={sums}/></section><section className="panel"><h2>Expenses by category</h2><Categories entries={sums.entries}/></section></div></>}
 
@@ -230,6 +230,16 @@ function ImportPanel({data,homeId,run,onClose}:{data:Data;homeId:string;run:(bod
   {error&&<p className="error" role="alert">{error}</p>}
   {rows&&<div className="ac-buttons"><button type="button" className="primary" disabled={!ready.length||!!saving} onClick={()=>void save()}>{saving||(ready.length?`Import ${ready.length} ${ready.length===1?'entry':'entries'}`:'Nothing new to import')}</button></div>}
  </div></>
+}
+
+const FACE_COLORS=['#244c3c','#b85c38','#3d6b8c','#7a5a12','#6b4c8a','#2f7a6b'];
+/** Overlapping partner circles: up to 3 faces, or 2 faces and "+N" when there are more. */
+function Faces({people}:{people:Investor[]}){
+ const shown=people.length>3?people.slice(0,2):people,more=people.length-shown.length;
+ return <span className="an-faces" aria-label={people.map(p=>p.name).join(', ')} title={people.map(p=>p.name+' · '+(+(p.share/100).toFixed(2))+'%').join('\n')}>
+  {shown.map((p,i)=><span key={p.email} className="an-face" style={{background:FACE_COLORS[[...p.email].reduce((a,ch)=>a+ch.charCodeAt(0),0)%FACE_COLORS.length],zIndex:10-i}}>{(p.name||p.email)[0]?.toUpperCase()}</span>)}
+  {more>0&&<span className="an-face more">+{more}</span>}
+ </span>
 }
 
 /** The main host moves part of one partner's share to another partner. */
