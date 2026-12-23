@@ -191,3 +191,15 @@
  .an-shell .ac-notice{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 }
 @media(max-width:760px){.an-tabs .an-tab-add{background:#dd643f;color:#fff;border-radius:50%;min-height:0;box-shadow:0 6px 14px -4px #dd643f88}}
+
+/* date boxes use the admin's own date trigger and calendar */
+.ac-datefield.stay-date-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;height:48px;padding:0 14px;box-sizing:border-box;border:1px solid #dce1d6;border-radius:12px;background:#fff;color:#243d2e;font:inherit;font-size:15px;font-weight:500;cursor:pointer;text-align:left}
+.ac-datefield svg{flex-shrink:0;color:#5d6a60}.ac-datefield-text{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ac-datefield-text.empty{color:#8a938c;font-weight:400}
+.ac-datefield[data-state=open],.ac-datefield:focus-visible{outline:0;border-color:#244c3c;box-shadow:0 0 0 3px #244c3c22}
+.ac-date-pop{z-index:600}.ac-date-clear{display:block;margin:6px auto 0;min-height:40px;font-weight:650;color:#244c3c}
+@media(max-width:760px){
+ .an-tabs{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+ .an-shell .ac-add{display:inline-flex!important;width:100%}
+ .an-shell .ac-toolbar{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+}
+.ac-datefield.stay-date-trigger>span{text-align:left!important;justify-content:flex-start}
