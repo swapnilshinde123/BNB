@@ -51,24 +51,27 @@ export async function GET(req:Request){
   const m=/^data:(image\/[a-z]+);base64,(.*)$/.exec(row.data);if(!m)return json({error:'Bill not found.'},404);
   return new Response(Uint8Array.from(atob(m[2]),c=>c.charCodeAt(0)),{headers:{'Content-Type':m[1],'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
  }
- const manage=url.searchParams.get('view')==='manage',access=await hostAccess();
- // An active investor is a member of that property: they see all of its accounts and can add entries.
- const members=new Set((await db.prepare("SELECT property_id FROM property_investors WHERE email=? AND status='active'").bind(email).all<{property_id:string}>()).results.map(r=>r.property_id));
- if(manage&&access.role==='guest'&&!members.size)return json({error:'Host access required.'},403);
+ const manage=url.searchParams.get('view')==='manage';
  forgetProperties();// access must follow a removed or transferred home at once, not after the guest cache expires
- const all=await allProperties(true),mine=manage?null:await db.prepare("SELECT property_id,share,status FROM property_investors WHERE email=? AND status IN ('active','invited')").bind(email).all<{property_id:string;share:number;status:string}>();
+ // Access, memberships and the property list do not depend on each other: load them together.
+ const [access,memberRows,all]=await Promise.all([hostAccess(),db.prepare("SELECT property_id FROM property_investors WHERE email=? AND status='active'").bind(email).all<{property_id:string}>(),allProperties(true)]);
+ // An active investor is a member of that property: they see all of its accounts and can add entries.
+ const members=new Set(memberRows.results.map(r=>r.property_id));
+ if(manage&&access.role==='guest'&&!members.size)return json({error:'Host access required.'},403);
+ const mine=manage?null:await db.prepare("SELECT property_id,share,status FROM property_investors WHERE email=? AND status IN ('active','invited')").bind(email).all<{property_id:string;share:number;status:string}>();
  const shares=new Map((mine?.results||[]).filter(r=>r.status==='active').map(r=>[r.property_id,r.share]));
  const hosted=(p:(typeof all)[number])=>access.role!=='guest'&&hostsProperty(access,p),manageable=(p:(typeof all)[number])=>access.role==='company_admin'?hosted(p):access.role==='super_admin'&&!(p as any).companyId,homes=all.filter(p=>manage?hosted(p)||members.has(p.id):shares.has(p.id)),ids=JSON.stringify(homes.map(p=>p.id));
- const [settings,entries,investors,payouts,requests,contributions]=await Promise.all([
+ const [settings,entries,investors,payouts,requests,contributions,partnerMap]=await Promise.all([
   db.prepare('SELECT property_id,invested,budget FROM property_account_settings WHERE property_id '+inList).bind(ids).all<{property_id:string;invested:number;budget:number}>(),
   db.prepare('SELECT l.id,l.property_id,l.kind,l.category,l.amount,l.entry_date,l.note,l.repeats,l.repeat_day,l.created_by,l.created_name,l.updated_by,l.updated_name,hp.name AS profile_name,up.name AS updater_profile,EXISTS(SELECT 1 FROM property_ledger_bills b WHERE b.entry_id=l.id) AS bill FROM property_ledger l LEFT JOIN host_profiles hp ON hp.email=l.created_by LEFT JOIN host_profiles up ON up.email=l.updated_by WHERE l.property_id '+inList+' ORDER BY l.entry_date DESC,l.created_at DESC').bind(ids).all<any>(),
   manage?db.prepare("SELECT property_id,email,name,share,status,joined_at FROM property_investors WHERE status IN ('active','invited') AND property_id "+inList+' ORDER BY created_at').bind(ids).all<any>():Promise.resolve({results:[] as any[]}),
   manage?db.prepare('SELECT id,property_id,email,amount,paid_on,note FROM investor_payouts WHERE property_id '+inList+' ORDER BY paid_on DESC').bind(ids).all<any>():db.prepare('SELECT id,property_id,email,amount,paid_on,note FROM investor_payouts WHERE email=? AND property_id '+inList+' ORDER BY paid_on DESC').bind(email,ids).all<any>(),
   manage?db.prepare("SELECT id,property_id,email,name,message,created_at FROM investor_requests WHERE status='pending' AND property_id "+inList+' ORDER BY created_at').bind(ids).all<any>():db.prepare("SELECT id,property_id,email,name,message,created_at FROM investor_requests WHERE status='pending' AND email=? ORDER BY created_at").bind(email).all<any>(),
-  manage?db.prepare('SELECT id,property_id,email,amount,paid_on,note FROM investor_contributions WHERE property_id '+inList+' ORDER BY paid_on DESC').bind(ids).all<any>():db.prepare('SELECT id,property_id,email,amount,paid_on,note FROM investor_contributions WHERE email=? AND property_id '+inList+' ORDER BY paid_on DESC').bind(email,ids).all<any>()
+  manage?db.prepare('SELECT id,property_id,email,amount,paid_on,note FROM investor_contributions WHERE property_id '+inList+' ORDER BY paid_on DESC').bind(ids).all<any>():db.prepare('SELECT id,property_id,email,amount,paid_on,note FROM investor_contributions WHERE email=? AND property_id '+inList+' ORDER BY paid_on DESC').bind(email,ids).all<any>(),
+  manage?partnersOf(homes.map(h=>h.id),new Set(homes.filter(h=>!(h as any).companyId).map(h=>h.id))):Promise.resolve(new Map())
  ]);
  const people=new Map<string,any>(),auto=new Set<string>();
- if(manage){for(const [id,v] of await partnersOf(homes.map(h=>h.id),new Set(homes.filter(h=>!(h as any).companyId).map(h=>h.id)))){if(!v.custom)auto.add(id);for(const x of v.people)people.set(id+'|'+x.email,x)}}
+ if(manage){for(const [id,v] of partnerMap as Awaited<ReturnType<typeof partnersOf>>){if(!v.custom)auto.add(id);for(const x of v.people)people.set(id+'|'+x.email,x)}}
  else for(const i of investors.results)people.set(i.property_id+'|'+i.email,{...i,kind:'investor'});
  const set=new Map(settings.results.map(s=>[s.property_id,s]));
  const shape=(p:(typeof all)[number]):AccountHome=>({id:p.id,name:p.name,area:p.area,image:photoUrl(p,0,900),type:p.type||'',company:(p as any).companyName||'Gomzo',invested:set.get(p.id)?.invested||0,budget:manage?set.get(p.id)?.budget||0:0,...(manage?{equalShares:auto.has(p.id),lead:access.role==='super_admin'?!(p as any).companyId:access.role==='company_admin'&&!!access.companyId&&(p as any).companyId===access.companyId,canManage:manageable(p),canEdit:manageable(p)||members.has(p.id)}:{share:shares.get(p.id)})});

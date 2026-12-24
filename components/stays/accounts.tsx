@@ -82,7 +82,7 @@ function EntryRow({entry,home,onOpen}:{entry:Entry;home?:string;onOpen?:()=>void
  return <div className="ac-entry">{onOpen?<button type="button" className="ac-row" onClick={onOpen}>{body}</button>:<div className="ac-row">{body}</div>}{entry.hasBill&&<a href={'/api/accounts?bill='+encodeURIComponent(entry.id)} target="_blank" rel="noreferrer">Bill</a>}</div>
 }
 
-type Sheet={type:'import'}|{type:'transfer';home:AccountHome;from:Investor}|{type:'split';home:AccountHome}|{type:'entry';entry?:Entry;kind?:'income'|'expense'}|{type:'settings';home:AccountHome}|{type:'investor';home:string;investor?:Investor}|{type:'payout';investor:Investor;due:number}|{type:'contribution';investor:Investor;due:number}|{type:'review';request:AccessRequest&{home:string}}|{type:'confirm';title:string;text:string;action:string;body:object};
+type Sheet={type:'import'}|{type:'property';home:AccountHome;income:number;expense:number;count:number;period:string;open:()=>void}|{type:'transfer';home:AccountHome;from:Investor}|{type:'split';home:AccountHome}|{type:'entry';entry?:Entry;kind?:'income'|'expense'}|{type:'settings';home:AccountHome}|{type:'investor';home:string;investor?:Investor}|{type:'payout';investor:Investor;due:number}|{type:'contribution';investor:Investor;due:number}|{type:'review';request:AccessRequest&{home:string}}|{type:'confirm';title:string;text:string;action:string;body:object};
 
 type Tab='overview'|'properties'|'entries'|'investors'|'reports';
 const SECTIONS:[Tab,string,LucideIcon][]=[['overview','Overview',LayoutDashboard],['properties','Properties',Building2],['entries','Entries',List],['investors','Partners',Users],['reports','Reports',ChartNoAxesColumn]];
@@ -96,7 +96,7 @@ export function Accounts({view}:{view:'manage'|'investor'}){
  const [data,setData]=useState<Data|null>(null),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false);
  const [homeId,setHomeId]=useState('all'),[range,setRange]=useState<Range>('12'),[tab,setTab]=useState<Tab>('overview'),[sheet,setSheet]=useState<Sheet|null>(null);
  const [search,setSearch]=useState(''),[kind,setKind]=useState('all'),[limit,setLimit]=useState(40),[from,setFrom]=useState(''),[to,setTo]=useState(''),[pageNo,setPageNo]=useState(1);
- const load=useCallback(async()=>{try{const r=await fetch('/api/accounts?view='+view,{cache:'no-store'}),d:any=await r.json();if(!r.ok)throw new Error(d.error);setData(d);setError('')}catch(e){setError(e instanceof Error&&e.message?e.message:'Could not load the accounts.')}},[view]);
+ const load=useCallback(async()=>{try{const first=view==='manage'?await takeEarly():null,r=first&&first.ok?first:await fetch('/api/accounts?view='+view,{cache:'no-store'}),d:any=await r.json();if(!r.ok)throw new Error(d.error);setData(d);setError('')}catch(e){setError(e instanceof Error&&e.message?e.message:'Could not load the accounts.')}},[view]);
  useEffect(()=>{void load()},[load]);
  useKeyboardSafe(!!sheet);
  useEffect(()=>{if(!manage)return;const read=()=>{const id=location.hash.slice(1);setTab(SECTIONS.some(([s])=>s===id)?id as Tab:'overview')};read();window.addEventListener('hashchange',read);return()=>window.removeEventListener('hashchange',read)},[manage]);
@@ -158,7 +158,7 @@ export function Accounts({view}:{view:'manage'|'investor'}){
    <div className="ac-two"><section className="panel"><header><h2>Month by month</h2><button type="button" className="outline" onClick={csv}><Download size={15}/>CSV</button></header><MonthTable data={sums} share={manage?undefined:m=>myShare(m?sums.entries.filter(e=>e.date.startsWith(m)):sums.entries)}/></section><section className="panel"><h2>Where the money goes</h2><Categories entries={sums.entries}/></section></div></>}
   </>}
 
-  {homes.length>0&&tab==='properties'&&<div className="an-props">{mine.map(h=>{const t=totals(sums.entries.filter(e=>e.propertyId===h.id)),team=data.investors.filter(i=>i.propertyId===h.id&&i.status==='active'),n=team.length;return <button type="button" className="an-prop" key={h.id} onClick={()=>go('overview',h.id)} aria-label={'Open accounts for '+h.name}><HomeImage home={h} className="an-prop-photo"/><span className="an-prop-body"><span className="an-prop-head"><b>{h.name}</b>{manage&&n>0&&<Faces people={team}/>}</span><small>{[h.type,h.area].filter(Boolean).join(', ')}{manage?(n?' · '+n+' partner'+(n===1?'':'s'):''):h.share?' · your share '+pct(h.share):''}</small><span className="an-prop-figs"><span><small>Income</small><strong>{compact(t.income)}</strong></span><span><small>Expenses</small><strong>{compact(t.expense)}</strong></span><span><small>{t.net<0?'Loss':'Profit'}</small><strong className={t.net<0?'ac-neg':'ac-pos'}>{compact(t.net)}</strong></span></span></span></button>})}</div>}
+  {homes.length>0&&tab==='properties'&&<div className="an-props">{homes.map(h=>{const t=totals(sums.entries.filter(e=>e.propertyId===h.id)),team=data.investors.filter(i=>i.propertyId===h.id&&i.status==='active'),n=team.length;return <button type="button" className="an-prop" key={h.id} onClick={()=>setSheet({type:'property',home:h,income:t.income,expense:t.expense,count:entries.filter(e=>e.propertyId===h.id).length,period,open:()=>{setSheet(null);go('overview',h.id)}})} aria-label={'Details of '+h.name}><HomeImage home={h} className="an-prop-photo"/><span className="an-prop-body"><span className="an-prop-head"><b>{h.name}</b>{manage&&n>0&&<Faces people={team}/>}</span><small>{[h.type,h.area].filter(Boolean).join(', ')}{manage?(n?' · '+n+' partner'+(n===1?'':'s'):''):h.share?' · your share '+pct(h.share):''}</small><span className="an-prop-figs"><span><small>Income</small><strong>{compact(t.income)}</strong></span><span><small>Expenses</small><strong>{compact(t.expense)}</strong></span><span><small>{t.net<0?'Loss':'Profit'}</small><strong className={t.net<0?'ac-neg':'ac-pos'}>{compact(t.net)}</strong></span></span></span></button>})}</div>}
 
   {homes.length>0&&tab==='reports'&&<><section className="panel"><header><h2>Property-wise</h2><button type="button" className="outline" onClick={csv}><Download size={15}/>Download CSV</button></header><table className="ac-table"><thead><tr><th>Property</th><th>Income</th><th>Expenses</th><th>Profit</th><th>Margin</th></tr></thead><tbody>{mine.map(h=>{const t=totals(sums.entries.filter(e=>e.propertyId===h.id));return <tr key={h.id}><td>{h.name}</td><td data-label="Income">{rupees(t.income)}</td><td data-label="Expenses">{rupees(t.expense)}</td><td><Money value={t.net} signed/></td><td data-label="Margin">{t.income?Math.round(t.net/t.income*100)+'%':'–'}</td></tr>})}</tbody></table></section><div className="ac-two"><section className="panel"><h2>Month-wise</h2><MonthTable data={sums}/></section><section className="panel"><h2>Expenses by category</h2><Categories entries={sums.entries}/></section></div></>}
 
@@ -232,6 +232,24 @@ function ImportPanel({data,homeId,run,onClose}:{data:Data;homeId:string;run:(bod
  </div></>
 }
 
+/** Quick look at one property; Full overview opens its accounts. */
+function PropertyPanel({data,sheet}:{data:Data;sheet:Extract<Sheet,{type:'property'}>}){
+ const h=sheet.home,team=data.investors.filter(i=>i.propertyId===h.id&&i.status==='active'),net=sheet.income-sheet.expense,put=(data.contributions||[]).filter(c=>c.propertyId===h.id).reduce((a,c)=>a+c.amount,0);
+ return <><Dialog.Close className="host-invite-close" aria-label="Close"><X size={20}/></Dialog.Close><Dialog.Title className="ac-sr">{h.name}</Dialog.Title><div className="ac-prop-sheet">
+  <HomeImage home={h} className="ac-prop-sheet-photo"/>
+  <div className="ac-prop-sheet-head"><div><h2>{h.name}</h2><p className="ac-muted">{[h.type,h.area].filter(Boolean).join(', ')}{h.company&&h.company!=='Gomzo'?' · '+h.company:''}</p></div>{team.length>0&&<Faces people={team}/>}</div>
+  <p className="ac-prop-sheet-period">{sheet.period} · {sheet.count} {sheet.count===1?'entry':'entries'} in all</p>
+  <div className="ac-prop-sheet-figs"><span><small>Income</small><strong>{compact(sheet.income)}</strong></span><span><small>Expenses</small><strong>{compact(sheet.expense)}</strong></span><span className={net<0?'loss':'gain'}><small>{net<0?'Loss':'Profit'}</small><strong>{compact(Math.abs(net))}</strong></span></div>
+  {(h.invested>0||put>0)&&<div className="ac-prop-sheet-row"><span>Investment</span><strong>{rupees(put)}{h.invested>0?' of '+rupees(h.invested):''} put in</strong></div>}
+  {team.length>0&&<div className="ac-split-list">{team.map(p=><div className="ac-split-row" key={p.email}><span className="ac-avatar">{p.name[0]?.toUpperCase()}</span><span className="ac-split-name"><b>{p.name}{p.you?' (you)':''}</b><small>{p.kind==='team'?'Host':'Co-host'}</small></span><strong>{+(p.share/100).toFixed(2)}%</strong></div>)}</div>}
+  <div className="ac-buttons"><button type="button" className="primary" onClick={sheet.open}><ChartNoAxesColumn size={17}/>Full overview</button></div>
+ </div></>
+}
+
+// Start loading the accounts as soon as the Analytics page script runs, instead of after sign-in status arrives.
+let early:Promise<Response>|null=typeof window!=='undefined'&&/^\/analitic|^\/analytics/.test(location.pathname)?fetch('/api/accounts?view=manage',{cache:'no-store',credentials:'same-origin'}).catch(()=>null as any):null;
+const takeEarly=()=>{const e=early;early=null;return e};
+
 const FACE_COLORS=['#244c3c','#b85c38','#3d6b8c','#7a5a12','#6b4c8a','#2f7a6b'];
 /** Overlapping partner circles: up to 3 faces, or 2 faces and "+N" when there are more. */
 function Faces({people}:{people:Investor[]}){
@@ -303,6 +321,7 @@ function SplitPanel({data,home,run,onClose}:{data:Data;home:AccountHome;run:(bod
 function SheetForm({sheet,data,homeId,busy,run,onClose,onConfirm}:{sheet:Sheet;data:Data;homeId:string;busy:boolean;run:(body:object,done:string)=>Promise<string>;onClose:()=>void;onConfirm:(s:Sheet)=>void}){
  if(sheet.type==='import')return <ImportPanel data={data} homeId={homeId} run={run} onClose={onClose}/>;
  if(sheet.type==='transfer')return <TransferPanel data={data} home={sheet.home} from={sheet.from} run={run} onClose={onClose}/>;
+ if(sheet.type==='property')return <PropertyPanel data={data} sheet={sheet}/>;
  if(sheet.type==='split')return <SplitPanel data={data} home={sheet.home} run={run} onClose={onClose}/>;
  const entry=sheet.type==='entry'?sheet.entry:undefined,investor=sheet.type==='investor'?sheet.investor:undefined;
  const [error,setError]=useState(''),[kind,setKind]=useState<'income'|'expense'>(entry?.kind||'expense');

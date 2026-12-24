@@ -38,7 +38,8 @@ export async function ensureAccounts(){
   db.prepare("CREATE UNIQUE INDEX IF NOT EXISTS investor_requests_pending ON investor_requests(property_id,email) WHERE status='pending'"),
  ]);
  // Who added and last changed each entry, by name (older databases get the columns here).
- for(const col of ['created_name TEXT NOT NULL DEFAULT \'\'','updated_by TEXT NOT NULL DEFAULT \'\'','updated_name TEXT NOT NULL DEFAULT \'\''])await db.prepare('ALTER TABLE property_ledger ADD COLUMN '+col).run().catch(()=>{});
+ const have=new Set((await db.prepare("SELECT name FROM pragma_table_info('property_ledger')").all<{name:string}>()).results.map(r=>r.name));
+ await Promise.all(['created_name TEXT NOT NULL DEFAULT \'\'','updated_by TEXT NOT NULL DEFAULT \'\'','updated_name TEXT NOT NULL DEFAULT \'\''].filter(c=>!have.has(c.split(' ')[0])).map(c=>db.prepare('ALTER TABLE property_ledger ADD COLUMN '+c).run().catch(()=>null)));
  ready=true;
 }
 
