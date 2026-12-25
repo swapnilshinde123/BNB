@@ -1,4 +1,5 @@
 import {database} from '@/lib/server';
+import {hdFor} from '@/lib/photo-hd';
 type Params={params:Promise<{id:string;file:string}>};
 const notFound=()=>new Response('Not found',{status:404,headers:{'Cache-Control':'no-store'}});
 function list(image:string,photosJson:string){let extra:string[]=[];try{const v=JSON.parse(photosJson);if(Array.isArray(v))extra=v.filter((x):x is string=>typeof x==='string')}catch{}return image.startsWith('data:image/')||image.startsWith('https://')?[image,...extra]:extra}
@@ -13,7 +14,9 @@ export async function GET(req:Request,{params}:Params){
  if(!row)return notFound();
  const src=list(row.image,row.photos_json)[Number(match[1])-1];if(!src)return notFound();
  if(src.startsWith('https://'))return Response.redirect(src,302);
- const parsed=src.match(/^data:(image\/(?:webp|jpeg|png));base64,([A-Za-z0-9+/=]+)$/);if(!parsed)return notFound();
+ // ?hd=1 (TV screens): the Full HD copy when the host uploaded one, otherwise the normal photo.
+ const hd=new URL(req.url).searchParams.has('hd')?await hdFor(src):null;
+ const parsed=(hd||src).match(/^data:(image\/(?:webp|jpeg|png));base64,([A-Za-z0-9+/=]+)$/);if(!parsed)return notFound();
  const bytes=Uint8Array.from(atob(parsed[2]),c=>c.charCodeAt(0));
  const response=new Response(bytes,{headers:{'Content-Type':parsed[1],'Cache-Control':new URL(req.url).searchParams.has('v')?'public, max-age=31536000, immutable':'public, max-age=3600','X-Content-Type-Options':'nosniff'}});
  try{await cache?.put(req,response.clone())}catch{}

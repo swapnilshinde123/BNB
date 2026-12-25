@@ -96,7 +96,7 @@ export async function buildScreen(propertyId:string,override?:TvSettings):Promis
  const s=override||await tvSettings(propertyId);const today=localDate();
  let whatsapp=s.hostWhatsapp;if(!whatsapp){try{const c=await database().prepare('SELECT whatsapp FROM property_contacts WHERE property_id=?').bind(propertyId).first<{whatsapp:string}>();whatsapp=c?.whatsapp||''}catch{}}
  const all=guestStays(await stays(propertyId,today)),cur=pickStay(all,today,localTime(),s.checkOutTime),next=all.find(x=>x.checkIn>today)||null;
- const photos=(p.photos?.length?p.photos:[p.image]).slice(0,4).map((_,i)=>photoUrl(p,i,1600));
+ const photos=(p.photos?.length?p.photos:[p.image]).slice(0,4).map((_,i)=>{const u=photoUrl(p,i,1920);return u.startsWith('/photos/')?u+(u.includes('?')?'&':'?')+'hd=1':u});// Full HD for TVs
  const lat=Number(p.lat),lng=Number(p.lng);
  return {
   property:{id:p.id,name:p.name,type:p.type,tag:p.tag,tagline:s.tagline,address:[p.area,cityOf(p)].filter(Boolean).join(', '),checkInTime:s.checkInTime,checkOutTime:s.checkOutTime,timezone:TZ,hostName:s.hostName,hostWhatsapp:whatsapp,maxGuests:p.guests||null,quietHours:s.quietHours,houseRules:s.houseRules,amenities:(p.amenities||[]).slice(0,8),checkoutSteps:s.checkoutSteps,colorSet:s.colorSet,layout:s.layout,photoUrls:photos},

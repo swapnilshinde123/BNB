@@ -349,19 +349,21 @@ final class NativeScreen extends FrameLayout {
         } catch (Exception e) { Log.w(Native.TAG, "photo failed", e); }
     }
 
-    /** Decodes at reduced size for the 540px photo strip, in RGB_565 to halve memory (512 MB TVs). */
+    /** Decodes the photo at the size it is drawn at, in RGB_565 only on low-memory TVs (512 MB). */
     private void showPhoto(byte[] data, final String url) {
         try {
             BitmapFactory.Options o = new BitmapFactory.Options();
             o.inJustDecodeBounds = true;
             BitmapFactory.decodeByteArray(data, 0, data.length, o);
             int sample = 1;
-            // Full photo needs the whole screen, Mirror ~45% of it, Showcase a 540px strip (half size is plenty there).
-            int tw = "photo".equals(photoLayout) ? (lowRam ? 1280 : 1920) : "mirror".equals(photoLayout) ? 845 : 270, th = "photo".equals(photoLayout) ? (lowRam ? 720 : 1080) : 540;
+            // Never decode below the size the photo is drawn at on a 1080p TV, or it looks blurry: Full photo fills the screen,
+            // Mirror ~845px wide, Showcase a 540px-wide strip the full 1080px tall (centre-cropped, so its height decides).
+            int tw = "photo".equals(photoLayout) ? (lowRam ? 1280 : 1920) : "mirror".equals(photoLayout) ? 845 : 540, th = "photo".equals(photoLayout) ? (lowRam ? 720 : 1080) : 1080;
             while (o.outHeight / (sample * 2) >= th && o.outWidth / (sample * 2) >= tw) sample *= 2;
             BitmapFactory.Options d = new BitmapFactory.Options();
             d.inSampleSize = sample;
-            d.inPreferredConfig = Bitmap.Config.RGB_565;
+            // Full colour unless the TV is short of memory (RGB_565 shows banding in skies and walls).
+            d.inPreferredConfig = lowRam ? Bitmap.Config.RGB_565 : Bitmap.Config.ARGB_8888;
             final Bitmap bmp = BitmapFactory.decodeByteArray(data, 0, data.length, d);
             if (bmp == null) return;
             ui.post(() -> {
