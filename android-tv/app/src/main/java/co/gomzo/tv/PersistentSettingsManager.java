@@ -24,7 +24,19 @@ final class PersistentSettingsManager {
     static boolean enabled(Context c) { return p(c).getBoolean("ss_enabled", true); }
     static void setEnabled(Context c, boolean v) { p(c).edit().putBoolean("ss_enabled", v).commit(); }
 
-    static boolean autoStart(Context c) { return p(c).getBoolean("ss_autostart", false); }
+    /**
+     * Fire TV never lets a third-party app be the screensaver or watch for idle time, so there the welcome screen on
+     * power on, on wake and after a restart is the only automatic option: it is on out of the box, no set-up needed.
+     * Elsewhere it stays off until the host switches it on. A host's own choice always wins.
+     */
+    static boolean onByDefault(Context c) {
+        try {
+            return c.getPackageManager().hasSystemFeature("amazon.hardware.fire_tv")
+                || ("Amazon".equalsIgnoreCase(android.os.Build.MANUFACTURER) && android.os.Build.MODEL != null && android.os.Build.MODEL.startsWith("AFT"));
+        } catch (Exception e) { return false; }
+    }
+
+    static boolean autoStart(Context c) { return p(c).getBoolean("ss_autostart", onByDefault(c)); }
     static void setAutoStart(Context c, boolean v) { p(c).edit().putBoolean("ss_autostart", v).commit(); }
 
     static Mode mode(Context c) {
@@ -51,11 +63,11 @@ final class PersistentSettingsManager {
     static long lastDreamStart(Context c) { return p(c).getLong("ss_dream_at", 0); }
 
     /** Show the welcome screen when the TV is switched on (cold start). */
-    static boolean welcomeOnPowerOn(Context c) { return p(c).getBoolean("wl_power_on", false); }
+    static boolean welcomeOnPowerOn(Context c) { return p(c).getBoolean("wl_power_on", onByDefault(c)); }
     static void setWelcomeOnPowerOn(Context c, boolean v) { p(c).edit().putBoolean("wl_power_on", v).commit(); }
 
     /** Show the welcome screen when the TV wakes from standby (screen comes back on). */
-    static boolean welcomeOnWake(Context c) { return p(c).getBoolean("wl_wake", false); }
+    static boolean welcomeOnWake(Context c) { return p(c).getBoolean("wl_wake", onByDefault(c)); }
     static void setWelcomeOnWake(Context c, boolean v) { p(c).edit().putBoolean("wl_wake", v).commit(); }
 
     /** Boot-time actions run once per boot, even if the TV sends both BOOT_COMPLETED and QUICKBOOT_POWERON. */
