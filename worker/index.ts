@@ -1,6 +1,6 @@
 import {timingStore,type Timing} from '../lib/timing';
 import {queueHostSetupReminders} from '../lib/host-setup';
-import {queueFirstBookingOffer} from '../lib/marketing';
+import {queueFirstBookingOffer,queueChristmasGreeting} from '../lib/marketing';
 import {purgeGuestIds} from "../lib/guest-id";
 import {syncDueChannels} from "../lib/channels";
 import {drainPlatformEmails} from "../lib/email/platform";
@@ -19,7 +19,7 @@ import {rejectCrossSiteWrite,protectResponse,overLimit,tooManyRequests,workersDe
 
 const worker = {
   async scheduled(controller:ScheduledController) {
-    if(controller?.cron==='2-59/5 * * * *'){await expireHolds().catch(e=>console.error('Payment hold expiry failed',e));await releaseDuePayouts().catch(e=>console.error('Host payout release failed',e));await queueHostSetupReminders();await queueFirstBookingOffer().catch(e=>console.error('Offer queue failed',e));await drainPlatformEmails();return}
+    if(controller?.cron==='2-59/5 * * * *'){await expireHolds().catch(e=>console.error('Payment hold expiry failed',e));await releaseDuePayouts().catch(e=>console.error('Host payout release failed',e));await queueHostSetupReminders();await queueFirstBookingOffer().catch(e=>console.error('Offer queue failed',e));await queueChristmasGreeting().catch(e=>console.error('Christmas queue failed',e));await drainPlatformEmails();return}
     // Cloudflare invokes this even when nobody has the website open.
     const results=await Promise.allSettled([pingIndexNow(),syncDueAirbnbReviews(),expireHolds(),releaseDuePayouts(),drainEmails(),drainPlatformEmails(),purgeGuestIds(),syncDueChannels(),queueHostSetupReminders()]);
     const failure=results.find(r=>r.status==='rejected');if(failure?.status==='rejected')throw failure.reason;
