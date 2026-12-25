@@ -1,1 +1,1 @@
-    mResumedActivity: ActivityRecord{be860b1 u0 com.google.android.tvlauncher/.HomeScreen t14}
+    mResumedActivity: ActivityRecord{fa96c0a u0 com.google.android.tvlauncher/.HomeScreen t14}

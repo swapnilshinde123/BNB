@@ -4,283 +4,314 @@
 W/ActivityManager( 1891): Unable to start service Intent { act=com.android.ITelecomService cmp=com.android.server.telecom/.components.TelecomService } U=0: not found
 W/ActivityManager( 1891): Unable to start service Intent { flg=0x100 cmp=com.android.systemui/.keyguard.KeyguardService } U=0: not found
 W/ActivityManager( 1891): Unable to start service Intent { act=android.service.notification.NotificationListenerService cmp=com.google.android.tvrecommendations/.NotificationsService } U=0: not found
-W/ActivityManager( 1891): Slow operation: 137ms so far, now at startProcess: done updating battery stats
-W/ActivityManager( 1891): Slow operation: 137ms so far, now at startProcess: building log message
-W/ActivityManager( 1891): Slow operation: 137ms so far, now at startProcess: starting to update pids map
-W/ActivityManager( 1891): Slow operation: 137ms so far, now at startProcess: done updating pids map
-W/ActivityManager( 1891): Slow operation: 137ms so far, now at startProcess: asking zygote to start proc
-W/ActivityManager( 1891): Slow operation: 167ms so far, now at startProcess: returned from zygote!
-W/ActivityManager( 1891): Slow operation: 178ms so far, now at startProcess: done updating battery stats
-W/ActivityManager( 1891): Slow operation: 178ms so far, now at startProcess: building log message
-W/ActivityManager( 1891): Slow operation: 178ms so far, now at startProcess: starting to update pids map
-W/ActivityManager( 1891): Slow operation: 178ms so far, now at startProcess: done updating pids map
-W/ActivityManager( 1891): Slow operation: 147ms so far, now at startProcess: asking zygote to start proc
-W/ActivityManager( 1891): Slow operation: 159ms so far, now at startProcess: returned from zygote!
-W/ActivityManager( 1891): Slow operation: 159ms so far, now at startProcess: done updating battery stats
-W/ActivityManager( 1891): Slow operation: 165ms so far, now at startProcess: building log message
-W/ActivityManager( 1891): Slow operation: 165ms so far, now at startProcess: starting to update pids map
-W/ActivityManager( 1891): Slow operation: 165ms so far, now at startProcess: done updating pids map
-W/ActivityManager( 1891): Slow operation: 60ms so far, now at startProcess: asking zygote to start proc
-W/ActivityManager( 1891): Slow operation: 70ms so far, now at startProcess: returned from zygote!
-W/ActivityManager( 1891): Slow operation: 70ms so far, now at startProcess: done updating battery stats
-W/ActivityManager( 1891): Slow operation: 70ms so far, now at startProcess: building log message
-W/ActivityManager( 1891): Slow operation: 70ms so far, now at startProcess: starting to update pids map
-W/ActivityManager( 1891): Slow operation: 70ms so far, now at startProcess: done updating pids map
-E/AndroidRuntime( 2572): FATAL EXCEPTION: AsyncDvrDbTask-0
-E/AndroidRuntime( 2572): Process: com.android.tv, PID: 2572
-E/AndroidRuntime( 2572): java.lang.RuntimeException: An error occurred while executing doInBackground()
-E/AndroidRuntime( 2572): 	at android.os.AsyncTask$3.done(AsyncTask.java:354)
-E/AndroidRuntime( 2572): 	at java.util.concurrent.FutureTask.finishCompletion(FutureTask.java:383)
-E/AndroidRuntime( 2572): 	at java.util.concurrent.FutureTask.setException(FutureTask.java:252)
-E/AndroidRuntime( 2572): 	at java.util.concurrent.FutureTask.run(FutureTask.java:271)
-E/AndroidRuntime( 2572): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
-E/AndroidRuntime( 2572): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
-E/AndroidRuntime( 2572): 	at java.lang.Thread.run(Thread.java:764)
-E/AndroidRuntime( 2572): Caused by: android.database.sqlite.SQLiteException: no such column: failed_reason (code 1 SQLITE_ERROR): , while compiling: SELECT _id, priority, type, input_id, channel_id, program_id, program_title, start_time_utc_millis, end_time_utc_millis, season_number, episode_number, episode_title, program_description, program_long_description, program_poster_art_uri, program_thumbnail_uri, state, failed_reason, series_recording_id FROM schedules
-E/AndroidRuntime( 2572): 	at android.database.sqlite.SQLiteConnection.nativePrepareStatement(Native Method)
-E/AndroidRuntime( 2572): 	at android.database.sqlite.SQLiteConnection.acquirePreparedStatement(SQLiteConnection.java:903)
-E/AndroidRuntime( 2572): 	at android.database.sqlite.SQLiteConnection.prepare(SQLiteConnection.java:514)
-E/AndroidRuntime( 2572): 	at android.database.sqlite.SQLiteSession.prepare(SQLiteSession.java:588)
-E/AndroidRuntime( 2572): 	at android.database.sqlite.SQLiteProgram.<init>(SQLiteProgram.java:58)
-E/AndroidRuntime( 2572): 	at android.database.sqlite.SQLiteQuery.<init>(SQLiteQuery.java:37)
-E/AndroidRuntime( 2572): 	at android.database.sqlite.SQLiteDirectCursorDriver.query(SQLiteDirectCursorDriver.java:46)
-E/AndroidRuntime( 2572): 	at android.database.sqlite.SQLiteDatabase.rawQueryWithFactory(SQLiteDatabase.java:1408)
-E/AndroidRuntime( 2572): 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:399)
-E/AndroidRuntime( 2572): 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:294)
-E/AndroidRuntime( 2572): 	at com.android.tv.dvr.provider.DvrDatabaseHelper.query(DvrDatabaseHelper.java:276)
-E/AndroidRuntime( 2572): 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:128)
-E/AndroidRuntime( 2572): 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:115)
-E/AndroidRuntime( 2572): 	at com.android.tv.dvr.provider.AsyncDvrDbTask.doInBackground(AsyncDvrDbTask.java:65)
-E/AndroidRuntime( 2572): 	at android.os.AsyncTask$2.call(AsyncTask.java:333)
-E/AndroidRuntime( 2572): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
-E/AndroidRuntime( 2572): 	... 3 more
+W/ActivityManager( 1891): Slow operation: 55ms so far, now at startProcess: done updating battery stats
+W/ActivityManager( 1891): Slow operation: 55ms so far, now at startProcess: building log message
+W/ActivityManager( 1891): Slow operation: 55ms so far, now at startProcess: starting to update pids map
+W/ActivityManager( 1891): Slow operation: 55ms so far, now at startProcess: done updating pids map
+W/ActivityManager( 1891): Slow operation: 56ms so far, now at startProcess: returned from zygote!
+W/ActivityManager( 1891): Slow operation: 105ms so far, now at startProcess: done updating battery stats
+W/ActivityManager( 1891): Slow operation: 124ms so far, now at startProcess: building log message
+W/ActivityManager( 1891): Slow operation: 124ms so far, now at startProcess: starting to update pids map
+W/ActivityManager( 1891): Slow operation: 124ms so far, now at startProcess: done updating pids map
+W/ActivityManager( 1891): Slow operation: 122ms so far, now at startProcess: asking zygote to start proc
+W/ActivityManager( 1891): Slow operation: 146ms so far, now at startProcess: returned from zygote!
+W/ActivityManager( 1891): Slow operation: 158ms so far, now at startProcess: done updating battery stats
+W/ActivityManager( 1891): Slow operation: 159ms so far, now at startProcess: building log message
+W/ActivityManager( 1891): Slow operation: 159ms so far, now at startProcess: starting to update pids map
+W/ActivityManager( 1891): Slow operation: 159ms so far, now at startProcess: done updating pids map
+W/ActivityManager( 1891): Slow operation: 128ms so far, now at startProcess: asking zygote to start proc
+W/ActivityManager( 1891): Slow operation: 277ms so far, now at startProcess: returned from zygote!
+W/ActivityManager( 1891): Slow operation: 90ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+W/ActivityManager( 1891): Slow operation: 309ms so far, now at startProcess: done updating battery stats
+W/ActivityManager( 1891): Slow operation: 309ms so far, now at startProcess: building log message
+W/ActivityManager( 1891): Slow operation: 309ms so far, now at startProcess: starting to update pids map
+W/ActivityManager( 1891): Slow operation: 309ms so far, now at startProcess: done updating pids map
+W/ActivityManager( 1891): Slow operation: 98ms so far, now at startProcess: asking zygote to start proc
+W/ActivityManager( 1891): Slow operation: 110ms so far, now at startProcess: returned from zygote!
+W/ActivityManager( 1891): Slow operation: 110ms so far, now at startProcess: done updating battery stats
+W/ActivityManager( 1891): Slow operation: 110ms so far, now at startProcess: building log message
+W/ActivityManager( 1891): Slow operation: 110ms so far, now at startProcess: starting to update pids map
+W/ActivityManager( 1891): Slow operation: 110ms so far, now at startProcess: done updating pids map
+E/AndroidRuntime( 2625): FATAL EXCEPTION: AsyncDvrDbTask-0
+E/AndroidRuntime( 2625): Process: com.android.tv, PID: 2625
+E/AndroidRuntime( 2625): java.lang.RuntimeException: An error occurred while executing doInBackground()
+E/AndroidRuntime( 2625): 	at android.os.AsyncTask$3.done(AsyncTask.java:354)
+E/AndroidRuntime( 2625): 	at java.util.concurrent.FutureTask.finishCompletion(FutureTask.java:383)
+E/AndroidRuntime( 2625): 	at java.util.concurrent.FutureTask.setException(FutureTask.java:252)
+E/AndroidRuntime( 2625): 	at java.util.concurrent.FutureTask.run(FutureTask.java:271)
+E/AndroidRuntime( 2625): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+E/AndroidRuntime( 2625): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+E/AndroidRuntime( 2625): 	at java.lang.Thread.run(Thread.java:764)
+E/AndroidRuntime( 2625): Caused by: android.database.sqlite.SQLiteException: no such column: failed_reason (code 1 SQLITE_ERROR): , while compiling: SELECT _id, priority, type, input_id, channel_id, program_id, program_title, start_time_utc_millis, end_time_utc_millis, season_number, episode_number, episode_title, program_description, program_long_description, program_poster_art_uri, program_thumbnail_uri, state, failed_reason, series_recording_id FROM schedules
+E/AndroidRuntime( 2625): 	at android.database.sqlite.SQLiteConnection.nativePrepareStatement(Native Method)
+E/AndroidRuntime( 2625): 	at android.database.sqlite.SQLiteConnection.acquirePreparedStatement(SQLiteConnection.java:903)
+E/AndroidRuntime( 2625): 	at android.database.sqlite.SQLiteConnection.prepare(SQLiteConnection.java:514)
+E/AndroidRuntime( 2625): 	at android.database.sqlite.SQLiteSession.prepare(SQLiteSession.java:588)
+E/AndroidRuntime( 2625): 	at android.database.sqlite.SQLiteProgram.<init>(SQLiteProgram.java:58)
+E/AndroidRuntime( 2625): 	at android.database.sqlite.SQLiteQuery.<init>(SQLiteQuery.java:37)
+E/AndroidRuntime( 2625): 	at android.database.sqlite.SQLiteDirectCursorDriver.query(SQLiteDirectCursorDriver.java:46)
+E/AndroidRuntime( 2625): 	at android.database.sqlite.SQLiteDatabase.rawQueryWithFactory(SQLiteDatabase.java:1408)
+E/AndroidRuntime( 2625): 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:399)
+E/AndroidRuntime( 2625): 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:294)
+E/AndroidRuntime( 2625): 	at com.android.tv.dvr.provider.DvrDatabaseHelper.query(DvrDatabaseHelper.java:276)
+E/AndroidRuntime( 2625): 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:128)
+E/AndroidRuntime( 2625): 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:115)
+E/AndroidRuntime( 2625): 	at com.android.tv.dvr.provider.AsyncDvrDbTask.doInBackground(AsyncDvrDbTask.java:65)
+E/AndroidRuntime( 2625): 	at android.os.AsyncTask$2.call(AsyncTask.java:333)
+E/AndroidRuntime( 2625): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+E/AndroidRuntime( 2625): 	... 3 more
 W/ActivityManager( 1891): Scheduling restart of crashed service com.android.tv/.dvr.recorder.DvrRecordingService in 1000ms
 W/ActivityManager( 1891): Unable to start service Intent { act=com.google.android.gms.auth.key.retrieval.service.START pkg=com.google.android.gms } U=0: not found
-W/ActivityManager( 1891): Unbind failed: could not find connection for android.os.BinderProxy@9b2f06b
-E/AndroidRuntime( 2843): FATAL EXCEPTION: AsyncDvrDbTask-0
-E/AndroidRuntime( 2843): Process: com.android.tv, PID: 2843
-E/AndroidRuntime( 2843): java.lang.RuntimeException: An error occurred while executing doInBackground()
-E/AndroidRuntime( 2843): 	at android.os.AsyncTask$3.done(AsyncTask.java:354)
-E/AndroidRuntime( 2843): 	at java.util.concurrent.FutureTask.finishCompletion(FutureTask.java:383)
-E/AndroidRuntime( 2843): 	at java.util.concurrent.FutureTask.setException(FutureTask.java:252)
-E/AndroidRuntime( 2843): 	at java.util.concurrent.FutureTask.run(FutureTask.java:271)
-E/AndroidRuntime( 2843): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
-E/AndroidRuntime( 2843): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
-E/AndroidRuntime( 2843): 	at java.lang.Thread.run(Thread.java:764)
-E/AndroidRuntime( 2843): Caused by: android.database.sqlite.SQLiteException: no such column: failed_reason (code 1 SQLITE_ERROR): , while compiling: SELECT _id, priority, type, input_id, channel_id, program_id, program_title, start_time_utc_millis, end_time_utc_millis, season_number, episode_number, episode_title, program_description, program_long_description, program_poster_art_uri, program_thumbnail_uri, state, failed_reason, series_recording_id FROM schedules
-E/AndroidRuntime( 2843): 	at android.database.sqlite.SQLiteConnection.nativePrepareStatement(Native Method)
-E/AndroidRuntime( 2843): 	at android.database.sqlite.SQLiteConnection.acquirePreparedStatement(SQLiteConnection.java:903)
-E/AndroidRuntime( 2843): 	at android.database.sqlite.SQLiteConnection.prepare(SQLiteConnection.java:514)
-E/AndroidRuntime( 2843): 	at android.database.sqlite.SQLiteSession.prepare(SQLiteSession.java:588)
-E/AndroidRuntime( 2843): 	at android.database.sqlite.SQLiteProgram.<init>(SQLiteProgram.java:58)
-E/AndroidRuntime( 2843): 	at android.database.sqlite.SQLiteQuery.<init>(SQLiteQuery.java:37)
-E/AndroidRuntime( 2843): 	at android.database.sqlite.SQLiteDirectCursorDriver.query(SQLiteDirectCursorDriver.java:46)
-E/AndroidRuntime( 2843): 	at android.database.sqlite.SQLiteDatabase.rawQueryWithFactory(SQLiteDatabase.java:1408)
-E/AndroidRuntime( 2843): 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:399)
-E/AndroidRuntime( 2843): 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:294)
-E/AndroidRuntime( 2843): 	at com.android.tv.dvr.provider.DvrDatabaseHelper.query(DvrDatabaseHelper.java:276)
-E/AndroidRuntime( 2843): 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:128)
-E/AndroidRuntime( 2843): 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:115)
-E/AndroidRuntime( 2843): 	at com.android.tv.dvr.provider.AsyncDvrDbTask.doInBackground(AsyncDvrDbTask.java:65)
-E/AndroidRuntime( 2843): 	at android.os.AsyncTask$2.call(AsyncTask.java:333)
-E/AndroidRuntime( 2843): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
-E/AndroidRuntime( 2843): 	... 3 more
+W/ActivityManager( 1891): Unbind failed: could not find connection for android.os.BinderProxy@80238bd
+I/GomzoTV ( 2944): start-up event android.intent.action.BOOT_COMPLETED: welcome power-on=true wake=true auto-start=false
+I/GomzoTV ( 2944): welcome service running (boot=true)
+E/AndroidRuntime( 2929): FATAL EXCEPTION: AsyncDvrDbTask-0
+E/AndroidRuntime( 2929): Process: com.android.tv, PID: 2929
+E/AndroidRuntime( 2929): java.lang.RuntimeException: An error occurred while executing doInBackground()
+E/AndroidRuntime( 2929): 	at android.os.AsyncTask$3.done(AsyncTask.java:354)
+E/AndroidRuntime( 2929): 	at java.util.concurrent.FutureTask.finishCompletion(FutureTask.java:383)
+E/AndroidRuntime( 2929): 	at java.util.concurrent.FutureTask.setException(FutureTask.java:252)
+E/AndroidRuntime( 2929): 	at java.util.concurrent.FutureTask.run(FutureTask.java:271)
+E/AndroidRuntime( 2929): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+E/AndroidRuntime( 2929): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+E/AndroidRuntime( 2929): 	at java.lang.Thread.run(Thread.java:764)
+E/AndroidRuntime( 2929): Caused by: android.database.sqlite.SQLiteException: no such column: failed_reason (code 1 SQLITE_ERROR): , while compiling: SELECT _id, priority, type, input_id, channel_id, program_id, program_title, start_time_utc_millis, end_time_utc_millis, season_number, episode_number, episode_title, program_description, program_long_description, program_poster_art_uri, program_thumbnail_uri, state, failed_reason, series_recording_id FROM schedules
+E/AndroidRuntime( 2929): 	at android.database.sqlite.SQLiteConnection.nativePrepareStatement(Native Method)
+E/AndroidRuntime( 2929): 	at android.database.sqlite.SQLiteConnection.acquirePreparedStatement(SQLiteConnection.java:903)
+E/AndroidRuntime( 2929): 	at android.database.sqlite.SQLiteConnection.prepare(SQLiteConnection.java:514)
+E/AndroidRuntime( 2929): 	at android.database.sqlite.SQLiteSession.prepare(SQLiteSession.java:588)
+E/AndroidRuntime( 2929): 	at android.database.sqlite.SQLiteProgram.<init>(SQLiteProgram.java:58)
+E/AndroidRuntime( 2929): 	at android.database.sqlite.SQLiteQuery.<init>(SQLiteQuery.java:37)
+E/AndroidRuntime( 2929): 	at android.database.sqlite.SQLiteDirectCursorDriver.query(SQLiteDirectCursorDriver.java:46)
+E/AndroidRuntime( 2929): 	at android.database.sqlite.SQLiteDatabase.rawQueryWithFactory(SQLiteDatabase.java:1408)
+E/AndroidRuntime( 2929): 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:399)
+E/AndroidRuntime( 2929): 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:294)
+E/AndroidRuntime( 2929): 	at com.android.tv.dvr.provider.DvrDatabaseHelper.query(DvrDatabaseHelper.java:276)
+E/AndroidRuntime( 2929): 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:128)
+E/AndroidRuntime( 2929): 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:115)
+E/AndroidRuntime( 2929): 	at com.android.tv.dvr.provider.AsyncDvrDbTask.doInBackground(AsyncDvrDbTask.java:65)
+E/AndroidRuntime( 2929): 	at android.os.AsyncTask$2.call(AsyncTask.java:333)
+E/AndroidRuntime( 2929): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+E/AndroidRuntime( 2929): 	... 3 more
 W/ActivityManager( 1891): Scheduling restart of crashed service com.android.tv/.dvr.recorder.DvrRecordingService in 1800000ms
-I/GomzoTV ( 2924): start-up event android.intent.action.BOOT_COMPLETED: welcome power-on=true wake=true auto-start=false
-I/GomzoTV ( 2924): welcome service running (boot=true)
 W/ActivityManager( 1891): Unable to start service Intent { act=com.google.android.gms.nearby.discovery:ACTION_INIT_MESSAGES_PATH cmp=com.google.android.gms/.nearby.discovery.service.DiscoveryService } U=0: not found
-I/GomzoTV ( 2924): welcome opened (power-on)
-E/AndroidRuntime( 3162): FATAL EXCEPTION: AsyncDvrDbTask-0
-E/AndroidRuntime( 3162): Process: com.android.tv, PID: 3162
-E/AndroidRuntime( 3162): java.lang.RuntimeException: An error occurred while executing doInBackground()
-E/AndroidRuntime( 3162): 	at android.os.AsyncTask$3.done(AsyncTask.java:354)
-E/AndroidRuntime( 3162): 	at java.util.concurrent.FutureTask.finishCompletion(FutureTask.java:383)
-E/AndroidRuntime( 3162): 	at java.util.concurrent.FutureTask.setException(FutureTask.java:252)
-E/AndroidRuntime( 3162): 	at java.util.concurrent.FutureTask.run(FutureTask.java:271)
-E/AndroidRuntime( 3162): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
-E/AndroidRuntime( 3162): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
-E/AndroidRuntime( 3162): 	at java.lang.Thread.run(Thread.java:764)
-E/AndroidRuntime( 3162): Caused by: android.database.sqlite.SQLiteException: no such column: failed_reason (code 1 SQLITE_ERROR): , while compiling: SELECT _id, priority, type, input_id, channel_id, program_id, program_title, start_time_utc_millis, end_time_utc_millis, season_number, episode_number, episode_title, program_description, program_long_description, program_poster_art_uri, program_thumbnail_uri, state, failed_reason, series_recording_id FROM schedules
-E/AndroidRuntime( 3162): 	at android.database.sqlite.SQLiteConnection.nativePrepareStatement(Native Method)
-E/AndroidRuntime( 3162): 	at android.database.sqlite.SQLiteConnection.acquirePreparedStatement(SQLiteConnection.java:903)
-E/AndroidRuntime( 3162): 	at android.database.sqlite.SQLiteConnection.prepare(SQLiteConnection.java:514)
-E/AndroidRuntime( 3162): 	at android.database.sqlite.SQLiteSession.prepare(SQLiteSession.java:588)
-E/AndroidRuntime( 3162): 	at android.database.sqlite.SQLiteProgram.<init>(SQLiteProgram.java:58)
-E/AndroidRuntime( 3162): 	at android.database.sqlite.SQLiteQuery.<init>(SQLiteQuery.java:37)
-E/AndroidRuntime( 3162): 	at android.database.sqlite.SQLiteDirectCursorDriver.query(SQLiteDirectCursorDriver.java:46)
-E/AndroidRuntime( 3162): 	at android.database.sqlite.SQLiteDatabase.rawQueryWithFactory(SQLiteDatabase.java:1408)
-E/AndroidRuntime( 3162): 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:399)
-E/AndroidRuntime( 3162): 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:294)
-E/AndroidRuntime( 3162): 	at com.android.tv.dvr.provider.DvrDatabaseHelper.query(DvrDatabaseHelper.java:276)
-E/AndroidRuntime( 3162): 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:128)
-E/AndroidRuntime( 3162): 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:115)
-E/AndroidRuntime( 3162): 	at com.android.tv.dvr.provider.AsyncDvrDbTask.doInBackground(AsyncDvrDbTask.java:65)
-E/AndroidRuntime( 3162): 	at android.os.AsyncTask$2.call(AsyncTask.java:333)
-E/AndroidRuntime( 3162): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
-E/AndroidRuntime( 3162): 	... 3 more
+I/GomzoTV ( 2944): welcome opened (power-on)
+E/AndroidRuntime( 3235): FATAL EXCEPTION: AsyncDvrDbTask-0
+E/AndroidRuntime( 3235): Process: com.android.tv, PID: 3235
+E/AndroidRuntime( 3235): java.lang.RuntimeException: An error occurred while executing doInBackground()
+E/AndroidRuntime( 3235): 	at android.os.AsyncTask$3.done(AsyncTask.java:354)
+E/AndroidRuntime( 3235): 	at java.util.concurrent.FutureTask.finishCompletion(FutureTask.java:383)
+E/AndroidRuntime( 3235): 	at java.util.concurrent.FutureTask.setException(FutureTask.java:252)
+E/AndroidRuntime( 3235): 	at java.util.concurrent.FutureTask.run(FutureTask.java:271)
+E/AndroidRuntime( 3235): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+E/AndroidRuntime( 3235): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+E/AndroidRuntime( 3235): 	at java.lang.Thread.run(Thread.java:764)
+E/AndroidRuntime( 3235): Caused by: android.database.sqlite.SQLiteException: no such column: failed_reason (code 1 SQLITE_ERROR): , while compiling: SELECT _id, priority, type, input_id, channel_id, program_id, program_title, start_time_utc_millis, end_time_utc_millis, season_number, episode_number, episode_title, program_description, program_long_description, program_poster_art_uri, program_thumbnail_uri, state, failed_reason, series_recording_id FROM schedules
+E/AndroidRuntime( 3235): 	at android.database.sqlite.SQLiteConnection.nativePrepareStatement(Native Method)
+E/AndroidRuntime( 3235): 	at android.database.sqlite.SQLiteConnection.acquirePreparedStatement(SQLiteConnection.java:903)
+E/AndroidRuntime( 3235): 	at android.database.sqlite.SQLiteConnection.prepare(SQLiteConnection.java:514)
+E/AndroidRuntime( 3235): 	at android.database.sqlite.SQLiteSession.prepare(SQLiteSession.java:588)
+E/AndroidRuntime( 3235): 	at android.database.sqlite.SQLiteProgram.<init>(SQLiteProgram.java:58)
+E/AndroidRuntime( 3235): 	at android.database.sqlite.SQLiteQuery.<init>(SQLiteQuery.java:37)
+E/AndroidRuntime( 3235): 	at android.database.sqlite.SQLiteDirectCursorDriver.query(SQLiteDirectCursorDriver.java:46)
+E/AndroidRuntime( 3235): 	at android.database.sqlite.SQLiteDatabase.rawQueryWithFactory(SQLiteDatabase.java:1408)
+E/AndroidRuntime( 3235): 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:399)
+E/AndroidRuntime( 3235): 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:294)
+E/AndroidRuntime( 3235): 	at com.android.tv.dvr.provider.DvrDatabaseHelper.query(DvrDatabaseHelper.java:276)
+E/AndroidRuntime( 3235): 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:128)
+E/AndroidRuntime( 3235): 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:115)
+E/AndroidRuntime( 3235): 	at com.android.tv.dvr.provider.AsyncDvrDbTask.doInBackground(AsyncDvrDbTask.java:65)
+E/AndroidRuntime( 3235): 	at android.os.AsyncTask$2.call(AsyncTask.java:333)
+E/AndroidRuntime( 3235): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+E/AndroidRuntime( 3235): 	... 3 more
 W/ActivityManager( 1891): Process com.android.tv has crashed too many times: killing!
 W/ActivityManager( 1891): Scheduling restart of crashed service com.android.tv/.dvr.recorder.DvrRecordingService in 3600000ms
 W/ActivityManager( 1891): Finishing task with all activities already finished
-W/ActivityManager( 1891): Duplicate finish request for ActivityRecord{8278549 u0 co.gomzo.tv.aosp/co.gomzo.tv.GomzoWelcomeActivity t15 f}
-E/AndroidRuntime( 3306): FATAL EXCEPTION: main
-E/AndroidRuntime( 3306): PID: 3306
-E/AndroidRuntime( 3306): java.lang.NullPointerException: Attempt to invoke interface method 'boolean com.android.internal.telephony.ITelephony.disableDataConnectivity()' on a null object reference
-E/AndroidRuntime( 3306): 	at com.android.commands.svc.DataCommand.run(DataCommand.java:58)
-E/AndroidRuntime( 3306): 	at com.android.commands.svc.Svc.main(Svc.java:41)
-E/AndroidRuntime( 3306): 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
-E/AndroidRuntime( 3306): 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:340)
-E/AndroidRuntime( 3306): Error reporting crash
-E/AndroidRuntime( 3306): java.lang.RuntimeException: Bad file descriptor
-E/AndroidRuntime( 3306): 	at android.os.BinderProxy.transactNative(Native Method)
-E/AndroidRuntime( 3306): 	at android.os.BinderProxy.transact(Binder.java:1127)
-E/AndroidRuntime( 3306): 	at android.os.ServiceManagerProxy.getService(ServiceManagerNative.java:125)
-E/AndroidRuntime( 3306): 	at android.os.ServiceManager.rawGetService(ServiceManager.java:253)
-E/AndroidRuntime( 3306): 	at android.os.ServiceManager.getService(ServiceManager.java:124)
-E/AndroidRuntime( 3306): 	at android.app.ActivityManager$1.create(ActivityManager.java:4133)
-E/AndroidRuntime( 3306): 	at android.app.ActivityManager$1.create(ActivityManager.java:4130)
-E/AndroidRuntime( 3306): 	at android.util.Singleton.get(Singleton.java:34)
-E/AndroidRuntime( 3306): 	at android.app.ActivityManager.getService(ActivityManager.java:4126)
-E/AndroidRuntime( 3306): 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:143)
-E/AndroidRuntime( 3306): 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1068)
-E/AndroidRuntime( 3306): 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1063)
-E/AndroidRuntime( 3306): 	at java.lang.Thread.dispatchUncaughtException(Thread.java:1955)
+W/ActivityManager( 1891): Duplicate finish request for ActivityRecord{26eb2b8 u0 co.gomzo.tv.aosp/co.gomzo.tv.GomzoWelcomeActivity t15 f}
+E/AndroidRuntime( 3353): FATAL EXCEPTION: main
+E/AndroidRuntime( 3353): PID: 3353
+E/AndroidRuntime( 3353): java.lang.NullPointerException: Attempt to invoke interface method 'boolean com.android.internal.telephony.ITelephony.disableDataConnectivity()' on a null object reference
+E/AndroidRuntime( 3353): 	at com.android.commands.svc.DataCommand.run(DataCommand.java:58)
+E/AndroidRuntime( 3353): 	at com.android.commands.svc.Svc.main(Svc.java:41)
+E/AndroidRuntime( 3353): 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+E/AndroidRuntime( 3353): 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:340)
+E/AndroidRuntime( 3353): Error reporting crash
+E/AndroidRuntime( 3353): java.lang.RuntimeException: Bad file descriptor
+E/AndroidRuntime( 3353): 	at android.os.BinderProxy.transactNative(Native Method)
+E/AndroidRuntime( 3353): 	at android.os.BinderProxy.transact(Binder.java:1127)
+E/AndroidRuntime( 3353): 	at android.os.ServiceManagerProxy.getService(ServiceManagerNative.java:125)
+E/AndroidRuntime( 3353): 	at android.os.ServiceManager.rawGetService(ServiceManager.java:253)
+E/AndroidRuntime( 3353): 	at android.os.ServiceManager.getService(ServiceManager.java:124)
+E/AndroidRuntime( 3353): 	at android.app.ActivityManager$1.create(ActivityManager.java:4133)
+E/AndroidRuntime( 3353): 	at android.app.ActivityManager$1.create(ActivityManager.java:4130)
+E/AndroidRuntime( 3353): 	at android.util.Singleton.get(Singleton.java:34)
+E/AndroidRuntime( 3353): 	at android.app.ActivityManager.getService(ActivityManager.java:4126)
+E/AndroidRuntime( 3353): 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:143)
+E/AndroidRuntime( 3353): 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1068)
+E/AndroidRuntime( 3353): 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1063)
+E/AndroidRuntime( 3353): 	at java.lang.Thread.dispatchUncaughtException(Thread.java:1955)
 I/DreamManagerService( 1891): Entering dreamland.
 I/DreamController( 1891): Starting dream: name=ComponentInfo{co.gomzo.tv.aosp/co.gomzo.tv.GomzoDream}, isTest=false, canDoze=false, userId=0
-W/ActivityManager( 1891): Stopping service due to app idle: u0a17 -1m10s120ms com.android.tv/.dvr.recorder.DvrRecordingService
+W/ActivityManager( 1891): Stopping service due to app idle: u0a17 -1m17s211ms com.android.tv/.dvr.recorder.DvrRecordingService
 I/DreamManagerService( 1891): Leaving dreamland.
 I/DreamManagerService( 1891): Performing gentle wake from dream.
 I/DreamController( 1891): Stopping dream: name=ComponentInfo{co.gomzo.tv.aosp/co.gomzo.tv.GomzoDream}, isTest=false, canDoze=false, userId=0
-I/GomzoTV ( 2924): welcome service on
-I/GomzoTV ( 2924): welcome service running (boot=false)
+I/GomzoTV ( 2944): welcome service on
+I/GomzoTV ( 2944): welcome service running (boot=false)
 W/ActivityManager( 1891): Unable to start service Intent { act=com.google.android.gms.drive.ApiService.RESET_AFTER_BOOT flg=0x4 cmp=com.google.android.gms/.drive.api.ApiService (has extras) } U=0: not found
-E/AndroidRuntime( 3450): FATAL EXCEPTION: AsyncDvrDbTask-0
-E/AndroidRuntime( 3450): Process: com.android.tv, PID: 3450
-E/AndroidRuntime( 3450): java.lang.RuntimeException: An error occurred while executing doInBackground()
-E/AndroidRuntime( 3450): 	at android.os.AsyncTask$3.done(AsyncTask.java:354)
-E/AndroidRuntime( 3450): 	at java.util.concurrent.FutureTask.finishCompletion(FutureTask.java:383)
-E/AndroidRuntime( 3450): 	at java.util.concurrent.FutureTask.setException(FutureTask.java:252)
-E/AndroidRuntime( 3450): 	at java.util.concurrent.FutureTask.run(FutureTask.java:271)
-E/AndroidRuntime( 3450): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
-E/AndroidRuntime( 3450): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
-E/AndroidRuntime( 3450): 	at java.lang.Thread.run(Thread.java:764)
-E/AndroidRuntime( 3450): Caused by: android.database.sqlite.SQLiteException: no such column: failed_reason (code 1 SQLITE_ERROR): , while compiling: SELECT _id, priority, type, input_id, channel_id, program_id, program_title, start_time_utc_millis, end_time_utc_millis, season_number, episode_number, episode_title, program_description, program_long_description, program_poster_art_uri, program_thumbnail_uri, state, failed_reason, series_recording_id FROM schedules
-E/AndroidRuntime( 3450): 	at android.database.sqlite.SQLiteConnection.nativePrepareStatement(Native Method)
-E/AndroidRuntime( 3450): 	at android.database.sqlite.SQLiteConnection.acquirePreparedStatement(SQLiteConnection.java:903)
-E/AndroidRuntime( 3450): 	at android.database.sqlite.SQLiteConnection.prepare(SQLiteConnection.java:514)
-E/AndroidRuntime( 3450): 	at android.database.sqlite.SQLiteSession.prepare(SQLiteSession.java:588)
-E/AndroidRuntime( 3450): 	at android.database.sqlite.SQLiteProgram.<init>(SQLiteProgram.java:58)
-E/AndroidRuntime( 3450): 	at android.database.sqlite.SQLiteQuery.<init>(SQLiteQuery.java:37)
-E/AndroidRuntime( 3450): 	at android.database.sqlite.SQLiteDirectCursorDriver.query(SQLiteDirectCursorDriver.java:46)
-E/AndroidRuntime( 3450): 	at android.database.sqlite.SQLiteDatabase.rawQueryWithFactory(SQLiteDatabase.java:1408)
-E/AndroidRuntime( 3450): 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:399)
-E/AndroidRuntime( 3450): 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:294)
-E/AndroidRuntime( 3450): 	at com.android.tv.dvr.provider.DvrDatabaseHelper.query(DvrDatabaseHelper.java:276)
-E/AndroidRuntime( 3450): 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:128)
-E/AndroidRuntime( 3450): 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:115)
-E/AndroidRuntime( 3450): 	at com.android.tv.dvr.provider.AsyncDvrDbTask.doInBackground(AsyncDvrDbTask.java:65)
-E/AndroidRuntime( 3450): 	at android.os.AsyncTask$2.call(AsyncTask.java:333)
-E/AndroidRuntime( 3450): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
-E/AndroidRuntime( 3450): 	... 3 more
+E/AndroidRuntime( 3505): FATAL EXCEPTION: AsyncDvrDbTask-0
+E/AndroidRuntime( 3505): Process: com.android.tv, PID: 3505
+E/AndroidRuntime( 3505): java.lang.RuntimeException: An error occurred while executing doInBackground()
+E/AndroidRuntime( 3505): 	at android.os.AsyncTask$3.done(AsyncTask.java:354)
+E/AndroidRuntime( 3505): 	at java.util.concurrent.FutureTask.finishCompletion(FutureTask.java:383)
+E/AndroidRuntime( 3505): 	at java.util.concurrent.FutureTask.setException(FutureTask.java:252)
+E/AndroidRuntime( 3505): 	at java.util.concurrent.FutureTask.run(FutureTask.java:271)
+E/AndroidRuntime( 3505): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+E/AndroidRuntime( 3505): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+E/AndroidRuntime( 3505): 	at java.lang.Thread.run(Thread.java:764)
+E/AndroidRuntime( 3505): Caused by: android.database.sqlite.SQLiteException: no such column: failed_reason (code 1 SQLITE_ERROR): , while compiling: SELECT _id, priority, type, input_id, channel_id, program_id, program_title, start_time_utc_millis, end_time_utc_millis, season_number, episode_number, episode_title, program_description, program_long_description, program_poster_art_uri, program_thumbnail_uri, state, failed_reason, series_recording_id FROM schedules
+E/AndroidRuntime( 3505): 	at android.database.sqlite.SQLiteConnection.nativePrepareStatement(Native Method)
+E/AndroidRuntime( 3505): 	at android.database.sqlite.SQLiteConnection.acquirePreparedStatement(SQLiteConnection.java:903)
+E/AndroidRuntime( 3505): 	at android.database.sqlite.SQLiteConnection.prepare(SQLiteConnection.java:514)
+E/AndroidRuntime( 3505): 	at android.database.sqlite.SQLiteSession.prepare(SQLiteSession.java:588)
+E/AndroidRuntime( 3505): 	at android.database.sqlite.SQLiteProgram.<init>(SQLiteProgram.java:58)
+E/AndroidRuntime( 3505): 	at android.database.sqlite.SQLiteQuery.<init>(SQLiteQuery.java:37)
+E/AndroidRuntime( 3505): 	at android.database.sqlite.SQLiteDirectCursorDriver.query(SQLiteDirectCursorDriver.java:46)
+E/AndroidRuntime( 3505): 	at android.database.sqlite.SQLiteDatabase.rawQueryWithFactory(SQLiteDatabase.java:1408)
+E/AndroidRuntime( 3505): 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:399)
+E/AndroidRuntime( 3505): 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:294)
+E/AndroidRuntime( 3505): 	at com.android.tv.dvr.provider.DvrDatabaseHelper.query(DvrDatabaseHelper.java:276)
+E/AndroidRuntime( 3505): 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:128)
+E/AndroidRuntime( 3505): 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:115)
+E/AndroidRuntime( 3505): 	at com.android.tv.dvr.provider.AsyncDvrDbTask.doInBackground(AsyncDvrDbTask.java:65)
+E/AndroidRuntime( 3505): 	at android.os.AsyncTask$2.call(AsyncTask.java:333)
+E/AndroidRuntime( 3505): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+E/AndroidRuntime( 3505): 	... 3 more
 W/ActivityManager( 1891): Scheduling restart of crashed service com.android.tv/.recommendation.ChannelPreviewUpdater$ChannelPreviewUpdateService in 1000ms
-E/AndroidRuntime( 3496): FATAL EXCEPTION: AsyncDvrDbTask-0
-E/AndroidRuntime( 3496): Process: com.android.tv, PID: 3496
-E/AndroidRuntime( 3496): java.lang.RuntimeException: An error occurred while executing doInBackground()
-E/AndroidRuntime( 3496): 	at android.os.AsyncTask$3.done(AsyncTask.java:354)
-E/AndroidRuntime( 3496): 	at java.util.concurrent.FutureTask.finishCompletion(FutureTask.java:383)
-E/AndroidRuntime( 3496): 	at java.util.concurrent.FutureTask.setException(FutureTask.java:252)
-E/AndroidRuntime( 3496): 	at java.util.concurrent.FutureTask.run(FutureTask.java:271)
-E/AndroidRuntime( 3496): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
-E/AndroidRuntime( 3496): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
-E/AndroidRuntime( 3496): 	at java.lang.Thread.run(Thread.java:764)
-E/AndroidRuntime( 3496): Caused by: android.database.sqlite.SQLiteException: no such column: failed_reason (code 1 SQLITE_ERROR): , while compiling: SELECT _id, priority, type, input_id, channel_id, program_id, program_title, start_time_utc_millis, end_time_utc_millis, season_number, episode_number, episode_title, program_description, program_long_description, program_poster_art_uri, program_thumbnail_uri, state, failed_reason, series_recording_id FROM schedules
-E/AndroidRuntime( 3496): 	at android.database.sqlite.SQLiteConnection.nativePrepareStatement(Native Method)
-E/AndroidRuntime( 3496): 	at android.database.sqlite.SQLiteConnection.acquirePreparedStatement(SQLiteConnection.java:903)
-E/AndroidRuntime( 3496): 	at android.database.sqlite.SQLiteConnection.prepare(SQLiteConnection.java:514)
-E/AndroidRuntime( 3496): 	at android.database.sqlite.SQLiteSession.prepare(SQLiteSession.java:588)
-E/AndroidRuntime( 3496): 	at android.database.sqlite.SQLiteProgram.<init>(SQLiteProgram.java:58)
-E/AndroidRuntime( 3496): 	at android.database.sqlite.SQLiteQuery.<init>(SQLiteQuery.java:37)
-E/AndroidRuntime( 3496): 	at android.database.sqlite.SQLiteDirectCursorDriver.query(SQLiteDirectCursorDriver.java:46)
-E/AndroidRuntime( 3496): 	at android.database.sqlite.SQLiteDatabase.rawQueryWithFactory(SQLiteDatabase.java:1408)
-E/AndroidRuntime( 3496): 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:399)
-E/AndroidRuntime( 3496): 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:294)
-E/AndroidRuntime( 3496): 	at com.android.tv.dvr.provider.DvrDatabaseHelper.query(DvrDatabaseHelper.java:276)
-E/AndroidRuntime( 3496): 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:128)
-E/AndroidRuntime( 3496): 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:115)
-E/AndroidRuntime( 3496): 	at com.android.tv.dvr.provider.AsyncDvrDbTask.doInBackground(AsyncDvrDbTask.java:65)
-E/AndroidRuntime( 3496): 	at android.os.AsyncTask$2.call(AsyncTask.java:333)
-E/AndroidRuntime( 3496): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
-E/AndroidRuntime( 3496): 	... 3 more
+E/AndroidRuntime( 3545): FATAL EXCEPTION: AsyncDvrDbTask-0
+E/AndroidRuntime( 3545): Process: com.android.tv, PID: 3545
+E/AndroidRuntime( 3545): java.lang.RuntimeException: An error occurred while executing doInBackground()
+E/AndroidRuntime( 3545): 	at android.os.AsyncTask$3.done(AsyncTask.java:354)
+E/AndroidRuntime( 3545): 	at java.util.concurrent.FutureTask.finishCompletion(FutureTask.java:383)
+E/AndroidRuntime( 3545): 	at java.util.concurrent.FutureTask.setException(FutureTask.java:252)
+E/AndroidRuntime( 3545): 	at java.util.concurrent.FutureTask.run(FutureTask.java:271)
+E/AndroidRuntime( 3545): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+E/AndroidRuntime( 3545): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+E/AndroidRuntime( 3545): 	at java.lang.Thread.run(Thread.java:764)
+E/AndroidRuntime( 3545): Caused by: android.database.sqlite.SQLiteException: no such column: failed_reason (code 1 SQLITE_ERROR): , while compiling: SELECT _id, priority, type, input_id, channel_id, program_id, program_title, start_time_utc_millis, end_time_utc_millis, season_number, episode_number, episode_title, program_description, program_long_description, program_poster_art_uri, program_thumbnail_uri, state, failed_reason, series_recording_id FROM schedules
+E/AndroidRuntime( 3545): 	at android.database.sqlite.SQLiteConnection.nativePrepareStatement(Native Method)
+E/AndroidRuntime( 3545): 	at android.database.sqlite.SQLiteConnection.acquirePreparedStatement(SQLiteConnection.java:903)
+E/AndroidRuntime( 3545): 	at android.database.sqlite.SQLiteConnection.prepare(SQLiteConnection.java:514)
+E/AndroidRuntime( 3545): 	at android.database.sqlite.SQLiteSession.prepare(SQLiteSession.java:588)
+E/AndroidRuntime( 3545): 	at android.database.sqlite.SQLiteProgram.<init>(SQLiteProgram.java:58)
+E/AndroidRuntime( 3545): 	at android.database.sqlite.SQLiteQuery.<init>(SQLiteQuery.java:37)
+E/AndroidRuntime( 3545): 	at android.database.sqlite.SQLiteDirectCursorDriver.query(SQLiteDirectCursorDriver.java:46)
+E/AndroidRuntime( 3545): 	at android.database.sqlite.SQLiteDatabase.rawQueryWithFactory(SQLiteDatabase.java:1408)
+E/AndroidRuntime( 3545): 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:399)
+E/AndroidRuntime( 3545): 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:294)
+E/AndroidRuntime( 3545): 	at com.android.tv.dvr.provider.DvrDatabaseHelper.query(DvrDatabaseHelper.java:276)
+E/AndroidRuntime( 3545): 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:128)
+E/AndroidRuntime( 3545): 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:115)
+E/AndroidRuntime( 3545): 	at com.android.tv.dvr.provider.AsyncDvrDbTask.doInBackground(AsyncDvrDbTask.java:65)
+E/AndroidRuntime( 3545): 	at android.os.AsyncTask$2.call(AsyncTask.java:333)
+E/AndroidRuntime( 3545): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+E/AndroidRuntime( 3545): 	... 3 more
 W/ActivityManager( 1891): Scheduling restart of crashed service com.android.tv/.recommendation.ChannelPreviewUpdater$ChannelPreviewUpdateService in 1000ms
 W/ActivityManager( 1891): Finishing task with all activities already finished
-W/ActivityManager( 1891): Duplicate finish request for ActivityRecord{653566a u0 co.gomzo.tv.aosp/co.gomzo.tv.GomzoWelcomeActivity t17 f}
-E/AndroidRuntime( 3616): FATAL EXCEPTION: AsyncDvrDbTask-0
-E/AndroidRuntime( 3616): Process: com.android.tv, PID: 3616
-E/AndroidRuntime( 3616): java.lang.RuntimeException: An error occurred while executing doInBackground()
-E/AndroidRuntime( 3616): 	at android.os.AsyncTask$3.done(AsyncTask.java:354)
-E/AndroidRuntime( 3616): 	at java.util.concurrent.FutureTask.finishCompletion(FutureTask.java:383)
-E/AndroidRuntime( 3616): 	at java.util.concurrent.FutureTask.setException(FutureTask.java:252)
-E/AndroidRuntime( 3616): 	at java.util.concurrent.FutureTask.run(FutureTask.java:271)
-E/AndroidRuntime( 3616): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
-E/AndroidRuntime( 3616): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
-E/AndroidRuntime( 3616): 	at java.lang.Thread.run(Thread.java:764)
-E/AndroidRuntime( 3616): Caused by: android.database.sqlite.SQLiteException: no such column: failed_reason (code 1 SQLITE_ERROR): , while compiling: SELECT _id, priority, type, input_id, channel_id, program_id, program_title, start_time_utc_millis, end_time_utc_millis, season_number, episode_number, episode_title, program_description, program_long_description, program_poster_art_uri, program_thumbnail_uri, state, failed_reason, series_recording_id FROM schedules
-E/AndroidRuntime( 3616): 	at android.database.sqlite.SQLiteConnection.nativePrepareStatement(Native Method)
-E/AndroidRuntime( 3616): 	at android.database.sqlite.SQLiteConnection.acquirePreparedStatement(SQLiteConnection.java:903)
-E/AndroidRuntime( 3616): 	at android.database.sqlite.SQLiteConnection.prepare(SQLiteConnection.java:514)
-E/AndroidRuntime( 3616): 	at android.database.sqlite.SQLiteSession.prepare(SQLiteSession.java:588)
-E/AndroidRuntime( 3616): 	at android.database.sqlite.SQLiteProgram.<init>(SQLiteProgram.java:58)
-E/AndroidRuntime( 3616): 	at android.database.sqlite.SQLiteQuery.<init>(SQLiteQuery.java:37)
-E/AndroidRuntime( 3616): 	at android.database.sqlite.SQLiteDirectCursorDriver.query(SQLiteDirectCursorDriver.java:46)
-E/AndroidRuntime( 3616): 	at android.database.sqlite.SQLiteDatabase.rawQueryWithFactory(SQLiteDatabase.java:1408)
-E/AndroidRuntime( 3616): 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:399)
-E/AndroidRuntime( 3616): 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:294)
-E/AndroidRuntime( 3616): 	at com.android.tv.dvr.provider.DvrDatabaseHelper.query(DvrDatabaseHelper.java:276)
-E/AndroidRuntime( 3616): 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:128)
-E/AndroidRuntime( 3616): 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:115)
-E/AndroidRuntime( 3616): 	at com.android.tv.dvr.provider.AsyncDvrDbTask.doInBackground(AsyncDvrDbTask.java:65)
-E/AndroidRuntime( 3616): 	at android.os.AsyncTask$2.call(AsyncTask.java:333)
-E/AndroidRuntime( 3616): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
-E/AndroidRuntime( 3616): 	... 3 more
+W/ActivityManager( 1891): Duplicate finish request for ActivityRecord{85f95bf u0 co.gomzo.tv.aosp/co.gomzo.tv.GomzoWelcomeActivity t17 f}
+E/AndroidRuntime( 3666): FATAL EXCEPTION: AsyncDvrDbTask-0
+E/AndroidRuntime( 3666): Process: com.android.tv, PID: 3666
+E/AndroidRuntime( 3666): java.lang.RuntimeException: An error occurred while executing doInBackground()
+E/AndroidRuntime( 3666): 	at android.os.AsyncTask$3.done(AsyncTask.java:354)
+E/AndroidRuntime( 3666): 	at java.util.concurrent.FutureTask.finishCompletion(FutureTask.java:383)
+E/AndroidRuntime( 3666): 	at java.util.concurrent.FutureTask.setException(FutureTask.java:252)
+E/AndroidRuntime( 3666): 	at java.util.concurrent.FutureTask.run(FutureTask.java:271)
+E/AndroidRuntime( 3666): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+E/AndroidRuntime( 3666): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+E/AndroidRuntime( 3666): 	at java.lang.Thread.run(Thread.java:764)
+E/AndroidRuntime( 3666): Caused by: android.database.sqlite.SQLiteException: no such column: failed_reason (code 1 SQLITE_ERROR): , while compiling: SELECT _id, priority, type, input_id, channel_id, program_id, program_title, start_time_utc_millis, end_time_utc_millis, season_number, episode_number, episode_title, program_description, program_long_description, program_poster_art_uri, program_thumbnail_uri, state, failed_reason, series_recording_id FROM schedules
+E/AndroidRuntime( 3666): 	at android.database.sqlite.SQLiteConnection.nativePrepareStatement(Native Method)
+E/AndroidRuntime( 3666): 	at android.database.sqlite.SQLiteConnection.acquirePreparedStatement(SQLiteConnection.java:903)
+E/AndroidRuntime( 3666): 	at android.database.sqlite.SQLiteConnection.prepare(SQLiteConnection.java:514)
+E/AndroidRuntime( 3666): 	at android.database.sqlite.SQLiteSession.prepare(SQLiteSession.java:588)
+E/AndroidRuntime( 3666): 	at android.database.sqlite.SQLiteProgram.<init>(SQLiteProgram.java:58)
+E/AndroidRuntime( 3666): 	at android.database.sqlite.SQLiteQuery.<init>(SQLiteQuery.java:37)
+E/AndroidRuntime( 3666): 	at android.database.sqlite.SQLiteDirectCursorDriver.query(SQLiteDirectCursorDriver.java:46)
+E/AndroidRuntime( 3666): 	at android.database.sqlite.SQLiteDatabase.rawQueryWithFactory(SQLiteDatabase.java:1408)
+E/AndroidRuntime( 3666): 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:399)
+E/AndroidRuntime( 3666): 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:294)
+E/AndroidRuntime( 3666): 	at com.android.tv.dvr.provider.DvrDatabaseHelper.query(DvrDatabaseHelper.java:276)
+E/AndroidRuntime( 3666): 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:128)
+E/AndroidRuntime( 3666): 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:115)
+E/AndroidRuntime( 3666): 	at com.android.tv.dvr.provider.AsyncDvrDbTask.doInBackground(AsyncDvrDbTask.java:65)
+E/AndroidRuntime( 3666): 	at android.os.AsyncTask$2.call(AsyncTask.java:333)
+E/AndroidRuntime( 3666): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+E/AndroidRuntime( 3666): 	... 3 more
 W/ActivityManager( 1891): Scheduling restart of crashed service com.android.tv/.recommendation.ChannelPreviewUpdater$ChannelPreviewUpdateService in 1000ms
-I/GomzoTV ( 2924): welcome service on
-I/GomzoTV ( 2924): welcome service running (boot=false)
+I/GomzoTV ( 2944): welcome service on
+I/GomzoTV ( 2944): welcome service running (boot=false)
 W/ActivityManager( 1891): Activity start request from 10052 stopped
-I/GomzoTV ( 2924): welcome opened (wake)
-I/GomzoTV ( 2924): welcome opened (wake)
+I/GomzoTV ( 2944): welcome opened (wake)
+I/GomzoTV ( 2944): welcome opened (wake)
 W/ActivityManager( 1891): Finishing task with all activities already finished
-W/ActivityManager( 1891): Duplicate finish request for ActivityRecord{27e3116 u0 co.gomzo.tv.aosp/co.gomzo.tv.GomzoWelcomeActivity t20 f}
-I/GomzoTV ( 2924): welcome service off
+W/ActivityManager( 1891): Duplicate finish request for ActivityRecord{31e7458 u0 co.gomzo.tv.aosp/co.gomzo.tv.GomzoWelcomeActivity t20 f}
+I/GomzoTV ( 2944): welcome service off
 I/DreamManagerService( 1891): Entering dreamland.
 I/DreamController( 1891): Starting dream: name=ComponentInfo{co.gomzo.tv.aosp/co.gomzo.tv.GomzoDream}, isTest=false, canDoze=false, userId=0
-E/AndroidRuntime( 3785): FATAL EXCEPTION: AsyncDvrDbTask-0
-E/AndroidRuntime( 3785): Process: com.android.tv, PID: 3785
-E/AndroidRuntime( 3785): java.lang.RuntimeException: An error occurred while executing doInBackground()
-E/AndroidRuntime( 3785): 	at android.os.AsyncTask$3.done(AsyncTask.java:354)
-E/AndroidRuntime( 3785): 	at java.util.concurrent.FutureTask.finishCompletion(FutureTask.java:383)
-E/AndroidRuntime( 3785): 	at java.util.concurrent.FutureTask.setException(FutureTask.java:252)
-E/AndroidRuntime( 3785): 	at java.util.concurrent.FutureTask.run(FutureTask.java:271)
-E/AndroidRuntime( 3785): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
-E/AndroidRuntime( 3785): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
-E/AndroidRuntime( 3785): 	at java.lang.Thread.run(Thread.java:764)
-E/AndroidRuntime( 3785): Caused by: android.database.sqlite.SQLiteException: no such column: failed_reason (code 1 SQLITE_ERROR): , while compiling: SELECT _id, priority, type, input_id, channel_id, program_id, program_title, start_time_utc_millis, end_time_utc_millis, season_number, episode_number, episode_title, program_description, program_long_description, program_poster_art_uri, program_thumbnail_uri, state, failed_reason, series_recording_id FROM schedules
-E/AndroidRuntime( 3785): 	at android.database.sqlite.SQLiteConnection.nativePrepareStatement(Native Method)
-E/AndroidRuntime( 3785): 	at android.database.sqlite.SQLiteConnection.acquirePreparedStatement(SQLiteConnection.java:903)
-E/AndroidRuntime( 3785): 	at android.database.sqlite.SQLiteConnection.prepare(SQLiteConnection.java:514)
-E/AndroidRuntime( 3785): 	at android.database.sqlite.SQLiteSession.prepare(SQLiteSession.java:588)
-E/AndroidRuntime( 3785): 	at android.database.sqlite.SQLiteProgram.<init>(SQLiteProgram.java:58)
-E/AndroidRuntime( 3785): 	at android.database.sqlite.SQLiteQuery.<init>(SQLiteQuery.java:37)
-E/AndroidRuntime( 3785): 	at android.database.sqlite.SQLiteDirectCursorDriver.query(SQLiteDirectCursorDriver.java:46)
-E/AndroidRuntime( 3785): 	at android.database.sqlite.SQLiteDatabase.rawQueryWithFactory(SQLiteDatabase.java:1408)
-E/AndroidRuntime( 3785): 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:399)
-E/AndroidRuntime( 3785): 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:294)
-E/AndroidRuntime( 3785): 	at com.android.tv.dvr.provider.DvrDatabaseHelper.query(DvrDatabaseHelper.java:276)
-E/AndroidRuntime( 3785): 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:128)
-E/AndroidRuntime( 3785): 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:115)
-E/AndroidRuntime( 3785): 	at com.android.tv.dvr.provider.AsyncDvrDbTask.doInBackground(AsyncDvrDbTask.java:65)
-E/AndroidRuntime( 3785): 	at android.os.AsyncTask$2.call(AsyncTask.java:333)
-E/AndroidRuntime( 3785): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
-E/AndroidRuntime( 3785): 	... 3 more
-W/ActivityManager( 1891): Scheduling restart of crashed service com.android.tv/.recommendation.ChannelPreviewUpdater$ChannelPreviewUpdateService in 1000ms
+W/ActivityManager( 1891): Slow operation: 65ms so far, now at startProcess: returned from zygote!
+W/ActivityManager( 1891): Slow operation: 99ms so far, now at startProcess: done updating battery stats
+W/ActivityManager( 1891): Slow operation: 99ms so far, now at startProcess: building log message
+W/ActivityManager( 1891): Slow operation: 99ms so far, now at startProcess: starting to update pids map
+W/ActivityManager( 1891): Slow operation: 99ms so far, now at startProcess: done updating pids map
+E/AndroidRuntime( 3832): FATAL EXCEPTION: AsyncDvrDbTask-0
+E/AndroidRuntime( 3832): Process: com.android.tv, PID: 3832
+E/AndroidRuntime( 3832): java.lang.RuntimeException: An error occurred while executing doInBackground()
+E/AndroidRuntime( 3832): 	at android.os.AsyncTask$3.done(AsyncTask.java:354)
+E/AndroidRuntime( 3832): 	at java.util.concurrent.FutureTask.finishCompletion(FutureTask.java:383)
+E/AndroidRuntime( 3832): 	at java.util.concurrent.FutureTask.setException(FutureTask.java:252)
+E/AndroidRuntime( 3832): 	at java.util.concurrent.FutureTask.run(FutureTask.java:271)
+E/AndroidRuntime( 3832): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+E/AndroidRuntime( 3832): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+E/AndroidRuntime( 3832): 	at java.lang.Thread.run(Thread.java:764)
+E/AndroidRuntime( 3832): Caused by: android.database.sqlite.SQLiteException: no such column: failed_reason (code 1 SQLITE_ERROR): , while compiling: SELECT _id, priority, type, input_id, channel_id, program_id, program_title, start_time_utc_millis, end_time_utc_millis, season_number, episode_number, episode_title, program_description, program_long_description, program_poster_art_uri, program_thumbnail_uri, state, failed_reason, series_recording_id FROM schedules
+E/AndroidRuntime( 3832): 	at android.database.sqlite.SQLiteConnection.nativePrepareStatement(Native Method)
+E/AndroidRuntime( 3832): 	at android.database.sqlite.SQLiteConnection.acquirePreparedStatement(SQLiteConnection.java:903)
+E/AndroidRuntime( 3832): 	at android.database.sqlite.SQLiteConnection.prepare(SQLiteConnection.java:514)
+E/AndroidRuntime( 3832): 	at android.database.sqlite.SQLiteSession.prepare(SQLiteSession.java:588)
+E/AndroidRuntime( 3832): 	at android.database.sqlite.SQLiteProgram.<init>(SQLiteProgram.java:58)
+E/AndroidRuntime( 3832): 	at android.database.sqlite.SQLiteQuery.<init>(SQLiteQuery.java:37)
+E/AndroidRuntime( 3832): 	at android.database.sqlite.SQLiteDirectCursorDriver.query(SQLiteDirectCursorDriver.java:46)
+E/AndroidRuntime( 3832): 	at android.database.sqlite.SQLiteDatabase.rawQueryWithFactory(SQLiteDatabase.java:1408)
+E/AndroidRuntime( 3832): 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:399)
+E/AndroidRuntime( 3832): 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:294)
+E/AndroidRuntime( 3832): 	at com.android.tv.dvr.provider.DvrDatabaseHelper.query(DvrDatabaseHelper.java:276)
+E/AndroidRuntime( 3832): 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:128)
+E/AndroidRuntime( 3832): 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:115)
+E/AndroidRuntime( 3832): 	at com.android.tv.dvr.provider.AsyncDvrDbTask.doInBackground(AsyncDvrDbTask.java:65)
+E/AndroidRuntime( 3832): 	at android.os.AsyncTask$2.call(AsyncTask.java:333)
+E/AndroidRuntime( 3832): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+E/AndroidRuntime( 3832): 	... 3 more
+W/ActivityManager( 1891): Exception when unbinding service com.android.tv/.recommendation.ChannelPreviewUpdater$ChannelPreviewUpdateService
+W/ActivityManager( 1891): android.os.DeadObjectException
+W/ActivityManager( 1891): 	at android.os.BinderProxy.transactNative(Native Method)
+W/ActivityManager( 1891): 	at android.os.BinderProxy.transact(Binder.java:1127)
+W/ActivityManager( 1891): 	at android.app.IApplicationThread$Stub$Proxy.scheduleUnbindService(IApplicationThread.java:1100)
+W/ActivityManager( 1891): 	at com.android.server.am.ActiveServices.removeConnectionLocked(ActiveServices.java:2894)
+W/ActivityManager( 1891): 	at com.android.server.am.ActiveServices.unbindServiceLocked(ActiveServices.java:1758)
+W/ActivityManager( 1891): 	at com.android.server.am.ActivityManagerService.unbindService(ActivityManagerService.java:20524)
+W/ActivityManager( 1891): 	at android.app.ContextImpl.unbindService(ContextImpl.java:1695)
+W/ActivityManager( 1891): 	at com.android.server.job.JobServiceContext.closeAndCleanupJobLocked(JobServiceContext.java:783)
+W/ActivityManager( 1891): 	at com.android.server.job.JobServiceContext.onServiceDisconnected(JobServiceContext.java:452)
+W/ActivityManager( 1891): 	at android.app.LoadedApk$ServiceDispatcher.doDeath(LoadedApk.java:1749)
+W/ActivityManager( 1891): 	at android.app.LoadedApk$ServiceDispatcher$RunConnection.run(LoadedApk.java:1764)
+W/ActivityManager( 1891): 	at android.os.Handler.handleCallback(Handler.java:873)
+W/ActivityManager( 1891): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+W/ActivityManager( 1891): 	at android.os.Looper.loop(Looper.java:193)
+W/ActivityManager( 1891): 	at com.android.server.SystemServer.run(SystemServer.java:454)
+W/ActivityManager( 1891): 	at com.android.server.SystemServer.main(SystemServer.java:294)
+W/ActivityManager( 1891): 	at java.lang.reflect.Method.invoke(Native Method)
+W/ActivityManager( 1891): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:493)
+W/ActivityManager( 1891): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:838)
 I/DreamManagerService( 1891): Leaving dreamland.
 I/DreamManagerService( 1891): Performing gentle wake from dream.
 I/DreamController( 1891): Stopping dream: name=ComponentInfo{co.gomzo.tv.aosp/co.gomzo.tv.GomzoDream}, isTest=false, canDoze=false, userId=0
