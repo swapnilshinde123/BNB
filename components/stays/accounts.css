@@ -375,3 +375,7 @@
 .an-ov-bar{display:flex;height:8px;margin-top:6px;border-radius:4px;overflow:hidden;background:#eef2e9}.an-ov-bar i{display:block;height:100%}
 .an-ov-note{margin:8px 0 0!important;font-size:13px}
 .an-ov-partners .performance-panel-title{margin-bottom:4px}
+/* long property names stay on one line in dropdowns, ending in … (full name shows on hover and in the menu) */
+.an-shell .stay-select-trigger,.host-invite-dialog .stay-select-trigger{min-width:0;overflow:hidden}
+.an-shell .stay-select-trigger>span:first-child,.host-invite-dialog .stay-select-trigger>span:first-child{display:block;min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.an-shell .stay-select-trigger>span:last-child,.host-invite-dialog .stay-select-trigger>span:last-child{flex:none}

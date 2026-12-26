@@ -128,7 +128,7 @@ export async function POST(req:Request){
  // The main host (Gomzo for its own homes, the host company's team for theirs) decides partners and shares; co-hosts manage the rest.
  const lead=async(p:string)=>access.role==='super_admin'?await gomzoOwn(p):access.role==='company_admin'&&!!access.companyId&&!!await db.prepare('SELECT 1 FROM property_governance WHERE property_id=? AND company_id=?').bind(p,access.companyId).first();
  const leadOnly=['split.save','share.transfer','investor.invite','investor.update','investor.remove','investor.resend'];
- const canEdit=async(p:string)=>members.has(p)?(await investorShare(me,p))>0:allowed(p);
+ const canEdit=async(p:string)=>(members.has(p)&&(await investorShare(me,p))>0)||allowed(p);// a host with 0% share still manages
 
  if(b.action==='entry.save'){
   const myName=text(user.displayName,100);
