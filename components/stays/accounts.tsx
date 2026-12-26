@@ -2,7 +2,7 @@
 import {useCallback,useEffect,useMemo,useState,type FormEvent,type ReactNode} from 'react';
 import {Dialog,DropdownMenu,Popover} from 'radix-ui';
 import {DayPicker} from 'react-day-picker';
-import {Plus,X,Zap,Droplets,Sparkles,Wrench,Wifi,KeyRound,Landmark,UserRound,Percent,ShoppingBag,Armchair,FileText,ShieldCheck,Building2,BedDouble,CalendarCheck,Ellipsis,Repeat,TriangleAlert,Camera,Download,Banknote,Send,Check,Trash2,Pencil,House,LayoutDashboard,List,Users,ChartNoAxesColumn,ArrowLeft,ArrowRight,LogOut,Copy,Receipt,CalendarDays,FileSpreadsheet,Upload,ExternalLink,ChevronDown,MessageCircle,Eye,type LucideIcon} from 'lucide-react';
+import {Plus,X,Zap,Droplets,Sparkles,Wrench,Wifi,KeyRound,Landmark,UserRound,Percent,ShoppingBag,Armchair,FileText,ShieldCheck,Building2,BedDouble,CalendarCheck,Ellipsis,Repeat,TriangleAlert,Camera,Download,Banknote,Send,Check,Trash2,Pencil,House,LayoutDashboard,List,Users,ChartNoAxesColumn,ArrowLeft,ArrowRight,Tag,ReceiptText,LogOut,Copy,Receipt,CalendarDays,FileSpreadsheet,Upload,ExternalLink,ChevronDown,MessageCircle,Eye,type LucideIcon} from 'lucide-react';
 import {FancySelect} from './controls';
 import {Pager,pageOf} from './pager';
 import {brand} from '@/lib/brand';
@@ -15,9 +15,9 @@ import './community-dashboard.css';
 import './accounts.css';
 
 type Data={role:string;user:{name:string;email:string};homes:AccountHome[];entries:Entry[];investors:Investor[];payouts:Payout[];contributions?:Contribution[];requests:(AccessRequest&{home:string})[];invites?:{share:number;home:{id:string;name:string;area:string;image:string}}[];open?:{id:string;name:string;area:string}[]};
-const EXPENSE:[string,LucideIcon][]=[['Maintenance',Building2],['Electricity',Zap],['Water',Droplets],['Cleaning',Sparkles],['Repairs',Wrench],['Internet',Wifi],['Rent',KeyRound],['EMI',Landmark],['Staff',UserRound],['Commission',Percent],['Supplies',ShoppingBag],['Furniture',Armchair],['Tax',FileText],['Insurance',ShieldCheck],['Other',Ellipsis]];
-const INCOME:[string,LucideIcon][]=[['Gomzo bookings',House],['Airbnb',BedDouble],['Booking.com',CalendarCheck],['Direct booking',UserRound],['Monthly rent',KeyRound],['Other',Ellipsis]];
-const iconFor=(e:{kind:string;category:string})=>(e.kind==='income'?INCOME:EXPENSE).find(([name])=>name===e.category)?.[1]||Ellipsis;
+const EXPENSE:[string,LucideIcon][]=[['Maintenance',Building2],['Electricity',Zap],['Water',Droplets],['Cleaning',Sparkles],['Repairs',Wrench],['Internet',Wifi],['Rent',KeyRound],['EMI',Landmark],['Staff',UserRound],['Commission',Percent],['Supplies',ShoppingBag],['Furniture',Armchair],['Tax',FileText],['Insurance',ShieldCheck],['Other',Tag]];
+const INCOME:[string,LucideIcon][]=[['Gomzo bookings',House],['Airbnb',BedDouble],['Booking.com',CalendarCheck],['Direct booking',UserRound],['Monthly rent',KeyRound],['Other',Tag]];
+const iconFor=(e:{kind:string;category:string})=>(e.kind==='income'?INCOME:EXPENSE).find(([name])=>name===e.category)?.[1]||Tag;// custom and Other categories get a tag icon
 const todayIST=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const rupees=(paise:number)=>(paise<0?'−':'')+'₹'+(Math.abs(paise)/100).toLocaleString('en-IN',{maximumFractionDigits:Math.abs(paise)%100?2:0,minimumFractionDigits:Math.abs(paise)%100?2:0});
 const compact=(paise:number)=>{const n=Math.abs(paise)/100,s=paise<0?'−₹':'₹',f=(v:number,u:string)=>s+Number(v.toFixed(v<10?2:1))+u;return n>=1e7?f(n/1e7,' Cr'):n>=1e5?f(n/1e5,' L'):n>=1e4?f(n/1e3,'K'):s+Math.round(n).toLocaleString('en-IN')};
@@ -77,9 +77,21 @@ function Categories({entries}:{entries:Entry[]}){
  let rows=[...sums].sort((a,b)=>b[1]-a[1]);if(rows.length>8)rows=[...rows.slice(0,7),['All others',rows.slice(7).reduce((s,x)=>s+x[1],0)]];
  return rows.length?<div className="ac-categories">{rows.map(([name,v])=><div key={name}><span>{name}</span><i><b style={{width:v/rows[0][1]*100+'%'}}/></i><strong>{compact(v)}</strong></div>)}</div>:<p className="ac-muted">No expenses in this period.</p>
 }
+/** Bill photo of an entry, opened in a popup over the page. */
+function BillButton({entry}:{entry:Entry}){
+ const src='/api/accounts?bill='+encodeURIComponent(entry.id);
+ return <Dialog.Root><Dialog.Trigger asChild><button type="button" className="ac-bill-btn" aria-label={'See bill: '+entry.category+(entry.note?' · '+entry.note:'')} title="See bill"><ReceiptText size={19}/></button></Dialog.Trigger>
+  <Dialog.Portal><Dialog.Overlay className="ac-bill-overlay"/><Dialog.Content className="ac-bill-dialog" aria-describedby={undefined}>
+   <div className="ac-bill-head"><Dialog.Title>{entry.category}{entry.note?' · '+entry.note:''}</Dialog.Title><Dialog.Close className="host-invite-close" aria-label="Close"><X size={20}/></Dialog.Close></div>
+   <p className="ac-muted">{rupees(entry.amount)} · {dayLabel(entry.date)}</p>
+   <img src={src} alt={'Bill for '+entry.category} className="ac-bill-img"/>
+   <a className="outline ac-bill-open" href={src} target="_blank" rel="noreferrer"><Download size={16}/>Open full size</a>
+  </Dialog.Content></Dialog.Portal></Dialog.Root>
+}
+
 function EntryRow({entry,home,onOpen}:{entry:Entry;home?:string;onOpen?:()=>void}){
  const Icon=iconFor(entry),body=<><span className="ac-icon"><Icon size={19}/></span><span className="ac-row-text"><b>{entry.category}{entry.note?' · '+entry.note:''}</b><small>{home?home+' · ':''}{dayLabel(entry.date)}{entry.repeat?' · monthly':''}{entry.addedBy?' · by '+entry.addedBy:''}</small></span><strong className={entry.kind==='income'?'ac-pos':''}>{entry.kind==='income'?'+':'−'}{rupees(entry.amount)}</strong></>;
- return <div className="ac-entry">{onOpen?<button type="button" className="ac-row" onClick={onOpen}>{body}</button>:<div className="ac-row">{body}</div>}{entry.hasBill&&<a href={'/api/accounts?bill='+encodeURIComponent(entry.id)} target="_blank" rel="noreferrer">Bill</a>}</div>
+ return <div className="ac-entry">{onOpen?<button type="button" className="ac-row" onClick={onOpen}>{body}</button>:<div className="ac-row">{body}</div>}{entry.hasBill&&<BillButton entry={entry}/>}</div>
 }
 
 type Sheet={type:'import'}|{type:'property';home:AccountHome;income:number;expense:number;count:number;period:string;open:()=>void}|{type:'transfer';home:AccountHome;from:Investor}|{type:'split';home:AccountHome}|{type:'entry';entry?:Entry;kind?:'income'|'expense'}|{type:'settings';home:AccountHome}|{type:'investor';home:string;investor?:Investor}|{type:'payout';investor:Investor;due:number}|{type:'contribution';investor:Investor;due:number}|{type:'review';request:AccessRequest&{home:string}}|{type:'confirm';title:string;text:string;action:string;body:object};
@@ -357,7 +369,7 @@ function SheetForm({sheet,data,homeId,busy,run,onClose,onConfirm}:{sheet:Sheet;d
   {sheet.type==='entry'&&<><Segments label="Type" value={kind} options={[['expense','Expense'],['income','Income']]} onChange={k=>{setKind(k);setCategory('');setCustom(false)}}/>
    <div className="ac-pair-fields"><label>Property<FancySelect menuClassName="host-admin-select-menu ac-menu" aria-label="Property for this entry" value={home} onChange={e=>setHome(e.target.value)}>{data.homes.filter(h=>h.canEdit).map(h=><option key={h.id} value={h.id}>{h.name}</option>)}</FancySelect></label>{dateField}</div>
    <div className="ac-field"><span className="ac-field-label">Amount</span>{bigAmount}</div>
-   <div className="ac-cats" role="group" aria-label="Category">{list.map(([n,Icon])=><button type="button" key={n} aria-pressed={!custom&&category===n} onClick={()=>{setCustom(false);setCategory(n)}}><Icon size={18}/>{n}</button>)}{extra.map(n=><button type="button" key={n} aria-pressed={!custom&&category===n} onClick={()=>{setCustom(false);setCategory(n)}}><Ellipsis size={18}/>{n}</button>)}<button type="button" aria-pressed={custom} onClick={()=>{setCustom(true);setCategory('')}}><Plus size={18}/>New</button></div>
+   <div className="ac-cats" role="group" aria-label="Category">{list.map(([n,Icon])=><button type="button" key={n} aria-pressed={!custom&&category===n} onClick={()=>{setCustom(false);setCategory(n)}}><Icon size={18}/>{n}</button>)}{extra.map(n=><button type="button" key={n} aria-pressed={!custom&&category===n} onClick={()=>{setCustom(false);setCategory(n)}}><Tag size={18}/>{n}</button>)}<button type="button" aria-pressed={custom} onClick={()=>{setCustom(true);setCategory('')}}><Plus size={18}/>New</button></div>
    {custom&&<label>New category name<input autoFocus={wide()} maxLength={40} placeholder="For example, Gardening" value={category} onChange={e=>setCategory(e.target.value)}/></label>}
    <label>Note (optional)<input maxLength={200} placeholder="For example, AC service" value={note} onChange={e=>setNote(e.target.value)}/></label>
    <label className="ac-toggle"><span>Repeat every month<small>Shows a reminder on the Overview when it is due</small></span><input type="checkbox" role="switch" checked={repeat} onChange={e=>setRepeat(e.target.checked)}/></label>
