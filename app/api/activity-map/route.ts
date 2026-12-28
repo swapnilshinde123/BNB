@@ -1,10 +1,14 @@
 import {hostAccess,sameOrigin} from '@/lib/tenancy';
-import {json} from '@/lib/server';
+import {openTotals} from '@/lib/website-opens';
+import {database,json} from '@/lib/server';
 import {cityTotals,countActivity} from '@/lib/activity-map';
 
-export async function GET(){
+export async function GET(request:Request){
   if ((await hostAccess()).role !== 'super_admin') return json({error:'Super Admin required'},403);
-  return Response.json(await cityTotals(),{headers:{'Cache-Control':'private, no-store'}});
+  const cities=await cityTotals();
+  const result=new URL(request.url).searchParams.has('opens')
+    ? {cities,opens:await openTotals(database()).catch(()=>null)} : cities;
+  return Response.json(result,{headers:{'Cache-Control':'private, no-store'}});
 }
 
 export async function POST(request:Request){

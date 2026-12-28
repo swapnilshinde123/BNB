@@ -1,3 +1,4 @@
+import {entrySource,recordOpen} from '../lib/website-opens';
 import {locationContext,requestPlace} from '../lib/activity-location';
 import {timingStore,type Timing} from '../lib/timing';
 import {queueHostSetupReminders} from '../lib/host-setup';
@@ -67,15 +68,24 @@ const worker = {
     });
     };
     const key=edgeCacheKey(request,url);
-    if(!key)return run();
+    const source=entrySource(request);
+    const withOpen=(response:Promise<Response>)=>{
+      if(source && env.DB)ctx.waitUntil(response.then(result=>{
+        if(result.status===200 && result.headers.get('content-type')?.includes('text/html')){
+          return recordOpen(env.DB!,source);
+        }
+      }).catch(()=>console.error('Website open counter unavailable')));
+      return response;
+    };
+    if(!key)return withOpen(run());
     const cache=(caches as any).default as Cache;
-    return cache.match(key).catch(()=>undefined).then(hit=>{
+    return withOpen(cache.match(key).catch(()=>undefined).then(hit=>{
       if(hit){const h=new Headers(hit.headers);h.set('Cache-Control','no-cache');h.set('X-Edge-Cache','HIT');return new Response(hit.body,{status:200,headers:h})}
       return run().then(res=>{
         if(cacheableResponse(res)){const store=new Response(res.clone().body,{status:200,headers:new Headers(res.headers)});store.headers.set('Cache-Control','public, max-age='+EDGE_CACHE_SECONDS);ctx.waitUntil(cache.put(key,store).catch(()=>{}))}
         return res;
       });
-    });
+    }));
   },
 };
 

@@ -21,6 +21,7 @@ const title = (row:City)=>[row.city,row.region,row.country].filter(Boolean).join
 
 export function ActivityMap({loadMap}:{loadMap:()=>Promise<any>}){
   const container=useRef<HTMLDivElement>(null);
+  const [opens,setOpens]=useState<Record<string,number>|null>(null);
   const [cities,setCities]=useState<City[]>([]);
   const [selected,setSelected]=useState<Metric[]>(['views','added','clicks','logins']);
   const [refresh,setRefresh]=useState(0);
@@ -45,11 +46,11 @@ export function ActivityMap({loadMap}:{loadMap:()=>Promise<any>}){
   useEffect(()=>{
     const controller=new AbortController();
     if(!refresh)setStatus('Loading activity…');
-    fetch('/api/activity-map',{signal:controller.signal,cache:'no-store'})
+    fetch('/api/activity-map?opens=1',{signal:controller.signal,cache:'no-store'})
       .then(res=>{if(!res.ok)throw Error();return res.json()})
       .then(data=>{
-        if(!Array.isArray(data))throw Error();
-        if(!controller.signal.aborted){setCities(prev=>JSON.stringify(prev)===JSON.stringify(data)?prev:data);
+        if(!Array.isArray(data.cities))throw Error();
+        if(!controller.signal.aborted){setOpens(data.opens);setCities(prev=>JSON.stringify(prev)===JSON.stringify(data.cities)?prev:data.cities);
           setUpdated(new Date().toLocaleTimeString('en-IN'));setStatus('')}
       }).catch(()=>{if(!controller.signal.aborted)setStatus('Activity unavailable. Try Refresh.')});
     return ()=>controller.abort();
@@ -89,13 +90,21 @@ export function ActivityMap({loadMap}:{loadMap:()=>Promise<any>}){
         const point=key.split(',').map(Number);
         points.push(point);
         const popup=document.createElement('div');
+        popup.style.cssText='font:14px/1.45 system-ui,sans-serif;color:#183b2d;min-width:155px;overflow-wrap:anywhere';
         for(const row of group){
         const heading=document.createElement('strong');
+        heading.style.cssText='display:block;font-size:15px;padding:4px 8px 9px 0;border-bottom:1px solid #e4ebe7;margin-bottom:5px';
         heading.textContent=detail?areaName(row):title(row);
         popup.append(heading);
         for(const m of visible){
           const line=document.createElement('div');
-          line.textContent=m.label+' · '+row[m.key];
+          line.style.cssText='display:flex;align-items:center;gap:8px;padding:5px 0;color:#47594f';
+          const dot=document.createElement('span');
+          dot.style.cssText='width:8px;height:8px;border-radius:50%;background:'+m.color;
+          const value=document.createElement('strong');
+          value.style.cssText='margin-left:auto;color:#183b2d;font-variant-numeric:tabular-nums';
+          value.textContent=row[m.key].toLocaleString('en-IN');
+          line.append(dot,m.label,value);
           popup.append(line);
         }
         if(!detail&&row===pune){
@@ -108,10 +117,15 @@ export function ActivityMap({loadMap}:{loadMap:()=>Promise<any>}){
         const total=group.reduce((n,row)=>n+count(row),0);
         const marker=L.circleMarker(point,{radius:Math.min(25,7+Math.sqrt(total)),color:'#fff',
           weight:2,fillColor:visible.length===1?visible[0].color:'#154937',fillOpacity:0.88})
-          .bindPopup(popup).addTo(map);
-        if(detail){
-          const summary=group.length===1?areaName(group[0]):group.length+' PIN areas';
-          marker.bindTooltip(summary+' · '+visible.map(m=>m.label+' '+group.reduce((n,row)=>n+row[m.key],0)).join(' / '),{direction:'top'});
+          .bindPopup(popup,{
+            minWidth:155,maxWidth:Math.max(155,Math.min(235,map.getSize().x-72)),
+            maxHeight:Math.min(260,map.getSize().y-80),autoPanPadding:[12,12]
+          }).addTo(map);
+        if(window.matchMedia('(hover: hover) and (pointer: fine)').matches){
+          // Keep a single card open so it can be read or tapped without a second tooltip.
+          marker.on('mouseover',()=>marker.openPopup());
+          marker.on('click',()=>marker.openPopup());
+
         }
       }
       if(view.current)map.setView(view.current.center,view.current.zoom);
@@ -135,6 +149,12 @@ export function ActivityMap({loadMap}:{loadMap:()=>Promise<any>}){
       <button className="outline" onClick={()=>setRefresh(v=>v+1)}>Refresh</button>
     </div>
     <p>Last 30 days (IST) · Updates every 30 seconds{updated && ' · Last checked '+updated}</p>
+    <div style={{background:'#f1f7f2',borderRadius:16,display:'flex',flexWrap:'wrap',gap:'14px 30px',padding:18,marginTop:16,alignItems:'center'}}>
+      <strong style={{fontSize:18}}>Website opens · {opens?Object.values(opens).reduce((sum,n)=>sum+n,0).toLocaleString('en-IN'):'—'}</strong>
+      {opens&&[['google','Google'],['direct','Direct / unknown'],['other','Other sites']].map(([key,label])=>
+        <span key={key}>{label} <b>{(opens[key]||0).toLocaleString('en-IN')}</b></span>)}
+    </div>
+    <p>Site-wide arrivals in the last 30 days. Map counts below require analytics consent.</p>
     <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(190px,100%),1fr))',gap:12,margin:'20px 0'}}>
       {metrics.map(({key,label,color})=><label key={key} style={{display:'flex',alignItems:'center',gap:10,padding:16,border:'1px solid '+(selected.includes(key)?color:'#ddd'),borderRadius:16,background:'white',cursor:'pointer'}}>
         <input type="checkbox" checked={selected.includes(key)} style={{width:18,height:18,accentColor:color}}
