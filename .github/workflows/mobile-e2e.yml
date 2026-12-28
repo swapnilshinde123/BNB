@@ -1,5 +1,8 @@
 name: Gomzo app live test (Android emulator)
 on:
+  workflow_run:
+    workflows: ["Gomzo mobile app (Android)"]
+    types: [completed]
   workflow_dispatch:
     inputs:
       apk_run:
@@ -10,6 +13,7 @@ permissions:
   actions: read
 jobs:
   emulator:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -18,7 +22,7 @@ jobs:
         with:
           name: gomzo-app-android
           path: apk
-          run-id: ${{ inputs.apk_run }}
+          run-id: ${{ inputs.apk_run || github.event.workflow_run.id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Enable KVM
         run: |
