@@ -1,5 +1,5 @@
 'use client';
-import {Eye,UserPlus,MousePointerClick,LogIn} from 'lucide-react';
+import {RefreshCw,Globe,Eye,UserPlus,MousePointerClick,LogIn} from 'lucide-react';
 import './activity-map.css';
 import {useEffect,useRef,useState} from 'react';
 
@@ -145,30 +145,43 @@ export function ActivityMap({loadMap}:{loadMap:()=>Promise<any>}){
     return ()=>{disposed=true;mapRef.current=null;observer?.disconnect();map?.remove()};
   },[cities,selected,loadMap,detail]);
 
-  return <section style={{minWidth:0,background:'white',padding:'clamp(12px,2vw,28px)',border:'1px solid #dce6db',borderRadius:20}}>
-    <div style={{display:'flex',alignItems:'center',justifyContent:'space-between'}}>
-      <h2>Activity map</h2>
-      <button className="outline" onClick={()=>setRefresh(v=>v+1)}>Refresh</button>
+  const arrivals=opens?Object.values(opens).reduce((sum,n)=>sum+n,0):0;
+  const scope=detail?(pune?.areas||[]):cities;
+  const total=(key:Metric)=>scope.reduce((sum,row)=>sum+row[key],0);
+  return <section className="activity-panel">
+    <div className="activity-heading">
+      <div>
+        <h2>Activity map</h2>
+        <small>Last 30 days · Auto-refresh 30s{updated && ' · Updated '+updated}</small>
+      </div>
+      <button type="button" className="activity-refresh" onClick={()=>setRefresh(v=>v+1)} aria-label="Refresh activity">
+        <RefreshCw size={15} aria-hidden="true"/><span>Refresh</span>
+      </button>
     </div>
-    <p>Last 30 days · Auto-refresh 30s{updated && ' · Last checked '+updated}</p>
-    <div style={{background:'#f1f7f2',borderRadius:16,display:'flex',flexWrap:'wrap',gap:'14px 30px',padding:18,marginTop:16,alignItems:'center'}}>
-      <strong style={{fontSize:18}}>Website opens · {opens?Object.values(opens).reduce((sum,n)=>sum+n,0).toLocaleString('en-IN'):'—'}</strong>
-      {opens&&[['google','Google'],['direct','Direct / unknown'],['other','Other sites']].map(([key,label])=>
-        <span key={key}>{label} <b>{(opens[key]||0).toLocaleString('en-IN')}</b></span>)}
+    <div className="activity-sources" aria-label="Website traffic sources">
+      <div className="activity-arrivals">
+        <Globe size={19} aria-hidden="true"/> Website opens
+        <strong>{opens?arrivals.toLocaleString('en-IN'):'—'}</strong>
+      </div>
+      {[['google','Google'],['direct','Direct / unknown'],['other','Other sites']].map(([key,label])=>{
+        const hits=opens?.[key]??0;
+        return <div key={key} className="activity-source">
+          <span>{label}</span><b>{opens?hits.toLocaleString('en-IN'):'—'}</b>
+          <span className="activity-track" aria-hidden="true"><span style={{width:(arrivals?100*hits/arrivals:0)+'%'}}/></span>
+        </div>;
+      })}
     </div>
-
     <div className="activity-filters" role="group" aria-label="Filter map and table">
       {metrics.filter(m=>m.key!=='clicks').map(({key,label,color,icon:Icon})=>{
         const active=selected===key;
-        const total=(metric:Metric)=>(detail?(pune?.areas||[]):cities).reduce((sum,row)=>sum+row[metric],0).toLocaleString('en-IN');
         return <button type="button" key={key} className="activity-filter"
           aria-pressed={active} style={{color}}
           onClick={()=>setSelected(current=>current===key?null:key)}>
           <span className="activity-symbol"><Icon size={18} strokeWidth={1.9} aria-hidden="true"/></span>
           <span className="activity-label">{key==='views'?'Website activity':label}</span>
           <span className="activity-values">
-            <strong>{total(key)}</strong>
-            {key==='views'&&<>Views <MousePointerClick size={15} aria-hidden="true"/><strong>{total('clicks')}</strong> Clicks</>}
+            <span><strong>{total(key).toLocaleString('en-IN')}</strong>{key==='views' && (total(key)===1?'view':'views')}</span>
+            {key==='views'&&<span><strong>{total('clicks').toLocaleString('en-IN')}</strong>{total('clicks')===1?'click':'clicks'}</span>}
           </span>
         </button>;
       })}
