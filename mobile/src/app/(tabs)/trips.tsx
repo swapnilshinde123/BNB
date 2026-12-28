@@ -1,47 +1,56 @@
-import { Feather } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { View } from 'react-native';
 import { openSite } from '@/api';
-import { colors, radius } from '@/theme';
-import { Button, T } from '@/ui';
+import { SAMPLE } from '@/sample';
+import { colors, solid } from '@/theme';
+import { Bell, Glass, Page, Pill, Round, T, Tag, Tap } from '@/ui';
 
-const STEPS: [keyof typeof Feather.glyphMap, string, string][] = [
-  ['calendar', 'Request your dates', 'Pick a home and send a request. Your host reviews it and replies.'],
-  ['check-circle', 'Get confirmed', 'You get an email when your host accepts, with the next steps.'],
-  ['key', 'Check in', 'Your trip shows the details you need for your stay.'],
-];
-
-// Trips live in the signed-in Gomzo account; they open in a secure browser so Google sign-in and payments work as on the site.
 export default function Trips() {
-  const insets = useSafeAreaInsets();
+  const t = SAMPLE.trip;
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: colors.paper }} contentContainerStyle={{ padding: 20, paddingTop: insets.top + 16, gap: 18, paddingBottom: 40 }}>
-      <View style={{ gap: 4 }}><T weight="extrabold" size={28}>Trips</T><T color={colors.inkSoft}>Your requests, upcoming and past stays</T></View>
-      <View style={s.card}>
-        <View style={s.icon}><Feather name="briefcase" size={24} color={colors.green} /></View>
-        <T weight="bold" size={19}>See your bookings</T>
-        <T color={colors.inkSoft}>Sign in with the Google account you booked with to see requests, payments, check-in details and receipts.</T>
-        <Button label="Open my trips" icon="arrow-up-right" onPress={() => openSite('/my-bookings')} style={{ marginTop: 6, alignSelf: 'stretch' }} />
+    <Page bottom={130}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <T s={32} w={800} ls={-0.8}>Trips</T>
+        <Bell />
       </View>
-      <T weight="bold" size={18}>How booking works</T>
-      <View style={{ gap: 12 }}>
-        {STEPS.map(([icon, title, text], i) => (
-          <View key={title} style={s.step}>
-            <View style={s.num}><T weight="bold" color="#fff" size={14}>{i + 1}</T></View>
-            <View style={{ flex: 1, gap: 2 }}><View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><Feather name={icon} size={16} color={colors.green} /><T weight="bold">{title}</T></View><T size={14} color={colors.inkSoft}>{text}</T></View>
-          </View>
+      <T s={13} c={colors.ink2} onPress={() => openSite('/my-bookings')}>
+        Sample trip · <T s={13} w={700} c={colors.green} u>See your bookings</T>
+      </T>
+      <Glass style={{ marginTop: 12, padding: 22, borderRadius: 34 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Tag label="Waiting for host" />
+          <T s={13} c={colors.ink2}>{t.ref}</T>
+        </View>
+        <T s={44} lh={50} w={700} ls={-1.5} style={{ marginTop: 14 }}>{t.dates}</T>
+        <T s={15} c={colors.ink2}>{t.home} · {t.area} · {t.guests} guests</T>
+        <View style={{ flexDirection: 'row', gap: 6, marginTop: 16 }}>
+          {[colors.green, colors.amber, colors.line, colors.line].map((c, i) => (
+            <View key={i} style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: c }} />
+          ))}
+        </View>
+        <T s={13} c={colors.ink2} style={{ marginTop: 6 }}>Sent · Host reviewing · Pay · Confirmed</T>
+      </Glass>
+      <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
+        <Round icon="chat" label="Chat" onPress={() => router.push('/chat')} />
+        <Round icon="pin" label="Directions" onPress={() => router.push('/trip')} />
+        <Round icon="list" label="Details" onPress={() => router.push('/trip')} />
+      </View>
+      <View style={{ alignItems: 'center', marginTop: 18, marginBottom: 10 }}>
+        <Pill label="Where you’ve been" />
+      </View>
+      <View style={{ gap: 8 }}>
+        {SAMPLE.past.map((p) => (
+          <Tap key={p.home} label={p.home} onPress={() => router.push('/review')} style={[solid, { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: 24 }]}>
+            <Image alt="" source={p.photo} style={{ width: 54, height: 54, borderRadius: 16 }} contentFit="cover" />
+            <View style={{ flex: 1 }}>
+              <T s={15} w={700}>{p.home}</T>
+              <T s={13} c={colors.ink2}>{p.where}</T>
+            </View>
+            <T s={15} w={700}>{p.price}</T>
+          </Tap>
         ))}
       </View>
-      <Pressable onPress={() => router.navigate('/(tabs)')} style={s.link}><T weight="bold" color={colors.green}>Find a place to stay</T><Feather name="arrow-right" size={18} color={colors.green} /></Pressable>
-    </ScrollView>
+    </Page>
   );
 }
-
-const s = StyleSheet.create({
-  card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 20, gap: 8, borderWidth: 1, borderColor: colors.line },
-  icon: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.chip, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
-  step: { flexDirection: 'row', gap: 14, alignItems: 'flex-start', backgroundColor: colors.card, borderRadius: radius.md, padding: 16, borderWidth: 1, borderColor: colors.line },
-  num: { width: 28, height: 28, borderRadius: 14, backgroundColor: colors.green, alignItems: 'center', justifyContent: 'center' },
-  link: { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', paddingVertical: 12 },
-});

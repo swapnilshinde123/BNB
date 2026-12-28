@@ -1,136 +1,158 @@
-import { Feather } from '@expo/vector-icons';
 import { Image } from 'expo-image';
+import * as Linking from 'expo-linking';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Linking, Pressable, ScrollView, Share, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { bookPath, getHome, Home, img, money, openSite, SITE, whatsapp } from '@/api';
-import { colors, radius, shadow } from '@/theme';
-import { Button, Empty, Heart, Loading, Rating, T } from '@/ui';
+import { ScrollView, Share, useWindowDimensions, View } from 'react-native';
+import { getHome, img, money, SITE, whatsapp, type Home } from '@/api';
+import { favourite } from '@/filter';
+import { Icon, type IconName } from '@/icon';
+import { useSaved } from '@/saved';
+import { colors, glass, solid } from '@/theme';
+import { nights, quote, range, useSearch } from '@/trip';
+import { Back, Btn, Empty, IconBtn, Loading, Screen, T, Tag, useEdges } from '@/ui';
 
-const AMENITY_ICONS: [RegExp, keyof typeof Feather.glyphMap][] = [
-  [/wi-?fi|internet/i, 'wifi'], [/tv|television/i, 'tv'], [/park/i, 'truck'], [/kitchen|cook/i, 'coffee'], [/ac|air/i, 'wind'],
-  [/wash/i, 'refresh-cw'], [/pool|swim/i, 'droplet'], [/work|desk/i, 'monitor'], [/pet/i, 'heart'], [/lift|elevator/i, 'arrow-up'],
-  [/power|backup|invert/i, 'zap'], [/security|cctv|guard/i, 'shield'], [/balcony|garden|view/i, 'sun'],
+const AMENITY: [RegExp, IconName][] = [
+  [/wi-?fi|internet/i, 'wifi'],
+  [/air|ac\b/i, 'snow'],
+  [/park/i, 'car'],
+  [/work|desk/i, 'desk'],
+  [/kitchen|cook/i, 'home'],
+  [/wash|laundry/i, 'gear'],
+  [/lift|elevator/i, 'list'],
+  [/pet/i, 'heart'],
+  [/key|lock|self/i, 'key'],
 ];
-const amenityIcon = (a: string) => AMENITY_ICONS.find(([r]) => r.test(a))?.[1] || 'check';
 
 export default function HomeDetails() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const e = useEdges();
   const { width } = useWindowDimensions();
-  const insets = useSafeAreaInsets();
+  const s = useSearch();
+  const { isSaved, toggle } = useSaved();
   const [home, setHome] = useState<Home | null | undefined>(undefined);
   const [photo, setPhoto] = useState(0);
-  const [more, setMore] = useState(false);
   useEffect(() => {
-    getHome(String(id)).then((h) => setHome(h || null)).catch(() => setHome(null));
+    getHome(id).then((h) => setHome(h ?? null)).catch(() => setHome(null));
   }, [id]);
 
-  if (home === undefined) return <View style={{ flex: 1, paddingTop: insets.top }}><Loading label="Opening home…" /></View>;
-  if (!home) return (
-    <View style={{ flex: 1, paddingTop: insets.top }}>
-      <Empty icon="home" title="Home not found" text="This home may no longer be listed." action={<Button label="Back to Explore" onPress={() => router.back()} style={{ marginTop: 8 }} />} />
+  if (home === undefined) return <Screen><View style={{ paddingTop: e.top + 60 }}><Loading /></View></Screen>;
+  if (!home)
+    return (
+      <Screen>
+        <View style={{ paddingTop: e.top, paddingHorizontal: 16 }}>
+          <Back />
+          <Empty title="Home not found" text="It may have been taken off Gomzo." action="Explore homes" onPress={() => router.replace('/(tabs)')} />
+        </View>
+      </Screen>
+    );
+
+  const photos = [home.image, ...(home.photos || [])].filter((p, i, a) => p && a.indexOf(p) === i);
+  const n = nights(s.checkIn, s.checkOut);
+  const q = quote(home.price, n || 1, home.cleaningFee || 0);
+  const tag = favourite(home);
+  const years = home.host?.since ? Math.max(1, new Date().getFullYear() - new Date(home.host.since).getFullYear()) : 0;
+  const host = home.host?.name?.split(' ')[0] || 'Gomzo';
+  const saved = isSaved(home.id);
+  const cardW = width - 32 - 20;
+  const stat = (big: string, small: string) => (
+    <View style={[solid, { flex: 1, paddingVertical: 14, paddingHorizontal: 8, borderRadius: 24, alignItems: 'center' }]}>
+      <T s={22} w={700}>{big}</T>
+      <T s={13} c={colors.ink2}>{small}</T>
     </View>
   );
-  const photos = [home.image, ...(home.photos || [])].filter((p, i, a) => p && a.indexOf(p) === i);
-  const desc = home.description || '';
+
   return (
-    <View style={{ flex: 1, backgroundColor: colors.paper }}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 130 + insets.bottom }} showsVerticalScrollIndicator={false}>
-        <View>
-          <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false}
-            onMomentumScrollEnd={(e) => setPhoto(Math.round(e.nativeEvent.contentOffset.x / width))}>
-            {photos.map((p, i) => <Image key={i} alt={`${home.name} photo ${i + 1}`} source={img(p, 1400)} style={{ width, height: 340 + insets.top }} contentFit="cover" transition={200} accessibilityLabel={`${home.name} photo ${i + 1}`} />)}
-          </ScrollView>
-          <View style={[s.topBar, { top: insets.top + 10 }]}>
-            <Pressable style={s.round} onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))} accessibilityLabel="Back"><Feather name="chevron-left" size={22} color={colors.ink} /></Pressable>
-            <View style={{ flexDirection: 'row', gap: 10 }}>
-              <Pressable style={s.round} accessibilityLabel="Share this home" onPress={() => Share.share({ message: `${home.name} on Gomzo: ${SITE}/rooms/${home.id}` })}><Feather name="share" size={18} color={colors.ink} /></Pressable>
-              <View style={s.round}><Heart id={home.id} /></View>
-            </View>
+    <Screen>
+      <ScrollView contentContainerStyle={{ paddingTop: e.top, paddingHorizontal: 16, paddingBottom: 140 }} showsVerticalScrollIndicator={false}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+          <Back />
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <IconBtn icon="share" label="Share" onPress={() => Share.share({ message: `${home.name} on Gomzo: ${SITE}/rooms/${home.id}` })} />
+            <IconBtn icon={'heart'} label={saved ? 'Remove from saved' : 'Save'} onPress={() => toggle(home.id)} />
           </View>
-          {photos.length > 1 && <View style={s.counter}><T size={12} weight="bold" color="#fff">{photo + 1} / {photos.length}</T></View>}
         </View>
-
-        <View style={s.body}>
-          <View style={{ gap: 6 }}>
-            {!!home.tag && <T size={12} weight="bold" color={colors.accent} style={{ letterSpacing: 1, textTransform: 'uppercase' }}>{home.tag}</T>}
-            <T weight="extrabold" size={26} style={{ lineHeight: 32, letterSpacing: -0.3 }}>{home.name}</T>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-              <Rating home={home} size={15} />
-              <T color={colors.inkSoft}>· {home.area}{home.city ? ', ' + home.city : ''}</T>
-            </View>
-          </View>
-
-          <View style={s.specs}>
-            {([['users', home.guests + ' guests'], ['moon', home.beds + (home.beds === 1 ? ' bed' : ' beds')], ['droplet', home.baths + (home.baths === 1 ? ' bath' : ' baths')], ['home', home.type]] as const).map(([icon, label]) => (
-              <View key={label} style={s.spec}><Feather name={icon} size={18} color={colors.green} /><T size={13} weight="semibold" lines={1}>{label}</T></View>
-            ))}
-          </View>
-
-          {!!home.offerPercent && (
-            <View style={s.offer}><Feather name="gift" size={20} color={colors.accent} /><View style={{ flex: 1 }}>
-              <T weight="bold">{home.offerTitle || `${home.offerPercent}% off your stay`}</T>
-              <T size={13} color={colors.inkSoft}>Applied when you request your dates.</T>
-            </View></View>
-          )}
-
-          {!!home.host?.name && (
-            <View style={s.host}>
-              {home.host.picture ? <Image alt={home.host.name} source={home.host.picture} style={s.hostPic} /> : <View style={[s.hostPic, s.hostInitial]}><T weight="bold" color="#fff" size={18}>{home.host.name[0]}</T></View>}
-              <View style={{ flex: 1 }}><T weight="bold">Hosted by {home.host.name}</T>{!!home.host.since && <T size={13} color={colors.inkSoft}>Hosting since {new Date(home.host.since).getFullYear()}</T>}</View>
-            </View>
-          )}
-
-          {!!desc && (
-            <View style={{ gap: 6 }}>
-              <T weight="bold" size={18}>About this home</T>
-              <T color={colors.inkSoft} style={{ lineHeight: 23 }} lines={more ? undefined : 5}>{desc}</T>
-              {desc.length > 220 && <Pressable onPress={() => setMore(!more)} hitSlop={8}><T weight="bold" style={{ textDecorationLine: 'underline' }}>{more ? 'Show less' : 'Read more'}</T></Pressable>}
-            </View>
-          )}
-
-          {!!home.amenities?.length && (
-            <View style={{ gap: 10 }}>
-              <T weight="bold" size={18}>What this place offers</T>
-              <View style={s.amenities}>
-                {home.amenities.slice(0, 12).map((a) => <View key={a} style={s.amenity}><Feather name={amenityIcon(a)} size={16} color={colors.green} /><T size={14} lines={1} style={{ flex: 1 }}>{a}</T></View>)}
+        <View style={[glass, { marginTop: 14, padding: 10, borderRadius: 34 }]}>
+          <View style={{ height: 230, borderRadius: 26, overflow: 'hidden' }}>
+            <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={(ev) => setPhoto(Math.round(ev.nativeEvent.contentOffset.x / cardW))}>
+              {photos.map((p, i) => (
+                <Image alt="" key={i} source={img(p, 1200)} style={{ width: cardW, height: 230 }} contentFit="cover" transition={150} accessibilityLabel={`${home.name} photo ${i + 1}`} />
+              ))}
+            </ScrollView>
+            {photos.length > 1 ? (
+              <View style={{ position: 'absolute', right: 12, bottom: 12 }}>
+                <Tag label={`${photo + 1} / ${photos.length}`} kind="dark" />
               </View>
+            ) : null}
+          </View>
+          <View style={{ alignItems: 'center', paddingTop: 18, paddingHorizontal: 8, paddingBottom: 10 }}>
+            {tag ? <View style={{ alignSelf: 'center' }}><Tag label={tag} /></View> : null}
+            <T s={26} w={800} ls={-0.5} align="center" style={{ marginTop: 10 }}>{home.name}</T>
+            <T s={15} c={colors.ink2} align="center" style={{ marginTop: 4 }}>
+              {home.type || 'Entire home'} in {home.area} · {home.guests} guests · {home.beds || 1} bedroom
+            </T>
+          </View>
+        </View>
+        <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
+          {stat(Number(home.rating) > 0 ? home.rating : 'New', 'Rating')}
+          {stat(String(home.reviews || 0), 'Reviews')}
+          {stat(years ? `${years} yr` : 'New', 'Hosting')}
+        </View>
+        <View style={[solid, { flexDirection: 'row', gap: 12, alignItems: 'center', marginTop: 12, paddingVertical: 14, paddingHorizontal: 16, borderRadius: 24 }]}>
+          {home.host?.picture ? (
+            <Image alt="" source={home.host.picture} style={{ width: 44, height: 44, borderRadius: 14 }} />
+          ) : (
+            <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: colors.greenTint, alignItems: 'center', justifyContent: 'center' }}>
+              <T w={800} c={colors.green}>{host[0]}</T>
             </View>
           )}
-
-          <Pressable style={s.help} onPress={() => Linking.openURL(whatsapp(`Hi Gomzo, I have a question about ${home.name}.`))}>
-            <Feather name="message-circle" size={20} color={colors.green} />
-            <View style={{ flex: 1 }}><T weight="bold">Questions about this home?</T><T size={13} color={colors.inkSoft}>Ask Gomzo on WhatsApp before you request.</T></View>
-            <Feather name="chevron-right" size={20} color={colors.muted} />
-          </Pressable>
+          <View style={{ flex: 1 }}>
+            <T s={15} w={700}>Hosted by {host}</T>
+            <T s={13} c={colors.ink2}>Replies in about an hour</T>
+          </View>
+          <Btn label="Message" kind="black" h={36} s={14} style={{ backgroundColor: colors.ink, paddingHorizontal: 16 }} onPress={() => Linking.openURL(whatsapp(`Hi, I have a question about ${home.name}`))} />
         </View>
+        {home.offerPercent ? (
+          <View style={{ flexDirection: 'row', gap: 12, marginTop: 12, paddingVertical: 14, paddingHorizontal: 16, borderRadius: 22, backgroundColor: 'rgba(232,240,235,0.9)' }}>
+            <Icon name="award" size={22} color={colors.green} />
+            <T s={14} lh={20} c={colors.greenInk} style={{ flex: 1 }}>
+              <T s={14} w={700} c={colors.greenInk}>{home.offerTitle || `${home.offerPercent}% off`}</T> applied at checkout.
+            </T>
+          </View>
+        ) : null}
+        {home.description ? (
+          <View style={[solid, { marginTop: 12, padding: 18, borderRadius: 26 }]}>
+            <T s={17} w={800}>About this home</T>
+            <T s={15} lh={22} c={colors.ink2} style={{ marginTop: 6 }} lines={8}>{home.description}</T>
+          </View>
+        ) : null}
+        {home.amenities?.length ? (
+          <View style={{ marginTop: 12 }}>
+            <T s={17} w={800} style={{ marginHorizontal: 4, marginBottom: 10 }}>What this place offers</T>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {home.amenities.slice(0, 14).map((a) => (
+                <View key={a} style={[solid, { flexDirection: 'row', alignItems: 'center', gap: 6, height: 38, paddingHorizontal: 14, borderRadius: 19 }]}>
+                  <Icon name={AMENITY.find(([r]) => r.test(a))?.[1] || 'check'} size={16} />
+                  <T s={14} w={600}>{a}</T>
+                </View>
+              ))}
+            </View>
+          </View>
+        ) : null}
       </ScrollView>
-
-      <View style={[s.bar, { paddingBottom: insets.bottom + 12 }]}>
-        <View style={{ flex: 1 }}>
-          <T weight="extrabold" size={19}>{money(home.price)} <T size={14} color={colors.inkSoft}>/ night</T></T>
-          {!!home.cleaningFee && <T size={12} color={colors.inkSoft}>+ {money(home.cleaningFee)} cleaning</T>}
+      <View style={[glass, { position: 'absolute', left: 16, right: 16, bottom: e.bottom - 6, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 10, paddingRight: 10, paddingLeft: 22, borderRadius: 34, backgroundColor: 'rgba(255,255,255,0.86)' }]}>
+        <View>
+          <T s={22} w={700} ls={-0.5}>{money(n ? q.stay : home.price)}</T>
+          <T s={13} c={colors.ink2} onPress={() => router.push({ pathname: '/dates', params: { home: home.id } })}>
+            {n ? `${range(s.checkIn, s.checkOut)} · ${n} ${n === 1 ? 'night' : 'nights'}` : 'per night · add dates'}
+          </T>
         </View>
-        <Button label="Request to book" kind="accent" onPress={() => openSite(bookPath(home.id))} style={{ paddingHorizontal: 22 }} />
+        <Btn
+          label="Reserve"
+          s={16}
+          style={{ paddingHorizontal: 30 }}
+          onPress={() => (n ? router.push({ pathname: '/request', params: { id: home.id } }) : router.push({ pathname: '/dates', params: { home: home.id } }))}
+        />
       </View>
-    </View>
+    </Screen>
   );
 }
-
-const s = StyleSheet.create({
-  topBar: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between' },
-  round: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.94)', alignItems: 'center', justifyContent: 'center' },
-  counter: { position: 'absolute', right: 16, bottom: 44, backgroundColor: 'rgba(0,0,0,0.55)', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4 },
-  body: { marginTop: -28, backgroundColor: colors.paper, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 22, gap: 22 },
-  specs: { flexDirection: 'row', gap: 8 },
-  spec: { flex: 1, alignItems: 'center', gap: 6, paddingVertical: 14, paddingHorizontal: 4, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line },
-  offer: { flexDirection: 'row', gap: 12, alignItems: 'center', backgroundColor: colors.accentSoft, borderRadius: radius.md, padding: 14 },
-  host: { flexDirection: 'row', gap: 12, alignItems: 'center', paddingVertical: 4 },
-  hostPic: { width: 50, height: 50, borderRadius: 25, backgroundColor: colors.chip },
-  hostInitial: { backgroundColor: colors.green, alignItems: 'center', justifyContent: 'center' },
-  amenities: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 12 },
-  amenity: { width: '50%', flexDirection: 'row', gap: 10, alignItems: 'center', paddingRight: 10 },
-  help: { flexDirection: 'row', gap: 12, alignItems: 'center', backgroundColor: colors.card, borderRadius: radius.md, padding: 16, borderWidth: 1, borderColor: colors.line },
-  bar: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 20, paddingTop: 12, backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.line, ...shadow },
-});

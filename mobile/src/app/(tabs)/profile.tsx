@@ -1,66 +1,49 @@
-import { Feather } from '@expo/vector-icons';
-import Constants from 'expo-constants';
-import { Image } from 'expo-image';
-import { images } from '@/assets';
-import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { INSTAGRAM, openSite, whatsapp } from '@/api';
-import { colors, radius } from '@/theme';
-import { Button, T } from '@/ui';
-
-type Row = [keyof typeof Feather.glyphMap, string, () => void];
+import { router } from 'expo-router';
+import * as Linking from 'expo-linking';
+import { View } from 'react-native';
+import { INSTAGRAM, openSite } from '@/api';
+import { Icon } from '@/icon';
+import { colors } from '@/theme';
+import { Glass, Group, ListRow, Page, T, Tag, Tap } from '@/ui';
 
 export default function Profile() {
-  const insets = useSafeAreaInsets();
-  const groups: [string, Row[]][] = [
-    ['Your account', [
-      ['briefcase', 'My trips', () => openSite('/my-bookings')],
-      ['user', 'Account and sign-in', () => openSite('/login')],
-    ]],
-    ['Hosting', [
-      ['home', 'List your property on Gomzo', () => openSite('/list-your-property')],
-      ['grid', 'Host dashboard', () => Linking.openURL('https://admin.gomzo.co/host')],
-    ]],
-    ['Help', [
-      ['message-circle', 'WhatsApp Gomzo support', () => Linking.openURL(whatsapp('Hi Gomzo, I need help with the app.'))],
-      ['help-circle', 'How Gomzo works', () => openSite('/how-it-works')],
-      ['book-open', 'FAQ', () => openSite('/faq')],
-      ['instagram', 'Gomzo on Instagram', () => Linking.openURL(INSTAGRAM)],
-    ]],
-    ['Legal', [
-      ['file-text', 'Terms', () => openSite('/terms')],
-      ['lock', 'Privacy', () => openSite('/privacy')],
-    ]],
-  ];
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: colors.paper }} contentContainerStyle={{ padding: 20, paddingTop: insets.top + 16, gap: 18, paddingBottom: 40 }}>
-      <T weight="extrabold" size={28}>Profile</T>
-      <View style={s.hero}>
-        <Image alt="Gomzo" source={images.icon} style={s.logo} />
-        <View style={{ flex: 1, gap: 2 }}><T weight="bold" size={17}>Welcome to Gomzo</T><T size={14} color={colors.inkSoft}>Sign in to request stays and see your trips.</T></View>
-      </View>
-      <Button label="Sign in with Google" icon="log-in" onPress={() => openSite('/login')} />
-      {groups.map(([title, rows]) => (
-        <View key={title} style={{ gap: 8 }}>
-          <T size={12} weight="bold" color={colors.muted} style={{ letterSpacing: 1, textTransform: 'uppercase' }}>{title}</T>
-          <View style={s.group}>
-            {rows.map(([icon, label, go], i) => (
-              <Pressable key={label} onPress={go} accessibilityRole="button" style={({ pressed }) => [s.row, i > 0 && s.rowLine, pressed && { backgroundColor: colors.chip }]}>
-                <Feather name={icon} size={19} color={colors.green} /><T weight="semibold" style={{ flex: 1 }}>{label}</T><Feather name="chevron-right" size={18} color={colors.muted} />
-              </Pressable>
-            ))}
+    <Page bottom={130}>
+      <Glass style={{ padding: 20, borderRadius: 32, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        <View style={{ width: 64, height: 64, borderRadius: 22, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="user" size={28} color="#fff" />
+        </View>
+        <View style={{ flex: 1, gap: 6 }}>
+          <T s={21} w={700}>Guest</T>
+          <View style={{ flexDirection: 'row', gap: 6 }}>
+            <Tap label="Sign in" onPress={() => router.push('/signin')}>
+              <Tag label="Sign in" kind="green" />
+            </Tap>
+            <Tap label="Create account" onPress={() => router.push('/signup')}>
+              <Tag label="Create account" kind="white" />
+            </Tap>
           </View>
         </View>
-      ))}
-      <T size={12} color={colors.muted} style={{ textAlign: 'center' }}>Gomzo {Constants.expoConfig?.version || ''} · Stay a Little. Live a Lot.</T>
-    </ScrollView>
+      </Glass>
+      <Tap label="Switch to hosting" onPress={() => openSite('/host')} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 12, paddingVertical: 16, paddingHorizontal: 18, borderRadius: 28, backgroundColor: colors.ink }}>
+        <View style={{ width: 44, height: 44, borderRadius: 15, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="swap" size={20} color="#fff" />
+        </View>
+        <View style={{ flex: 1 }}>
+          <T s={16} w={700} c="#fff">Switch to hosting</T>
+          <T s={13} c="rgba(255,255,255,0.8)">Manage homes and bookings</T>
+        </View>
+        <Icon name="chev" size={18} color="#fff" />
+      </Tap>
+      <Group style={{ marginTop: 12 }}>
+        <ListRow icon="user" title="Personal info" sub="Name, phone, email" onPress={() => openSite('/my-bookings')} />
+        <ListRow icon="shield" title="Saved ID" sub="Delete it any time" onPress={() => openSite('/my-bookings')} />
+        <ListRow icon="bell" title="Notifications" sub="Push and email" onPress={() => router.push('/alerts')} />
+        <ListRow icon="pin" title="Language and currency" sub="English · ₹ INR" />
+        <ListRow icon="home" title="List your home" sub="Earn with Gomzo" onPress={() => openSite('/list-your-property')} />
+        <ListRow icon="help" title="Help and support" onPress={() => router.push('/help')} />
+        <ListRow icon="star" title="Follow us on Instagram" onPress={() => Linking.openURL(INSTAGRAM)} last />
+      </Group>
+    </Page>
   );
 }
-
-const s = StyleSheet.create({
-  hero: { flexDirection: 'row', gap: 14, alignItems: 'center', backgroundColor: colors.card, borderRadius: radius.lg, padding: 16, borderWidth: 1, borderColor: colors.line },
-  logo: { width: 56, height: 56, borderRadius: 16 },
-  group: { backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, overflow: 'hidden' },
-  row: { flexDirection: 'row', gap: 14, alignItems: 'center', paddingHorizontal: 16, minHeight: 56 },
-  rowLine: { borderTopWidth: 1, borderTopColor: colors.line },
-});
