@@ -46,6 +46,8 @@ jobs:
             adb install -r "$(ls apk/*.apk | head -1)"
             mkdir -p shots
             cd shots && (maestro test ../mobile/e2e/guest-flow.yaml --format junit --output ../maestro.xml > ../maestro.log 2>&1 || echo "flow ended early") ; cd ..
+            adb exec-out screencap -p > shots/99-final.png || true
+            (maestro hierarchy > shots/hierarchy.json 2>/dev/null || true)
             adb logcat -d | grep -iE "ReactNativeJS|AndroidRuntime|FATAL" | tail -200 > shots/logcat.txt || true
             tail -60 maestro.log > shots/maestro.txt || true
       - name: Save screenshots to the e2e-shots branch

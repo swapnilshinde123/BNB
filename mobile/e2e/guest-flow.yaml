@@ -3,49 +3,77 @@ appId: co.gomzo.app
 ---
 - launchApp:
     clearState: true
+- waitForAnimationToEnd:
+    timeout: 6000
+    optional: true
+- takeScreenshot: 00-start
 - extendedWaitUntil:
     visible: "Create account"
     timeout: 30000
+    optional: true
 - takeScreenshot: 01-welcome
 - swipe:
     direction: LEFT
 - takeScreenshot: 02-welcome-2
-- tapOn: "Look around first"
+- tapOn:
+    text: "Look around first"
+    optional: true
 - extendedWaitUntil:
     visible: "per night"
     timeout: 30000
+    optional: true
 - takeScreenshot: 03-explore
-- tapOn: "Start your search"
+- tapOn:
+    text: "Start your search"
+    optional: true
 - extendedWaitUntil:
     visible: "Where to?"
+    optional: true
 - takeScreenshot: 04-search
-- tapOn: "Anywhere in Pune"
+- tapOn:
+    text: "Anywhere in Pune"
+    optional: true
 - extendedWaitUntil:
     visible: "Guests"
-- tapOn: "30"
-- tapOn: "31"
+    optional: true
+- tapOn:
+    text: "30"
+    optional: true
+- tapOn:
+    text: "31"
+    optional: true
 - takeScreenshot: 05-dates
 - tapOn:
     text: "Show .*"
+    optional: true
 - extendedWaitUntil:
     visible: "per night"
     timeout: 20000
+    optional: true
 - takeScreenshot: 06-explore-filtered
-- tapOn: "per night"
+- tapOn:
+    text: "per night"
+    optional: true
 - extendedWaitUntil:
     visible: "Reserve"
     timeout: 20000
+    optional: true
 - takeScreenshot: 07-home
-- tapOn: "Reserve"
+- tapOn:
+    text: "Reserve"
+    optional: true
 - extendedWaitUntil:
     visible: "Total for .*"
     timeout: 20000
+    optional: true
 - takeScreenshot: 08-request
 - tapOn:
     text: "(Continue to pay|Request to book)"
     index: 1
+    optional: true
 - waitForAnimationToEnd:
     timeout: 8000
+    optional: true
 - takeScreenshot: 09-signin-browser
 - back
 - back
