@@ -9,6 +9,10 @@ async function activityDB(){
       day INTEGER, city TEXT, region TEXT, country TEXT, lat REAL, lng REAL,
       added INTEGER, clicks INTEGER, logins INTEGER,
       PRIMARY KEY(day,city,region,country))`).run();
+    await db.prepare(`CREATE TABLE IF NOT EXISTS postal_activity(
+      day INTEGER, city TEXT, region TEXT, country TEXT, pin TEXT, lat REAL, lng REAL,
+      added INTEGER, clicks INTEGER, logins INTEGER,
+      PRIMARY KEY(day,city,region,country,pin))`).run();
     ready = true;
   }
   return db;
@@ -20,10 +24,10 @@ export async function countActivity(event:'click'|'login'|'signup'){
   const place = locationContext.getStore();
   if (!place) return;
   const db = await activityDB();
-  await db.prepare(`INSERT INTO city_activity VALUES(?,?,?,?,?,?,?,?,?)
-    ON CONFLICT(day,city,region,country) DO UPDATE SET
+  await db.prepare(`INSERT INTO postal_activity VALUES(?,?,?,?,?,?,?,?,?,?)
+    ON CONFLICT(day,city,region,country,pin) DO UPDATE SET
     added=added+excluded.added, clicks=clicks+excluded.clicks, logins=logins+excluded.logins`)
-    .bind(today(),place.city,place.region,place.country,place.lat,place.lng,
+    .bind(today(),place.city,place.region,place.country,place.pin,place.lat,place.lng,
       Number(event==='signup'),Number(event==='click'),Number(event!=='click')).run();
 }
 
@@ -31,7 +35,30 @@ export async function cityTotals(){
   const db = await activityDB();
   const start = today()-29;
   await db.prepare('DELETE FROM city_activity WHERE day < ?').bind(start).run();
-  return (await db.prepare(`SELECT city,region,country,avg(lat) lat,avg(lng) lng,
-    sum(added) added,sum(clicks) clicks,sum(logins) logins
-    FROM city_activity WHERE day>=? GROUP BY city,region,country`).bind(start).all()).results;
+  await db.prepare('DELETE FROM postal_activity WHERE day < ?').bind(start).run();
+  const {results} = await db.prepare(`SELECT city,region,country,pin,avg(lat) lat,avg(lng) lng,
+    sum(added) added,sum(clicks) clicks,sum(logins) logins FROM (
+      SELECT city,region,country,'' pin,lat,lng,added,clicks,logins FROM city_activity WHERE day>=?
+      UNION ALL
+      SELECT city,region,country,pin,lat,lng,added,clicks,logins FROM postal_activity WHERE day>=?
+    ) GROUP BY city,region,country,pin`).bind(start,start).all<{
+      city:string;region:string;country:string;pin:string;lat:number;lng:number;
+      added:number;clicks:number;logins:number;
+    }>();
+  type Area = typeof results[number];
+  const cities = new Map<string,Area & {areas:Area[]}>();
+  for (const row of results) {
+    const id = JSON.stringify([row.city,row.region,row.country]);
+    const city = cities.get(id) ?? {...row,pin:'',added:0,clicks:0,logins:0,areas:[] as Area[]};
+    city.added += row.added;
+    city.clicks += row.clicks;
+    city.logins += row.logins;
+    if (row.city.toLowerCase()==='pune' && row.country==='IN') {
+      city.lat=18.52;
+      city.lng=73.86;
+      city.areas.push(row);
+    }
+    cities.set(id,city);
+  }
+  return Array.from(cities.values());
 }
