@@ -1,3 +1,4 @@
+import {locationContext,requestPlace} from '../lib/activity-location';
 import {timingStore,type Timing} from '../lib/timing';
 import {queueHostSetupReminders} from '../lib/host-setup';
 import {queueFirstBookingOffer,queueChristmasGreeting} from '../lib/marketing';
@@ -54,7 +55,7 @@ const worker = {
       };
     }
     const started=Date.now(),timing:Timing|null=url.pathname.startsWith('/api/')?{n:0,ms:0}:null;
-    const response = overLimit(request,env as any).then(limited=>limited?tooManyRequests(url.protocol==='https:'):runWithConnectorBinding(binding, () => timing?timingStore.run(timing,()=>handler.fetch(request, env, ctx)):handler.fetch(request, env, ctx)));
+    const response = overLimit(request,env as any).then(limited=>limited?tooManyRequests(url.protocol==='https:'):runWithConnectorBinding(binding, () => timing?timingStore.run(timing,()=>locationContext.run(requestPlace(request),()=>handler.fetch(request, env, ctx))):handler.fetch(request, env, ctx)));
     ctx.waitUntil(Promise.resolve(response).then(() => Promise.allSettled([drainEmails(),drainPlatformEmails(),purgeGuestIds()])).catch(() => console.error('Booking email delivery unavailable')));
     return Promise.resolve(response).then(result=>{
       const privateData=url.pathname.startsWith('/api/')||isPrivateSurface(url.hostname,url.pathname,url.search)||/(?:^|;\\s*)(?:gomzo_session|aangan_google_session)=/.test(request.headers.get('cookie')||'');

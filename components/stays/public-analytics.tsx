@@ -39,7 +39,16 @@ export function PublicAnalytics({privateHost}:{privateHost:boolean}){
   const push=history.pushState,replace=history.replaceState,wrappedPush=wrap(push),wrappedReplace=wrap(replace);
   history.pushState=wrappedPush;history.replaceState=wrappedReplace;
   window.addEventListener('popstate',schedule);schedule();
-  return()=>{disposed=true;if(timer!==undefined)clearTimeout(timer);window.removeEventListener('load',loaded);window.removeEventListener('popstate',schedule);if(history.pushState===wrappedPush)history.pushState=push;if(history.replaceState===wrappedReplace)history.replaceState=replace;w[key]=true};
+  const onClick=(event:MouseEvent)=>{
+   if(!event.isTrusted || !(event.target instanceof Element) ||
+      !event.target.closest('a[href],button,[role="button"]') || !current())return;
+   try{
+    if(localStorage.getItem('gomzo-cookie-consent')!=='accepted')return;
+    void fetch('/api/activity-map',{method:'POST',headers:{'X-Gomzo-Event':'click'},keepalive:true,referrerPolicy:'origin'}).catch(()=>{});
+   }catch{}
+  };
+  document.addEventListener('click',onClick,true);
+  return()=>{document.removeEventListener('click',onClick,true);disposed=true;if(timer!==undefined)clearTimeout(timer);window.removeEventListener('load',loaded);window.removeEventListener('popstate',schedule);if(history.pushState===wrappedPush)history.pushState=push;if(history.replaceState===wrappedReplace)history.replaceState=replace;w[key]=true};
  },[privateHost]);
  return null;
 }

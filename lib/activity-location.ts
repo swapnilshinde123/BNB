@@ -1,0 +1,18 @@
+import {AsyncLocalStorage} from 'node:async_hooks';
+
+type Place = {city:string; region:string; country:string; lat:number; lng:number};
+export const locationContext = new AsyncLocalStorage<Place | null>();
+
+export function requestPlace(request:Request){
+  const url = new URL(request.url);
+  if (request.method !== 'POST' || url.hostname !== 'www.gomzo.co' ||
+      !['/api/activity-map','/api/auth/google'].includes(url.pathname) ||
+      request.headers.get('dnt') === '1' ||
+      !/(?:^|;\s*)gomzo_metrics=yes(?:;|$)/.test(request.headers.get('cookie') || '')) return null;
+  const cf = request.cf as {city?:string;region?:string;country?:string;latitude?:string;longitude?:string} | undefined;
+  if (!cf?.city || !cf.country || !cf.latitude || !cf.longitude) return null;
+  const lat = Number(cf.latitude), lng = Number(cf.longitude);
+  if (!(Math.abs(lat)<=90 && Math.abs(lng)<=180)) return null;
+  return {city:cf.city, region:cf.region || '', country:cf.country,
+    lat:Math.round(lat*10)/10, lng:Math.round(lng*10)/10};
+}
