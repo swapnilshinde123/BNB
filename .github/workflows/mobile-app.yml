@@ -1,0 +1,40 @@
+name: Gomzo mobile app (Android)
+on:
+  push:
+    branches: [main]
+    paths: ['mobile/**', '.github/workflows/mobile-app.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Generate the Android project
+        run: npx expo prebuild --platform android --no-install
+      - name: Build the APK
+        # Signed with the generated debug key for testing; Play Store builds need a release key (secrets) later.
+        run: cd android && ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+      - name: Upload the APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: gomzo-app-android
+          path: mobile/android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 30
