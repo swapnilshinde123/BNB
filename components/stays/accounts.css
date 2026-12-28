@@ -413,3 +413,5 @@
 .ac-bill-space{flex:none;width:44px}
 @media(max-width:760px){.an-recent-filter>*{flex:1 1 140px}}
 .ac-entry{border-top:1px solid #eceee8}.ac-entry>.ac-row{border-top:0}
+.an-ov-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}.an-ov-tools>:first-child:not(button){min-width:200px}
+@media(max-width:760px){.an-ov-partners .performance-panel-title{flex-wrap:wrap}.an-ov-tools{width:100%;justify-content:stretch}.an-ov-tools>*{flex:1 1 auto}}
