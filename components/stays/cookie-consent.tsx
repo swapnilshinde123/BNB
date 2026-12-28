@@ -21,7 +21,7 @@ export function CookieConsent({privateHost}:{privateHost:boolean}){
  if(!open||privateHost||!host)return null;
  const choose=(v:'accepted'|'declined')=>{try{localStorage.setItem(KEY,v);syncMetrics(v)}catch{};setOpen(false);if(v==='declined')(window as any)['ga-disable-G-DTHV6T81QK']=true;window.dispatchEvent(new Event('gomzo-cookie-consent'))};
  return createPortal(<div className="cookie-note" role="dialog" aria-live="polite" aria-label="Cookie choice">
-  <p><b>A quick cookie check</b>We use necessary cookies to keep you signed in. With your OK, we also use Google Analytics and count clicks, sign-ups and logins by approximate city and, in Pune, postal area when available. <a href="/privacy">Privacy</a></p>
+  <p><b>A quick cookie check</b>We use necessary cookies to keep you signed in. With your OK, we also use Google Analytics and count page views, clicks, sign-ups and logins by approximate city and, in Pune, postal area when available. <a href="/privacy">Privacy</a></p>
   <div><button type="button" className="outline" onClick={()=>choose('declined')}>Only necessary</button><button type="button" className="primary" onClick={()=>choose('accepted')}>Accept</button></div>
  </div>,host);
 }

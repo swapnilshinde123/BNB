@@ -8,7 +8,8 @@ export async function GET(){
 }
 
 export async function POST(request:Request){
-  if (!sameOrigin(request) || request.headers.get('x-gomzo-event') !== 'click') return new Response(null,{status:403});
-  await countActivity('click');
+  const event=request.headers.get('x-gomzo-event');
+  if (!sameOrigin(request) || (event!=='click' && event!=='view')) return new Response(null,{status:403});
+  await countActivity(event);
   return new Response(null,{status:204});
 }

@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState} from 'react';
 
 const metrics = [
+  {key:'views',label:'Website views',color:'#136e83'},
   {key:'added',label:'Users added',color:'#197354'},
   {key:'clicks',label:'Website clicks',color:'#bb4e18'},
   {key:'logins',label:'User logins',color:'#4756ad'}
@@ -21,8 +22,9 @@ const title = (row:City)=>[row.city,row.region,row.country].filter(Boolean).join
 export function ActivityMap({loadMap}:{loadMap:()=>Promise<any>}){
   const container=useRef<HTMLDivElement>(null);
   const [cities,setCities]=useState<City[]>([]);
-  const [selected,setSelected]=useState<Metric[]>(['added','clicks','logins']);
+  const [selected,setSelected]=useState<Metric[]>(['views','added','clicks','logins']);
   const [refresh,setRefresh]=useState(0);
+  const [updated,setUpdated]=useState('');
   const [status,setStatus]=useState('Loading activity…');
   const [mapError,setMapError]=useState(false);
   const mapRef=useRef<any>(null);
@@ -34,13 +36,21 @@ export function ActivityMap({loadMap}:{loadMap:()=>Promise<any>}){
   const rows=(detail?pune?.areas||[]:cities).filter(row=>count(row)>0).sort((a,b)=>count(b)-count(a));
 
   useEffect(()=>{
+    const tick=()=>{if(!document.hidden)setRefresh(v=>v+1)};
+    const timer=setInterval(tick,30000);
+    document.addEventListener('visibilitychange',tick);
+    return ()=>{clearInterval(timer);document.removeEventListener('visibilitychange',tick)};
+  },[]);
+
+  useEffect(()=>{
     const controller=new AbortController();
-    setStatus('Loading activity…');
+    if(!refresh)setStatus('Loading activity…');
     fetch('/api/activity-map',{signal:controller.signal,cache:'no-store'})
       .then(res=>{if(!res.ok)throw Error();return res.json()})
       .then(data=>{
         if(!Array.isArray(data))throw Error();
-        if(!controller.signal.aborted){setCities(data);setStatus('')}
+        if(!controller.signal.aborted){setCities(prev=>JSON.stringify(prev)===JSON.stringify(data)?prev:data);
+          setUpdated(new Date().toLocaleTimeString('en-IN'));setStatus('')}
       }).catch(()=>{if(!controller.signal.aborted)setStatus('Activity unavailable. Try Refresh.')});
     return ()=>controller.abort();
   },[refresh]);
@@ -68,7 +78,7 @@ export function ActivityMap({loadMap}:{loadMap:()=>Promise<any>}){
       const points:number[][]=[];
       const groups=new Map<string,City[]>();
       for(const row of rows){
-        if(detail&&!row.pin)continue;
+        if(!row.country || (detail&&!row.pin))continue;
         const location=detail&&row.pin?districts[row.pin]:undefined;
         const point=location?[location[1],location[2]]:[row.lat,row.lng];
         const key=point.join(',');
@@ -117,14 +127,14 @@ export function ActivityMap({loadMap}:{loadMap:()=>Promise<any>}){
       observer.observe(container.current);
     }).catch(()=>{if(!disposed)setMapError(true)});
     return ()=>{disposed=true;mapRef.current=null;observer?.disconnect();map?.remove()};
-  },[cities,selected,loadMap,refresh,detail]);
+  },[cities,selected,loadMap,detail]);
 
   return <section style={{minWidth:0,background:'white',padding:'clamp(12px,2vw,28px)',border:'1px solid #dce6db',borderRadius:20}}>
     <div style={{display:'flex',alignItems:'center',justifyContent:'space-between'}}>
       <h2>Activity map</h2>
       <button className="outline" onClick={()=>setRefresh(v=>v+1)}>Refresh</button>
     </div>
-    <p>Last 30 days (IST) · Approximate cities of consenting website visitors. First sign-ins also count as logins.</p>
+    <p>Last 30 days (IST) · Updates every 30 seconds{updated && ' · Last checked '+updated}</p>
     <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(190px,100%),1fr))',gap:12,margin:'20px 0'}}>
       {metrics.map(({key,label,color})=><label key={key} style={{display:'flex',alignItems:'center',gap:10,padding:16,border:'1px solid '+(selected.includes(key)?color:'#ddd'),borderRadius:16,background:'white',cursor:'pointer'}}>
         <input type="checkbox" checked={selected.includes(key)} style={{width:18,height:18,accentColor:color}}
@@ -136,12 +146,14 @@ export function ActivityMap({loadMap}:{loadMap:()=>Promise<any>}){
       <strong>{detail?'Pune · Postal areas':'All cities'}</strong>
       <button className="outline" onClick={detail?showCities:showPune}>{detail?'← All cities':'Zoom to Pune'}</button>
     </div>
-    <p role="status">{status || (!selected.length?'Select a metric to see cities.':!rows.length?'No matching activity with a known city yet.':detail?'Approximate PIN areas. Older visits and missing PIN codes appear under Area unavailable.':'Zoom into Pune for area totals or select a city marker.')}</p>
+    <p role="status">{status || (!selected.length?'Select a metric to see cities.':!rows.length?'No matching activity yet. Only visitors who accept analytics are counted.':detail?'Approximate PIN areas. Older visits and missing PIN codes appear under Area unavailable.':'Zoom into Pune for area totals or select a city marker.')}</p>
+    {rows.some(row=>!row.country)&&<p>Visits without a location are included in totals and the table only.</p>}
     {mapError&&<p>Map unavailable. City totals are listed below.</p>}
     <div ref={container} style={{height:mapError?0:'clamp(320px,52vh,600px)',borderRadius:18,isolation:'isolate',margin:'16px 0'}}/>
     {!!rows.length&&<div style={{overflowX:'auto'}}><table style={{width:'100%',textAlign:'left',borderSpacing:'8px 14px'}}>
       <thead><tr><th>{detail?'Pune area / PIN':'City'}</th>{visible.map(m=><th key={m.key}>{m.label}</th>)}</tr></thead>
       <tbody>{rows.map(row=><tr key={detail?areaName(row):title(row)}><td>{detail?areaName(row):title(row)}</td>{visible.map(m=><td key={m.key}>{row[m.key]}</td>)}</tr>)}</tbody>
     </table></div>}
+    <p>Views count public page loads. Clicks count links and buttons. First sign-ins also count as logins.</p>
   </section>;
 }

@@ -23,10 +23,22 @@ export function PublicAnalytics({privateHost}:{privateHost:boolean}){
    }
    w.gtag('event','page_view',{...context,send_to:analyticsId});lastPage=page.page_location;
   };
+  let viewed='';
+  function record(event:'view'|'click'){
+   try{
+    if(disposed || localStorage.getItem('gomzo-cookie-consent')!=='accepted')return;
+    void fetch('/api/activity-map',{method:'POST',headers:{'X-Gomzo-Event':event},keepalive:true,referrerPolicy:'origin'}).catch(()=>{});
+   }catch{}
+  }
   const schedule=()=>{
    if(timer!==undefined)clearTimeout(timer);timer=undefined;
    const page=current();w[key]=!page;
-   if(!page){lastPage='';return}
+   if(!page){lastPage='';viewed='';return}
+   if(viewed!==page.page_location){
+    viewed=page.page_location;
+    // Let the consent component sync its first-party cookie before the first request.
+    queueMicrotask(()=>record('view'));
+   }
    // Keep analytics off the critical rendering path.
    if(document.readyState==='complete')timer=setTimeout(send,1500);
    else if(!waiting){waiting=true;window.addEventListener('load',loaded,{once:true})}
@@ -42,10 +54,7 @@ export function PublicAnalytics({privateHost}:{privateHost:boolean}){
   const onClick=(event:MouseEvent)=>{
    if(!event.isTrusted || !(event.target instanceof Element) ||
       !event.target.closest('a[href],button,[role="button"]') || !current())return;
-   try{
-    if(localStorage.getItem('gomzo-cookie-consent')!=='accepted')return;
-    void fetch('/api/activity-map',{method:'POST',headers:{'X-Gomzo-Event':'click'},keepalive:true,referrerPolicy:'origin'}).catch(()=>{});
-   }catch{}
+   record('click');
   };
   document.addEventListener('click',onClick,true);
   return()=>{document.removeEventListener('click',onClick,true);disposed=true;if(timer!==undefined)clearTimeout(timer);window.removeEventListener('load',loaded);window.removeEventListener('popstate',schedule);if(history.pushState===wrappedPush)history.pushState=push;if(history.replaceState===wrappedReplace)history.replaceState=replace;w[key]=true};
