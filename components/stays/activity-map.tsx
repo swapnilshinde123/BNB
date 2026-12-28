@@ -1,11 +1,13 @@
 'use client';
+import {Eye,UserPlus,MousePointerClick,LogIn} from 'lucide-react';
+import './activity-map.css';
 import {useEffect,useRef,useState} from 'react';
 
 const metrics = [
-  {key:'views',label:'Website views',color:'#136e83'},
-  {key:'added',label:'Users added',color:'#197354'},
-  {key:'clicks',label:'Website clicks',color:'#bb4e18'},
-  {key:'logins',label:'User logins',color:'#4756ad'}
+  {key:'views',icon:Eye,label:'Website views',color:'#136e83'},
+  {key:'added',icon:UserPlus,label:'Users added',color:'#197354'},
+  {key:'clicks',icon:MousePointerClick,label:'Website clicks',color:'#bb4e18'},
+  {key:'logins',icon:LogIn,label:'User logins',color:'#4756ad'}
 ] as const;
 type Metric = typeof metrics[number]['key'];
 type City = Record<Metric,number> & {pin?:string;areas?:City[];city:string;region:string;country:string;lat:number;lng:number};
@@ -23,7 +25,7 @@ export function ActivityMap({loadMap}:{loadMap:()=>Promise<any>}){
   const container=useRef<HTMLDivElement>(null);
   const [opens,setOpens]=useState<Record<string,number>|null>(null);
   const [cities,setCities]=useState<City[]>([]);
-  const [selected,setSelected]=useState<Metric[]>(['views','added','clicks','logins']);
+  const [selected,setSelected]=useState<Metric|null>(null);
   const [refresh,setRefresh]=useState(0);
   const [updated,setUpdated]=useState('');
   const [status,setStatus]=useState('Loading activity…');
@@ -32,7 +34,7 @@ export function ActivityMap({loadMap}:{loadMap:()=>Promise<any>}){
   const view=useRef<{center:any;zoom:number}|null>(null);
   const [detail,setDetail]=useState(false);
   const pune=cities.find(c=>c.city.toLowerCase()==='pune'&&c.country==='IN');
-  const visible=metrics.filter(m=>selected.includes(m.key));
+  const visible=metrics.filter(m=>!selected || selected===m.key || (selected==='views'&&m.key==='clicks'));
   const count=(city:City)=>visible.reduce((sum,m)=>sum+city[m.key],0);
   const rows=(detail?pune?.areas||[]:cities).filter(row=>count(row)>0).sort((a,b)=>count(b)-count(a));
 
@@ -148,25 +150,34 @@ export function ActivityMap({loadMap}:{loadMap:()=>Promise<any>}){
       <h2>Activity map</h2>
       <button className="outline" onClick={()=>setRefresh(v=>v+1)}>Refresh</button>
     </div>
-    <p>Last 30 days (IST) · Updates every 30 seconds{updated && ' · Last checked '+updated}</p>
+    <p>Last 30 days · Auto-refresh 30s{updated && ' · Last checked '+updated}</p>
     <div style={{background:'#f1f7f2',borderRadius:16,display:'flex',flexWrap:'wrap',gap:'14px 30px',padding:18,marginTop:16,alignItems:'center'}}>
       <strong style={{fontSize:18}}>Website opens · {opens?Object.values(opens).reduce((sum,n)=>sum+n,0).toLocaleString('en-IN'):'—'}</strong>
       {opens&&[['google','Google'],['direct','Direct / unknown'],['other','Other sites']].map(([key,label])=>
         <span key={key}>{label} <b>{(opens[key]||0).toLocaleString('en-IN')}</b></span>)}
     </div>
-    <p>Site-wide arrivals in the last 30 days. Map counts below require analytics consent.</p>
-    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(190px,100%),1fr))',gap:12,margin:'20px 0'}}>
-      {metrics.map(({key,label,color})=><label key={key} style={{display:'flex',alignItems:'center',gap:10,padding:16,border:'1px solid '+(selected.includes(key)?color:'#ddd'),borderRadius:16,background:'white',cursor:'pointer'}}>
-        <input type="checkbox" checked={selected.includes(key)} style={{width:18,height:18,accentColor:color}}
-          onChange={()=>setSelected(prev=>prev.includes(key)?prev.filter(x=>x!==key):[...prev,key])}/>
-        <span>{label}</span><strong style={{marginLeft:'auto',fontSize:22,color}}>{(detail?(pune?.areas||[]):cities).reduce((sum,row)=>sum+row[key],0).toLocaleString('en-IN')}</strong>
-      </label>)}
+
+    <div className="activity-filters" role="group" aria-label="Filter map and table">
+      {metrics.filter(m=>m.key!=='clicks').map(({key,label,color,icon:Icon})=>{
+        const active=selected===key;
+        const total=(metric:Metric)=>(detail?(pune?.areas||[]):cities).reduce((sum,row)=>sum+row[metric],0).toLocaleString('en-IN');
+        return <button type="button" key={key} className="activity-filter"
+          aria-pressed={active} style={{color}}
+          onClick={()=>setSelected(current=>current===key?null:key)}>
+          <span className="activity-symbol"><Icon size={18} strokeWidth={1.9} aria-hidden="true"/></span>
+          <span className="activity-label">{key==='views'?'Website activity':label}</span>
+          <span className="activity-values">
+            <strong>{total(key)}</strong>
+            {key==='views'&&<>Views <MousePointerClick size={15} aria-hidden="true"/><strong>{total('clicks')}</strong> Clicks</>}
+          </span>
+        </button>;
+      })}
     </div>
     <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:10}}>
       <strong>{detail?'Pune · Postal areas':'All cities'}</strong>
       <button className="outline" onClick={detail?showCities:showPune}>{detail?'← All cities':'Zoom to Pune'}</button>
     </div>
-    <p role="status">{status || (!selected.length?'Select a metric to see cities.':!rows.length?'No matching activity yet. Only visitors who accept analytics are counted.':detail?'Approximate PIN areas. Older visits and missing PIN codes appear under Area unavailable.':'Zoom into Pune for area totals or select a city marker.')}</p>
+    <p role="status">{status || (!rows.length?'No matching activity yet. Only visitors who accept analytics are counted.':detail?'Approximate PIN areas. Older visits and missing PIN codes appear under Area unavailable.':'Zoom into Pune for area totals or select a city marker.')}</p>
     {rows.some(row=>!row.country)&&<p>Visits without a location are included in totals and the table only.</p>}
     {mapError&&<p>Map unavailable. City totals are listed below.</p>}
     <div ref={container} style={{height:mapError?0:'clamp(320px,52vh,600px)',borderRadius:18,isolation:'isolate',margin:'16px 0'}}/>
@@ -174,6 +185,6 @@ export function ActivityMap({loadMap}:{loadMap:()=>Promise<any>}){
       <thead><tr><th>{detail?'Pune area / PIN':'City'}</th>{visible.map(m=><th key={m.key}>{m.label}</th>)}</tr></thead>
       <tbody>{rows.map(row=><tr key={detail?areaName(row):title(row)}><td>{detail?areaName(row):title(row)}</td>{visible.map(m=><td key={m.key}>{row[m.key]}</td>)}</tr>)}</tbody>
     </table></div>}
-    <p>Views count public page loads. Clicks count links and buttons. First sign-ins also count as logins.</p>
+    <p>Website opens are site-wide. The map includes visitors who accept analytics. First sign-ins also count as logins.</p>
   </section>;
 }
