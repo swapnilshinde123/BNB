@@ -1,12 +1,26 @@
 import { router } from 'expo-router';
-import { Platform, View } from 'react-native';
+import { useState } from 'react';
+import { View } from 'react-native';
 import { openSite } from '@/api';
+import { signIn } from '@/auth';
 import { Icon } from '@/icon';
 import { colors } from '@/theme';
 import { Btn, Glass, IconBtn, Logo, Page, T } from '@/ui';
 
 export default function SignIn() {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
   const close = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)'));
+  const go = async () => {
+    setBusy(true);
+    setError('');
+    try {
+      if (await signIn()) close();
+    } catch (x) {
+      setError((x as Error).message);
+    }
+    setBusy(false);
+  };
   return (
     <Page>
       <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
@@ -18,12 +32,11 @@ export default function SignIn() {
         <T s={16} lh={23} c={colors.ink2} align="center" style={{ marginTop: 8, marginHorizontal: 20 }}>So your host knows who’s coming, and you can track your booking.</T>
       </View>
       <View style={{ marginTop: 24, gap: 10 }}>
-        {Platform.OS !== 'android' ? <Btn label="Sign in with Apple" kind="black" s={16} onPress={() => openSite('/login')} /> : null}
-        <Btn label="Continue with Google" kind="white" s={16} onPress={() => openSite('/login')} />
-        <Btn label="Continue with email" kind="grey" s={16} icon="mail" onPress={() => router.push('/signup')} />
+        <Btn label="Continue with Google" kind="white" s={16} busy={busy} onPress={go} />
+        {error ? <T s={14} c={colors.dangerInk} align="center">{error}</T> : null}
       </View>
       <Glass style={{ marginTop: 22, padding: 18, borderRadius: 26, gap: 12 }}>
-        {['Free to request, pay only after the host says yes', 'Free cancellation until 24 hours before check-in', 'We never see your password'].map((t) => (
+        {['Your dates are held while you pay', 'Free cancellation until 24 hours before check-in', 'We never see your Google password'].map((t) => (
           <View key={t} style={{ flexDirection: 'row', gap: 10 }}>
             <Icon name="check" size={18} color={colors.green} width={2.4} />
             <T s={14} c={colors.ink2} style={{ flex: 1 }}>{t}</T>

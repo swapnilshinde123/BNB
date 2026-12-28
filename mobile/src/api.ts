@@ -70,23 +70,55 @@ export async function getTakenNights(id: string): Promise<Set<string>> {
   }
 }
 
-/**
- * Booking, sign-in and trips run on gomzo.co in a secure in-app browser, so payments, guest IDs and Google sign-in
- * work exactly as on the website. The guest comes back to the app when they close it.
- */
+/** Opens a gomzo.co page in the phone's browser (help pages, terms, hosting). */
 export function openSite(path: string) {
   return WebBrowser.openBrowserAsync(SITE + path, {
-    toolbarColor: '#F7F4EC',
-    controlsColor: '#244C3C',
+    toolbarColor: '#e4ecf1',
+    controlsColor: '#244c3d',
     presentationStyle: WebBrowser.WebBrowserPresentationStyle.PAGE_SHEET,
   });
 }
 
-export function bookPath(id: string, checkIn?: string, checkOut?: string, guests?: number) {
+/** The website's own booking page for a home, with the dates and guests already filled in. */
+export function bookPath(id: string, checkIn?: string | null, checkOut?: string | null, guests?: number) {
   const q = new URLSearchParams();
-  if (checkIn) q.set('checkin', checkIn);
-  if (checkOut) q.set('checkout', checkOut);
+  if (checkIn) q.set('check_in', checkIn);
+  if (checkOut) q.set('check_out', checkOut);
   if (guests) q.set('guests', String(guests));
   const s = q.toString();
   return '/rooms/' + encodeURIComponent(id) + (s ? '?' + s : '');
 }
+
+export type Quote = {
+  nights: { date: string; amount: number }[];
+  subtotal: number;
+  gst: number;
+  total: number;
+  payable?: boolean;
+  offer?: { percent: number; discount: number; original: number };
+};
+
+/** The website's live price for these dates: date pricing, offers and 5% GST, same as the booking page. */
+export async function getQuote(id: string, start: string, end: string): Promise<Quote> {
+  const r = await fetch(`${SITE}/api/pricing?propertyId=${encodeURIComponent(id)}&start=${start}&end=${end}`, { headers: { Accept: 'application/json' } });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error((d as { error?: string }).error || 'Could not load the price. Please try again.');
+  return d as Quote;
+}
+
+export type Booking = {
+  id: string;
+  property_id: string;
+  check_in: string;
+  check_out: string;
+  guests: number;
+  total: number;
+  status: 'pending' | 'payment_pending' | 'confirmed' | 'rejected' | 'cancelled' | string;
+  created_at: string;
+  updated_at?: string;
+  payment_utr?: string | null;
+  gateway_status?: string | null;
+  hold_expires_at?: number | null;
+  resolution_reason?: string | null;
+  host_whatsapp?: string;
+};
