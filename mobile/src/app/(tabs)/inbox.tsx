@@ -1,29 +1,34 @@
 import * as Linking from 'expo-linking';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { whatsapp } from '@/api';
 import { useAuth } from '@/auth';
-import { hostChat, span, stage, upcoming, useBookings, useHomeMap } from '@/bookings';
+import { span, stage, useBookings, useHomeMap } from '@/bookings';
+import { useThreads } from '@/chat';
+import { SignInCard } from '@/components';
 import { colors, solid } from '@/theme';
-import { Bell, Page, Pill, T, Tap } from '@/ui';
+import { Bell, Loading, Page, Pill, T, Tap } from '@/ui';
 
-type Row = { key: string; who: string; initial: string; when: string; text: string; sub: string; kind: 'host' | 'support'; hot: boolean; url: string };
+const ago = (t: number) => {
+  const m = Math.round((Date.now() - t) / 60000);
+  if (m < 1) return 'now';
+  if (m < 60) return m + 'm';
+  if (m < 1440) return Math.round(m / 60) + 'h';
+  return new Date(t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+};
 
-// Chats run on WhatsApp: one with each booking's host, and Gomzo support.
+// One chat per booking with its host, plus Gomzo support.
 export default function Inbox() {
-  const { token } = useAuth();
+  const { ready, token } = useAuth();
   const { list } = useBookings();
+  const { threads } = useThreads();
   const homes = useHomeMap();
   const [tab, setTab] = useState<'All' | 'Hosts' | 'Gomzo support'>('All');
-  const hosts: Row[] = (list || [])
-    .filter((b) => b.status !== 'cancelled' && b.status !== 'rejected')
-    .map((b) => {
-      const h = homes[b.property_id];
-      const host = h?.host?.name?.split(' ')[0] || 'Your host';
-      return { key: b.id, who: host, initial: host[0], when: span(b.check_in, b.check_out), text: stage(b).label, sub: h?.name || b.id, kind: 'host', hot: upcoming(b), url: hostChat(b) };
-    });
-  const support: Row = { key: 'support', who: 'Gomzo support', initial: 'G', when: '', text: 'A real person replies, usually within minutes.', sub: 'Help on WhatsApp', kind: 'support', hot: false, url: whatsapp('Hi Gomzo, I need help') };
-  const rows = [...hosts, support].filter((m) => tab === 'All' || (tab === 'Hosts' ? m.kind === 'host' : m.kind === 'support'));
+  const rows = (list || [])
+    .filter((b) => threads?.[b.id]?.last || !['cancelled', 'rejected'].includes(b.status))
+    .map((b) => ({ b, s: threads?.[b.id] }))
+    .sort((x, y) => (y.s?.last?.created_at || Date.parse(y.b.created_at)) - (x.s?.last?.created_at || Date.parse(x.b.created_at)));
   return (
     <Page bottom={130}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 }}>
@@ -35,24 +40,53 @@ export default function Inbox() {
           <Pill key={t} label={t} active={tab === t} onPress={() => setTab(t)} />
         ))}
       </View>
+      {ready && !token && tab !== 'Gomzo support' ? <SignInCard title="Chat with your hosts" text="Sign in to message the host of each booking, right here in the app." /> : null}
+      {token && list === null && tab !== 'Gomzo support' ? <Loading /> : null}
+      {token && list && !rows.length && tab === 'Hosts' ? <T s={15} c={colors.ink2} align="center" style={{ marginTop: 20 }}>Book a stay to chat with its host.</T> : null}
       <View style={{ gap: 8, marginTop: 14 }}>
-        {rows.map((m) => (
-          <Tap key={m.key} label={m.who} onPress={() => Linking.openURL(m.url)} style={[solid, { flexDirection: 'row', gap: 12, padding: 12, borderRadius: 26 }]}>
-            <View style={{ width: 50, height: 50, borderRadius: 17, backgroundColor: m.hot ? colors.amber : colors.fill, alignItems: 'center', justifyContent: 'center' }}>
-              <T s={18} w={800}>{m.initial}</T>
+        {tab !== 'Gomzo support'
+          ? rows.map(({ b, s }) => {
+              const h = homes[b.property_id];
+              const host = h?.host?.name?.split(' ')[0] || 'Your host';
+              const unread = s?.unread || 0;
+              const text = s?.last ? (s.last.side === 'guest' ? 'You: ' : '') + s.last.body : stage(b).label + ' · say hello';
+              return (
+                <Tap key={b.id} label={`Chat with ${host}${unread ? `, ${unread} new` : ''}`} onPress={() => router.push({ pathname: '/chat', params: { id: b.id } })} style={[solid, { flexDirection: 'row', gap: 12, padding: 12, borderRadius: 26 }]}>
+                  <View style={{ width: 50, height: 50, borderRadius: 17, backgroundColor: unread ? colors.amber : colors.fill, alignItems: 'center', justifyContent: 'center' }}>
+                    <T s={18} w={800}>{host[0]}</T>
+                  </View>
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
+                      <T s={15} w={700} lines={1} style={{ flex: 1 }}>{host}</T>
+                      <T s={13} c={unread ? colors.ink : colors.ink2} w={unread ? 700 : 400}>{s?.last ? ago(s.last.created_at) : span(b.check_in, b.check_out)}</T>
+                    </View>
+                    <T s={14} w={unread ? 700 : 400} c={unread ? colors.ink : colors.ink2} lines={1}>{text}</T>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <T s={13} c={colors.ink2} lines={1} style={{ flex: 1 }}>{h?.name || 'Gomzo stay'} · {span(b.check_in, b.check_out)}</T>
+                      {unread ? (
+                        <View style={{ minWidth: 22, height: 22, paddingHorizontal: 6, borderRadius: 11, backgroundColor: colors.orange, alignItems: 'center', justifyContent: 'center' }}>
+                          <T s={12} w={800} c="#fff">{unread}</T>
+                        </View>
+                      ) : null}
+                    </View>
+                  </View>
+                </Tap>
+              );
+            })
+          : null}
+        {tab !== 'Hosts' ? (
+          <Tap label="Gomzo support on WhatsApp" onPress={() => Linking.openURL(whatsapp('Hi Gomzo, I need help'))} style={[solid, { flexDirection: 'row', gap: 12, padding: 12, borderRadius: 26 }]}>
+            <View style={{ width: 50, height: 50, borderRadius: 17, backgroundColor: colors.greenTint, alignItems: 'center', justifyContent: 'center' }}>
+              <T s={18} w={800} c={colors.green}>G</T>
             </View>
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                <T s={15} w={700}>{m.who}</T>
-                <T s={13} c={colors.ink2}>{m.when}</T>
-              </View>
-              <T s={14} w={m.hot ? 700 : 400} c={m.hot ? colors.ink : colors.ink2} lines={1}>{m.text}</T>
-              <T s={13} c={colors.ink2}>{m.sub}</T>
+            <View style={{ flex: 1 }}>
+              <T s={15} w={700}>Gomzo support</T>
+              <T s={14} c={colors.ink2}>A real person replies, usually within minutes.</T>
+              <T s={13} c={colors.ink2}>On WhatsApp</T>
             </View>
           </Tap>
-        ))}
+        ) : null}
       </View>
-      {!token && tab !== 'Gomzo support' ? <T s={13} c={colors.ink2} align="center" style={{ marginTop: 16 }}>Sign in to chat with the hosts of your bookings.</T> : null}
     </Page>
   );
 }

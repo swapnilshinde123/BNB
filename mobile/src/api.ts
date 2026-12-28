@@ -95,12 +95,14 @@ export type Quote = {
   gst: number;
   total: number;
   payable?: boolean;
+  idRequired?: boolean;
+  version: number;
   offer?: { percent: number; discount: number; original: number };
 };
 
 /** The website's live price for these dates: date pricing, offers and 5% GST, same as the booking page. */
 export async function getQuote(id: string, start: string, end: string): Promise<Quote> {
-  const r = await fetch(`${SITE}/api/pricing?propertyId=${encodeURIComponent(id)}&start=${start}&end=${end}`, { headers: { Accept: 'application/json' } });
+  const r = await fetch(`${SITE}/api/pricing?propertyId=${encodeURIComponent(id)}&start=${start}&end=${end}&offer=1`, { headers: { Accept: 'application/json' } });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error((d as { error?: string }).error || 'Could not load the price. Please try again.');
   return d as Quote;
@@ -121,4 +123,9 @@ export type Booking = {
   hold_expires_at?: number | null;
   resolution_reason?: string | null;
   host_whatsapp?: string;
+  payment_upi?: string | null;
+  payment_payee?: string | null;
+  payment_submitted_at?: number | null;
+  gateway_session?: string | null;
+  server_now?: number;
 };

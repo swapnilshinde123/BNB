@@ -5,11 +5,12 @@ import {findProperty} from '@/lib/property-data';
 import {dateQuote,validateRatePlan} from '@/lib/date-pricing';
 import {readRatePlan,saveRatePlan} from '@/lib/rate-store';
 import {paymentSettingsForProperty} from '@/lib/payments';
+import {idReady} from '@/lib/guest-id';
 export async function GET(req:Request){
  const q=new URL(req.url).searchParams,admin=q.get('admin')==='1';
  if(admin&&!await isAdmin())return json({error:'Owner access required.'},403);
  const owned=await canManageProperty(q.get('propertyId')||'');if(admin&&!owned)return json({error:"Home not found."},404);const home=await findProperty(q.get('propertyId')||'',owned);if(!home)return json({error:'Home not found.'},404);
- try{const stored=await readRatePlan(home.id);if(admin)return json({...stored,plan:{...stored.plan,coupons:homeCoupons(stored.plan)},base:home.price});const start=q.get('start')||'',end=q.get('end')||'';let quote;try{quote=dateQuote(home.price,start,end,stored.plan)}catch{return json({error:'Choose valid check-in and check-out dates.'},400)}if(quote.nights.length>90)return json({error:'Choose up to 90 nights.'},400);quote=await quoteWithCoupons(quote,stored.plan,{coupon:q.get('coupon'),claimed:q.get('offer')==='1',user:await identity()});const payable=!!await paymentSettingsForProperty(home.id).catch(()=>null);return json({...quote,version:stored.version,payable})}catch{return json({error:'Rates could not be loaded. Please retry.'},503)}
+ try{const stored=await readRatePlan(home.id);if(admin)return json({...stored,plan:{...stored.plan,coupons:homeCoupons(stored.plan)},base:home.price});const start=q.get('start')||'',end=q.get('end')||'';let quote;try{quote=dateQuote(home.price,start,end,stored.plan)}catch{return json({error:'Choose valid check-in and check-out dates.'},400)}if(quote.nights.length>90)return json({error:'Choose up to 90 nights.'},400);quote=await quoteWithCoupons(quote,stored.plan,{coupon:q.get('coupon'),claimed:q.get('offer')==='1',user:await identity()});const payable=!!await paymentSettingsForProperty(home.id).catch(()=>null);return json({...quote,version:stored.version,payable,idRequired:idReady()})}catch{return json({error:'Rates could not be loaded. Please retry.'},503)}
 }
 export async function PUT(req:Request){
  if(!await isAdmin())return json({error:'Owner access required.'},403);

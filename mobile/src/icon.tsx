@@ -4,6 +4,10 @@ import { ICONS } from '@/iconData';
 
 const EXTRA = {
   send: [['path', { d: 'M5 12h14M13 6l6 6-6 6' }]],
+  clock: [
+    ['circle', { cx: '12', cy: '12', r: '9' }],
+    ['path', { d: 'M12 7v5l3 2' }],
+  ],
   mail: [
     ['rect', { x: '2', y: '5', width: '20', height: '14', rx: '2' }],
     ['path', { d: 'm2 7 10 7 10-7' }],

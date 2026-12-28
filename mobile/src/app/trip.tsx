@@ -4,7 +4,7 @@ import * as Linking from 'expo-linking';
 import { router, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 import { img, money } from '@/api';
-import { dayLong, hostChat, stage, useBookings, useHomeMap } from '@/bookings';
+import { dayLong, stage, useBookings, useHomeMap } from '@/bookings';
 import { Icon } from '@/icon';
 import { colors, solid } from '@/theme';
 import { Btn, IconBtn, Loading, Round, Screen, T, Tag, useEdges } from '@/ui';
@@ -64,12 +64,12 @@ export default function TripDetail() {
           </View>
         </View>
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
-          <Round icon="chat" label="Message host" onPress={() => Linking.openURL(hostChat(b))} />
+          <Round icon="chat" label="Message host" onPress={() => router.push({ pathname: '/chat', params: { id: b.id } })} />
           <Round icon="list" label="Receipt and details" onPress={() => open('My bookings')} />
           <Round icon="pin" label="Directions" onPress={maps} />
         </View>
         <View style={{ marginTop: 10, gap: 8 }}>
-          {s.action === 'pay' ? <Btn label={s.label === 'Finish payment' ? 'Finish payment' : `Pay ${money(b.total)}`} s={16} onPress={() => open('Payment')} /> : null}
+          {s.action === 'pay' ? <Btn label={s.label === 'Finish payment' ? 'Finish payment' : `Pay ${money(b.total)}`} s={16} onPress={() => (b.gateway_session ? open('Payment') : router.push({ pathname: '/pay', params: { id: b.id } }))} /> : null}
           {live ? <Btn label="Cancel booking" kind="danger" s={16} onPress={() => open('Cancel booking')} /> : <Btn label="Book this home again" kind="solid" s={16} onPress={() => router.push(`/home/${b.property_id}`)} />}
         </View>
         {live ? <T s={13} c={colors.ink2} align="center" style={{ marginTop: 8, marginHorizontal: 6 }}>Free cancellation until 24 hours before check-in. Refunds go back the way you paid.</T> : null}

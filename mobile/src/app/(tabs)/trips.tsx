@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import { img, money, type Booking } from '@/api';
 import { useAuth } from '@/auth';
-import { hostChat, span, stage, STEPS, upcoming, useBookings, useHomeMap } from '@/bookings';
+import { span, stage, STEPS, upcoming, useBookings, useHomeMap } from '@/bookings';
 import { SignInCard } from '@/components';
 import { colors, solid } from '@/theme';
 import { Bell, Btn, Empty, Glass, Loading, Pill, Round, Screen, T, Tag, Tap, useEdges } from '@/ui';
@@ -39,7 +39,7 @@ export default function Trips() {
           </View>
           <T s={13} c={colors.ink2} style={{ marginTop: 6 }}>{STEPS}</T>
           {s.action === 'pay' ? (
-            <Btn label={s.label === 'Finish payment' ? 'Finish payment' : `Pay ${money(b.total)}`} h={50} s={16} style={{ marginTop: 14 }} onPress={() => router.push({ pathname: '/book', params: { path: '/my-bookings', title: 'Payment' } })} />
+            <Btn label={s.label === 'Finish payment' ? 'Finish payment' : `Pay ${money(b.total)}`} h={50} s={16} style={{ marginTop: 14 }} onPress={() => (b.gateway_session ? router.push({ pathname: '/book', params: { path: '/my-bookings', title: 'Payment' } }) : router.push({ pathname: '/pay', params: { id: b.id } }))} />
           ) : null}
         </Glass>
       </Tap>
@@ -65,7 +65,7 @@ export default function Trips() {
         {now ? card(now) : null}
         {now ? (
           <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
-            <Round icon="chat" label="Message host" onPress={() => Linking.openURL(hostChat(now))} />
+            <Round icon="chat" label="Message host" onPress={() => router.push({ pathname: '/chat', params: { id: now.id } })} />
             <Round icon="pin" label="Directions" onPress={() => Linking.openURL('https://maps.google.com/?q=' + encodeURIComponent(`${homes[now.property_id]?.area || ''}, Pune`))} />
             <Round icon="list" label="Details" onPress={() => router.push({ pathname: '/trip', params: { id: now.id } })} />
           </View>
