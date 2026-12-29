@@ -51,7 +51,7 @@ export function MiniCard({ h, n }: { h: Home; n: number }) {
   const tag = favourite(h);
   return (
     <PressScale label={h.name} onPress={() => router.push(`/home/${h.id}`)} style={{ width: 168 }}>
-      <View style={{ height: 160, borderRadius: 22, overflow: 'hidden', backgroundColor: colors.fill }}>
+      <View style={{ height: 126, borderRadius: 18, overflow: 'hidden', backgroundColor: colors.fill }}>
         <Image alt={h.name} source={img(h.image, 500)} style={{ width: '100%', height: '100%' }} contentFit="cover" transition={200} />
         {tag ? (
           <View style={{ position: 'absolute', top: 10, left: 10 }}>
@@ -77,12 +77,12 @@ export function ListingCard({ h, n, width }: { h: Home; n: number; width: number
   const photos = useMemo(() => [h.image, ...(h.photos || [])].filter((p, i, a) => p && a.indexOf(p) === i).slice(0, 6), [h]);
   const tag = favourite(h);
   return (
-    <View style={{ marginBottom: 22 }}>
-      <View style={{ height: width * 0.72, borderRadius: 26, overflow: 'hidden', backgroundColor: colors.fill }}>
+    <View style={{ marginBottom: 24 }}>
+      <View style={{ height: width * 0.75, borderRadius: 18, overflow: 'hidden', backgroundColor: colors.fill }}>
         <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / width))}>
           {photos.map((p, i) => (
             <Pressable key={i} accessibilityLabel={`${h.name}, photo ${i + 1} of ${photos.length}`} onPress={() => router.push(`/home/${h.id}`)}>
-              <Image alt="" source={img(p, 1000)} style={{ width, height: width * 0.72 }} contentFit="cover" transition={200} />
+              <Image alt="" source={img(p, 1000)} style={{ width, height: width * 0.75 }} contentFit="cover" transition={200} />
             </Pressable>
           ))}
         </ScrollView>

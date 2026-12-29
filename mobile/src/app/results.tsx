@@ -9,7 +9,7 @@ import { favourite, matches, ratingText } from '@/filter';
 import { ListingCard, Pop, PressScale, Segment } from '@/motion';
 import { colors, glass } from '@/theme';
 import { nights, range, useSearch } from '@/trip';
-import { Empty, IconBtn, Loading, T, Tag, useEdges } from '@/ui';
+import { Empty, IconBtn, Loading, T, useEdges } from '@/ui';
 
 // A stable spot for each home on the drawn map, from its id.
 function spot(id: string) {
@@ -39,7 +39,7 @@ export default function Results() {
   }, []);
   const list = useMemo(() => (homes ? matches(homes, s) : []), [homes, s]);
   const card = width - 56;
-  const step = card + 12;
+  const step = card + 16;
   const price = (h: Home) => money(n ? h.price * n : h.price);
 
   const toPin = (i: number) => {
@@ -66,18 +66,18 @@ export default function Results() {
               <Pressable accessibilityRole="button" accessibilityLabel={`${h.name}, ${price(h)}`} onPress={() => toPin(i)}>
                 {on ? (
                   <Pop key={`on-${h.id}`}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, paddingLeft: 8, paddingRight: 13, borderRadius: 20, backgroundColor: colors.ink, boxShadow: '0px 6px 16px rgba(0,0,0,0.25)' }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, paddingLeft: 8, paddingRight: 13, borderRadius: 20, backgroundColor: colors.green, boxShadow: '0px 6px 16px rgba(0,0,0,0.25)' }}>
                       <Image alt="" source={img(h.image, 100)} style={{ width: 24, height: 24, borderRadius: 12 }} />
                       <T s={13.5} w={800} c="#fff">{price(h)}</T>
                     </View>
                   </Pop>
                 ) : (
-                  <View style={{ paddingVertical: 7, paddingHorizontal: 12, borderRadius: 16, backgroundColor: '#fff', borderWidth: 1.5, borderColor: colors.green, boxShadow: '0px 4px 10px rgba(0,0,0,0.14)' }}>
-                    <T s={13} w={800} c={colors.green}>{price(h)}</T>
+                  <View style={{ paddingVertical: 7, paddingHorizontal: 12, borderRadius: 16, backgroundColor: '#fff', boxShadow: '0px 4px 10px rgba(0,0,0,0.14)' }}>
+                    <T s={13} w={800}>{price(h)}</T>
                   </View>
                 )}
               </Pressable>
-              <View style={{ width: 8, height: 8, marginTop: 3, borderRadius: 4, backgroundColor: on ? colors.ink : colors.green }} />
+              <View style={{ width: 8, height: 8, marginTop: 3, borderRadius: 4, backgroundColor: on ? colors.green : colors.ink }} />
             </Animated.View>
           );
         })}
@@ -86,7 +86,7 @@ export default function Results() {
       {mode === 'list' ? (
         <Animated.View entering={still ? undefined : FadeIn.duration(220)} exiting={still ? undefined : FadeOut.duration(160)} style={[StyleSheet.absoluteFill, { backgroundColor: '#f6f4ef', zIndex: 4 }]}>
           <ScrollView contentContainerStyle={{ paddingTop: head + 8, paddingHorizontal: 16, paddingBottom: e.bottom + 30 }} showsVerticalScrollIndicator={false}>
-            <T s={13} c={colors.ink2} style={{ marginBottom: 12, marginLeft: 2 }}>{n ? `Total for ${n} ${n === 1 ? 'night' : 'nights'}, before GST` : 'Prices per night, before GST'}</T>
+            <T s={13} c={colors.ink2} style={{ marginBottom: 16 }}>{n ? `Total for ${n} ${n === 1 ? 'night' : 'nights'}, before GST` : 'Prices per night, before GST'}</T>
             {!homes ? <Loading /> : null}
             {homes && !list.length ? <Empty title="No homes match" text="Try other dates, fewer filters or another area." action="Change search" onPress={() => router.push('/search')} /> : null}
             {list.map((h, i) => (
@@ -98,7 +98,7 @@ export default function Results() {
         </Animated.View>
       ) : null}
 
-      <Animated.View entering={still ? undefined : FadeInDown.springify().damping(18)} style={{ position: 'absolute', left: 16, right: 16, top: e.top - 8, zIndex: 6, gap: 10 }}>
+      <Animated.View entering={still ? undefined : FadeInDown.springify().damping(18)} style={{ position: 'absolute', left: 16, right: 16, top: e.top - 8, zIndex: 6, gap: 8 }}>
         <View style={[glass, { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 6, borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.94)' }]}>
           <IconBtn icon="back" label="Back" size={44} r={18} onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))} />
           <Pressable accessibilityRole="button" accessibilityLabel="Change search" onPress={() => router.push('/search')} style={{ flex: 1, paddingHorizontal: 4 }}>
@@ -128,15 +128,15 @@ export default function Results() {
             showsHorizontalScrollIndicator={false}
             snapToInterval={step}
             decelerationRate="fast"
-            contentContainerStyle={{ paddingHorizontal: 28, gap: 12 }}
+            contentContainerStyle={{ paddingHorizontal: 28, gap: 16 }}
             onMomentumScrollEnd={(ev) => setSel(Math.max(0, Math.min(list.length - 1, Math.round(ev.nativeEvent.contentOffset.x / step))))}
           >
             {list.map((h, i) => (
-              <PressScale key={h.id} label={h.name} onPress={() => router.push(`/home/${h.id}`)} style={[glass, { width: card, flexDirection: 'row', gap: 12, padding: 10, borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.96)', borderWidth: i === sel ? 2 : 1, borderColor: i === sel ? colors.green : colors.line }]}>
-                <Image alt="" source={img(h.image, 400)} style={{ width: 104, height: 104, borderRadius: 18, backgroundColor: colors.fill }} contentFit="cover" />
+              <PressScale key={h.id} label={h.name} onPress={() => router.push(`/home/${h.id}`)} style={[glass, { width: card, flexDirection: 'row', alignItems: 'center', gap: 16, padding: 8, borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.96)', borderWidth: i === sel ? 2 : 1, borderColor: i === sel ? colors.green : colors.line }]}>
+                <Image alt="" source={img(h.image, 400)} style={{ width: 120, height: 90, borderRadius: 18, backgroundColor: colors.fill }} contentFit="cover" />
                 <View style={{ flex: 1, justifyContent: 'center', gap: 2 }}>
-                  {favourite(h) ? <Tag label={favourite(h)} /> : null}
-                  <T s={16} w={700} lines={1} style={{ marginTop: 4 }}>{h.name}</T>
+                  {favourite(h) ? <T s={12} w={700} c={colors.green}>{favourite(h)}</T> : null}
+                  <T s={16} w={700} lines={1}>{h.name}</T>
                   <T s={13} c={colors.ink2} lines={1}>{ratingText(h)} · {h.area}</T>
                   <T s={15} w={800}>
                     {price(h)} <T s={13} w={500} c={colors.ink2}>{n ? `for ${n} ${n === 1 ? 'night' : 'nights'}` : 'night'}</T>

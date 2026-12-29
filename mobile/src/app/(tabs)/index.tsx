@@ -16,15 +16,15 @@ function Row({ title, homes, n, i, onAll }: { title: string; homes: Home[]; n: n
   const still = useReducedMotion();
   if (!homes.length) return null;
   return (
-    <Animated.View entering={still ? undefined : FadeInDown.delay(120 + i * 110).springify().damping(18)} style={{ marginTop: 22 }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginHorizontal: 20, marginBottom: 12 }}>
+    <Animated.View entering={still ? undefined : FadeInDown.delay(120 + i * 110).springify().damping(18)} style={{ marginTop: 24 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginHorizontal: 16, marginBottom: 8 }}>
         <T s={19} w={800} ls={-0.3} style={{ flex: 1 }} lines={1}>{title}</T>
         <Pressable accessibilityRole="button" accessibilityLabel={`See all: ${title}`} onPress={onAll} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
           <T s={14} w={700}>See all</T>
           <Icon name="chev" size={16} />
         </Pressable>
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: 20 }} decelerationRate="fast" snapToInterval={180}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 16, paddingHorizontal: 16 }} decelerationRate="fast" snapToInterval={184}>
         {homes.map((h, k) => (
           <Animated.View key={h.id} entering={still ? undefined : FadeInRight.delay(180 + i * 110 + k * 60).springify().damping(18)}>
             <MiniCard h={h} n={n} />
@@ -35,22 +35,22 @@ function Row({ title, homes, n, i, onAll }: { title: string; homes: Home[]; n: n
   );
 }
 
-function Featured({ h, n, where }: { h: Home; n: number; where: string }) {
+function Featured({ h, n }: { h: Home; n: number }) {
   const still = useReducedMotion();
   return (
-    <Animated.View entering={still ? undefined : FadeInDown.delay(100).springify().damping(18)} style={{ marginTop: 20, marginHorizontal: 16 }}>
-      <PressScale label={`Top pick: ${h.name}`} onPress={() => router.push(`/home/${h.id}`)} scale={0.98} style={{ height: 250, borderRadius: 30, overflow: 'hidden', backgroundColor: colors.fill }}>
+    <Animated.View entering={still ? undefined : FadeInDown.delay(100).springify().damping(18)} style={{ marginTop: 24, marginHorizontal: 16 }}>
+      <PressScale label={`Top pick: ${h.name}`} onPress={() => router.push(`/home/${h.id}`)} scale={0.98} style={{ aspectRatio: 4 / 3, borderRadius: 18, overflow: 'hidden', backgroundColor: colors.fill }}>
         <Image alt={h.name} source={img(h.image, 1000)} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="cover" transition={250} />
         <LinearGradient colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.7)']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '62%' }} />
         <View style={{ position: 'absolute', top: 14, left: 14 }}>
-          <Tag label={`Top pick in ${where}`} kind="white" />
+          <Tag label="Top pick" kind="white" />
         </View>
         <View style={{ position: 'absolute', left: 18, right: 18, bottom: 16, flexDirection: 'row', alignItems: 'flex-end', gap: 12 }}>
           <View style={{ flex: 1 }}>
             <T s={22} w={800} c="#fff" ls={-0.4} lines={1}>{h.name}</T>
             <T s={13.5} w={600} c="rgba(255,255,255,0.85)" lines={1}>{h.area} · {ratingText(h)}</T>
           </View>
-          <View style={{ paddingVertical: 8, paddingHorizontal: 13, borderRadius: 16, backgroundColor: '#fff' }}>
+          <View style={{ paddingVertical: 8, paddingHorizontal: 12, borderRadius: 12, backgroundColor: '#fff' }}>
             <T s={15} w={800}>{money(n ? h.price * n : h.price)}</T>
             <T s={11} w={600} c={colors.ink2}>{n ? `${n} ${n === 1 ? 'night' : 'nights'}` : 'per night'}</T>
           </View>
@@ -90,7 +90,6 @@ export default function Explore() {
   const n = nights(s.checkIn, s.checkOut);
   const tabs = useMemo(() => [{ key: 'all', label: 'All of Pune' }, ...(homes ? areas(homes).slice(0, 6).map((a) => ({ key: a, label: a })) : [])], [homes]);
   const list = useMemo(() => (homes ? matches(homes, s, tab === 'all' ? s.area : tab) : []), [homes, s, tab]);
-  const where = tab === 'all' ? s.area || 'Pune' : tab;
   const top = useMemo(() => [...list].sort((a, b) => Number(b.rating || 0) - Number(a.rating || 0)), [list]);
   const value = useMemo(() => [...list].sort((a, b) => a.price - b.price), [list]);
   const all = () => router.push('/results');
@@ -98,7 +97,7 @@ export default function Explore() {
   return (
     <Screen>
       <ScrollView contentContainerStyle={{ paddingTop: e.top - 4, paddingBottom: 190 }} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={busy} onRefresh={refresh} />}>
-        <Animated.View entering={still ? undefined : FadeIn.duration(300)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 20 }}>
+        <Animated.View entering={still ? undefined : FadeIn.duration(300)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16 }}>
           <View style={{ flex: 1 }}>
             <T s={13} w={700} c={colors.green}>GOMZO · PUNE</T>
             <T s={28} w={800} ls={-0.8}>Find your stay</T>
@@ -106,7 +105,7 @@ export default function Explore() {
           <Bell />
         </Animated.View>
 
-        <Animated.View entering={still ? undefined : FadeInDown.delay(40).springify().damping(18)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14, marginHorizontal: 16 }}>
+        <Animated.View entering={still ? undefined : FadeInDown.delay(40).springify().damping(18)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 16, marginHorizontal: 16 }}>
           <View style={{ flex: 1 }}>
             <PressScale label="Start your search" onPress={() => router.push('/search')} scale={0.98} style={[glass, { flexDirection: 'row', alignItems: 'center', gap: 12, height: 58, paddingHorizontal: 16, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.94)' }]}>
               <Icon name="search" size={20} width={2.2} />
@@ -137,10 +136,10 @@ export default function Explore() {
           </View>
         ) : null}
         <View key={tab}>
-          {top[0] ? <Featured h={top[0]} n={n} where={where} /> : null}
-          <Row title={`Popular homes in ${where}`} homes={list} n={n} i={0} onAll={all} />
-          <Row title="Guests love these" homes={top.filter((h) => Number(h.rating) >= 4.5)} n={n} i={1} onAll={all} />
-          <Row title={`Best value in ${where}`} homes={value} n={n} i={2} onAll={all} />
+          {top[0] ? <Featured h={top[0]} n={n} /> : null}
+          <Row title="Popular" homes={list} n={n} i={0} onAll={all} />
+          <Row title="Top rated" homes={top.filter((h) => Number(h.rating) >= 4.5)} n={n} i={1} onAll={all} />
+          <Row title="Best value" homes={value} n={n} i={2} onAll={all} />
         </View>
       </ScrollView>
       {list.length ? (

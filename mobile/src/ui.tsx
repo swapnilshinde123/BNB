@@ -99,7 +99,7 @@ export const Solid = ({ children, style }: { children?: ReactNode; style?: Style
 
 export function Tap({ children, onPress, style, label }: { children: ReactNode; onPress?: () => void; style?: StyleProp<ViewStyle>; label?: string }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [style as ViewStyle, pressed && { opacity: 0.75 }]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [style as ViewStyle, pressed && { opacity: 0.88, transform: [{ scale: 0.97 }] }]}>
       {children}
     </Pressable>
   );
@@ -149,6 +149,7 @@ export function Btn({
   icon,
   style,
   busy,
+  done,
 }: {
   label: string;
   onPress?: () => void;
@@ -158,6 +159,7 @@ export function Btn({
   icon?: IconName;
   style?: StyleProp<ViewStyle>;
   busy?: boolean;
+  done?: boolean;
 }) {
   const look: Record<BtnKind, [ViewStyle, string]> = {
     green: [{ backgroundColor: colors.green }, '#fff'],
@@ -172,10 +174,10 @@ export function Btn({
   return (
     <Tap
       label={label}
-      onPress={busy ? undefined : onPress}
+      onPress={busy || done ? undefined : onPress}
       style={[bgStyle, { height: h, borderRadius: h / 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 22 }, style]}
     >
-      {busy ? <ActivityIndicator color={fg} /> : icon ? <Icon name={icon} size={20} color={fg} /> : null}
+      {busy ? <ActivityIndicator color={fg} /> : done ? <Icon name="check" size={20} color={fg} /> : icon ? <Icon name={icon} size={20} color={fg} /> : null}
       <T s={s} w={700} c={fg}>
         {label}
       </T>
