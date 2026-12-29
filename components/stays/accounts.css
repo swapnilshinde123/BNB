@@ -415,3 +415,35 @@
 .ac-entry{border-top:1px solid #eceee8}.ac-entry>.ac-row{border-top:0}
 .an-ov-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}.an-ov-tools>:first-child:not(button){min-width:200px}
 @media(max-width:760px){.an-ov-partners .performance-panel-title{flex-wrap:wrap}.an-ov-tools{width:100%;justify-content:stretch}.an-ov-tools>*{flex:1 1 auto}}
+
+/* Latest entries: the full list and its month/day filter live in a popup. */
+.an-recent .an-recent-all{width:100%;margin-top:14px;justify-content:center;gap:8px}
+.an-all-dialog{width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 32px);display:flex;flex-direction:column}
+.an-all-dialog .an-recent-filter{margin-top:14px}
+.an-all-dialog .an-recent-sum{margin:12px 0 6px}
+.an-all-list{overflow-y:auto;min-height:120px;margin:0 -4px;padding:0 4px}
+.an-all-body{padding:4px 26px 22px}
+.an-all-dialog .an-recent-filter{margin-top:6px}
+@media(max-width:760px){.an-all-body{padding:4px 18px calc(18px + env(safe-area-inset-bottom,0px))}.an-all-dialog .an-recent-filter>*{flex:1 1 0}}
+
+/* Entries page: on phones only the search and a Filters button show; type and dates fold out. */
+.ac-filter-toggle{display:none!important}
+.ac-filter-more,.ac-filter-kind{display:contents}
+.ac-filter-count{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#dd643f;color:#fff;font-size:11px;font-weight:800;display:inline-grid;place-items:center}
+.ac-found{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.ac-found-figs{display:flex;gap:16px}.ac-found-figs>span{display:flex;flex-direction:column;align-items:flex-end;line-height:1.25}.ac-found-figs small{font-size:12px;color:#6b766d}.ac-found-figs b{font-size:15px}
+@media(hover:none){.ac-entry button:hover *,.ac-entry a:hover{text-decoration:none!important}}
+@media(max-width:760px){
+ .an-shell .ac-filters{grid-template-columns:minmax(0,1fr) auto!important;gap:10px;align-items:center}
+ .an-shell .ac-filters>input[type=search]{grid-column:auto!important;min-height:46px}
+ .an-shell .ac-filters .ac-filter-toggle{display:inline-flex!important;min-height:46px;gap:6px}
+ .an-shell .ac-filters .ac-filter-toggle.on{background:#eef3ec}
+ .an-shell .ac-filter-more{display:none;grid-column:1/-1}
+ .an-shell .ac-filter-more.open{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+ .an-shell .ac-filter-more .ac-filter-kind{display:block;grid-column:1/-1}
+ .an-shell .ac-filter-more .ac-clear{grid-column:1/-1}
+ .an-shell .ac-filter-more .ac-date{font-size:12px}
+ .ac-found{margin-top:12px;padding:12px 14px;border-radius:14px;background:#f4f6f1}
+ .ac-found>span:first-child{font-size:13px}
+ .ac-month{padding:16px 0 8px;flex-direction:column;align-items:flex-start;gap:2px}.ac-month h3{font-size:17px;margin:0}.ac-month small{font-size:12.5px}
+}
