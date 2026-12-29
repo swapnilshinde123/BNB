@@ -6,13 +6,14 @@ export type Search = {
   checkIn: string | null; // YYYY-MM-DD
   checkOut: string | null;
   guests: number;
+  children: number;
   min: number;
   max: number;
   bedrooms: 'Any' | '1' | '2' | '3+';
   amenities: string[];
 };
 
-const start: Search = { area: '', checkIn: null, checkOut: null, guests: 2, min: 0, max: 0, bedrooms: 'Any', amenities: [] };
+const start: Search = { area: '', checkIn: null, checkOut: null, guests: 2, children: 0, min: 0, max: 0, bedrooms: 'Any', amenities: [] };
 let state = start;
 const subs = new Set<() => void>();
 

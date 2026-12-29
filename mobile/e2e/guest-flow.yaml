@@ -34,25 +34,33 @@ appId: co.gomzo.app
     text: "Anywhere in Pune"
     optional: true
 - extendedWaitUntil:
-    visible: "Guests"
+    visible: "When\\?"
     optional: true
+- takeScreenshot: 05-when
 - tapOn:
-    text: "30"
-    optional: true
-- tapOn:
-    text: "31"
-    optional: true
-- takeScreenshot: 05-dates
-- tapOn:
-    text: "Show .*"
+    text: "Skip"
     optional: true
 - extendedWaitUntil:
-    visible: "per night"
+    visible: "Who\\?"
+    optional: true
+- tapOn:
+    text: "More adults"
+    optional: true
+- takeScreenshot: 06-who
+- tapOn:
+    text: "Search"
+    index: 1
+    optional: true
+- extendedWaitUntil:
+    visible: "Homes in .*"
     timeout: 20000
     optional: true
-- takeScreenshot: 06-explore-filtered
+- waitForAnimationToEnd:
+    timeout: 4000
+    optional: true
+- takeScreenshot: 06b-results
 - tapOn:
-    text: "per night"
+    text: "₹.* for .* night.*"
     optional: true
 - extendedWaitUntil:
     visible: "Reserve"
@@ -75,6 +83,7 @@ appId: co.gomzo.app
     timeout: 8000
     optional: true
 - takeScreenshot: 09-signin-browser
+- back
 - back
 - back
 - back

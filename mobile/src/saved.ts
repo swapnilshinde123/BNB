@@ -37,3 +37,15 @@ export function useSaved() {
 const SEEN = 'gomzo.welcomed';
 export const welcomed = () => AsyncStorage.getItem(SEEN).then((v) => v === '1').catch(() => false);
 export const markWelcomed = () => AsyncStorage.setItem(SEEN, '1').catch(() => {});
+
+// Recent searches (areas), newest first, kept on the phone.
+const RECENT = 'gomzo.recent';
+export const recentSearches = () =>
+  AsyncStorage.getItem(RECENT)
+    .then((v) => (JSON.parse(v || '[]') as string[]).slice(0, 6))
+    .catch(() => [] as string[]);
+export async function addRecent(area: string) {
+  if (!area) return;
+  const list = [area, ...(await recentSearches()).filter((a) => a !== area)].slice(0, 6);
+  AsyncStorage.setItem(RECENT, JSON.stringify(list)).catch(() => {});
+}
