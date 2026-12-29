@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 import { img, money, type Home } from '@/api';
 import { favourite } from '@/filter';
 import { Icon } from '@/icon';
@@ -92,8 +92,14 @@ export function ListingCard({ h, n, width }: { h: Home; n: number; width: number
           </View>
         ) : null}
         <Heart id={h.id} />
+        <View pointerEvents="none" style={[glass, { position: 'absolute', left: 12, bottom: 12, paddingVertical: 7, paddingHorizontal: 12, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.92)' }]}>
+          <T s={14.5} w={800}>
+            {money(n ? h.price * n : h.price)}
+            <T s={12.5} w={500} c={colors.ink2}>{n ? ` · ${n} ${n === 1 ? 'night' : 'nights'}` : ' / night'}</T>
+          </T>
+        </View>
         {photos.length > 1 ? (
-          <View style={{ position: 'absolute', bottom: 10, left: 0, right: 0, flexDirection: 'row', justifyContent: 'center', gap: 5 }} pointerEvents="none">
+          <View style={{ position: 'absolute', bottom: 22, right: 14, flexDirection: 'row', gap: 4 }} pointerEvents="none">
             {photos.map((_, i) => (
               <View key={i} style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: i === page ? '#fff' : 'rgba(255,255,255,0.55)' }} />
             ))}
@@ -105,11 +111,10 @@ export function ListingCard({ h, n, width }: { h: Home; n: number; width: number
           <T s={16} w={700} lines={1} style={{ flex: 1 }}>{h.name}</T>
           <T s={14} w={600}>{Number(h.rating) > 0 ? `★ ${h.rating}` : '★ New'}</T>
         </View>
-        <T s={14} c={colors.ink2} lines={1}>{[h.type || 'Entire home', h.area, `${h.beds || 1} bedroom`].filter(Boolean).join(' · ')}</T>
-        <T s={15} style={{ marginTop: 2 }}>
-          <T s={15} w={800}>{money(n ? h.price * n : h.price)}</T>
-          <T s={14} c={colors.ink2}>{n ? ` for ${n} ${n === 1 ? 'night' : 'nights'}` : ' night'}</T>
-        </T>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 }}>
+          <Icon name="pin" size={13} color={colors.ink2} />
+          <T s={14} c={colors.ink2} lines={1} style={{ flex: 1 }}>{[h.area, h.type || 'Entire home', `${h.beds || 1} bedroom`].filter(Boolean).join(' · ')}</T>
+        </View>
       </Pressable>
     </View>
   );
@@ -222,21 +227,23 @@ export function Pop({ children }: { children: ReactNode }) {
   return <Animated.View style={a}>{children}</Animated.View>;
 }
 
-/** Tab strip with an underline that slides to the chosen tab. */
-export function SlideTabs<K extends string>({ tabs, value, onChange }: { tabs: { key: K; label: string; icon: 'home' | 'pin' | 'star' | 'heart' }[]; value: K; onChange: (k: K) => void }) {
+/** Area chips: a filled pill slides behind the chosen one. */
+export function SlideChips<K extends string>({ tabs, value, onChange }: { tabs: { key: K; label: string }[]; value: K; onChange: (k: K) => void }) {
+  const still = useReducedMotion();
   const [box, setBox] = useState<Record<string, { x: number; w: number }>>({});
   const x = useSharedValue(0);
   const w = useSharedValue(0);
   const cur = box[value];
   useEffect(() => {
     if (!cur) return;
-    x.set(withTiming(cur.x, { duration: 260 }));
-    w.set(withTiming(cur.w, { duration: 260 }));
-  }, [cur, x, w]);
-  const bar = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }], width: w.value }));
+    x.set(still ? cur.x : withSpring(cur.x, { damping: 20, stiffness: 220 }));
+    w.set(still ? cur.w : withSpring(cur.w, { damping: 20, stiffness: 220 }));
+  }, [cur, x, w, still]);
+  const pill = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }], width: w.value }));
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16 }}>
-      <View style={{ flexDirection: 'row', gap: 22 }}>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <Animated.View style={[{ position: 'absolute', top: 0, bottom: 0, borderRadius: 20, backgroundColor: colors.green }, pill]} />
         {tabs.map((t) => {
           const on = t.key === value;
           return (
@@ -250,18 +257,40 @@ export function SlideTabs<K extends string>({ tabs, value, onChange }: { tabs: {
                 const { x: lx, width } = e.nativeEvent.layout;
                 setBox((m) => (m[t.key]?.x === lx && m[t.key]?.w === width ? m : { ...m, [t.key]: { x: lx, w: width } }));
               }}
-              style={{ alignItems: 'center', paddingTop: 4, paddingBottom: 10, gap: 4 }}
+              style={[{ height: 40, paddingHorizontal: 18, borderRadius: 20, justifyContent: 'center' }, on ? null : { borderWidth: 1, borderColor: colors.line, backgroundColor: 'rgba(255,255,255,0.6)' }]}
             >
-              <View style={[{ width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' }, on ? { backgroundColor: colors.ink } : glass]}>
-                <Icon name={t.icon} size={20} color={on ? '#fff' : colors.ink} />
-              </View>
-              <T s={13} w={on ? 700 : 500} c={on ? colors.ink : colors.ink2}>{t.label}</T>
+              <T s={14} w={700} c={on ? '#fff' : colors.ink}>{t.label}</T>
             </Pressable>
           );
         })}
-        <Animated.View style={[{ position: 'absolute', bottom: 0, height: 3, borderRadius: 2, backgroundColor: colors.ink }, bar]} />
       </View>
     </ScrollView>
   );
 }
 
+/** Equal segments in a track; a white thumb slides to the chosen one. */
+export function Segment<K extends string>({ items, value, onChange, h = 44 }: { items: { key: K; label: string; sub?: string }[]; value: K; onChange: (k: K) => void; h?: number }) {
+  const still = useReducedMotion();
+  const [tw, setTw] = useState(0);
+  const i = Math.max(0, items.findIndex((t) => t.key === value));
+  const seg = tw ? (tw - 8) / items.length : 0;
+  const x = useSharedValue(0);
+  useEffect(() => {
+    x.set(still ? i * seg : withSpring(i * seg, { damping: 20, stiffness: 230 }));
+  }, [i, seg, x, still]);
+  const thumb = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
+  return (
+    <View onLayout={(e) => setTw(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', padding: 4, borderRadius: h / 2 + 4, backgroundColor: 'rgba(29,33,31,0.07)' }}>
+      {seg ? <Animated.View style={[{ position: 'absolute', top: 4, left: 4, width: seg, height: h, borderRadius: h / 2, backgroundColor: '#fff', boxShadow: '0px 3px 10px rgba(0,0,0,0.10)' }, thumb]} /> : null}
+      {items.map((t) => {
+        const on = t.key === value;
+        return (
+          <Pressable key={t.key} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={t.sub ? `${t.label}: ${t.sub}` : t.label} onPress={() => onChange(t.key)} style={{ flex: 1, height: h, alignItems: 'center', justifyContent: 'center' }}>
+            <T s={t.sub ? 11.5 : 14} w={700} c={on ? (t.sub ? colors.green : colors.ink) : colors.ink2}>{t.label}</T>
+            {t.sub ? <T s={13.5} w={on ? 800 : 600} c={on ? colors.ink : colors.ink2} lines={1}>{t.sub}</T> : null}
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
