@@ -20,6 +20,9 @@ export const colors = {
   dangerBg: '#fbe9e4',
   dangerInk: '#8a2f17',
   map: '#e7ebe4',
+  // GOMZO brand colours: coral for loved and celebrated moments, deep green for brand marks.
+  brand: '#DD643F',
+  brandDeep: '#263F33',
 };
 
 export const font = {

@@ -6,7 +6,8 @@ import { authed, signIn, useAuth } from '@/auth';
 import { Icon } from '@/icon';
 import { colors, solid } from '@/theme';
 import { nights, range, useSearch } from '@/trip';
-import { Btn, Field, Glass, Loading, Page, Pill, Steps, T, Tag, Tap, TopBar, useEdges } from '@/ui';
+import { Field, Glass, Loading, Page, Pill, Steps, T, Tag, Tap, TopBar, useEdges } from '@/ui';
+import { haptic, HoldButton, RollingPrice, SubmitButton } from '@/anim';
 
 const PHONE = /^\+?[\d\s-]{10,18}$/;
 
@@ -50,10 +51,10 @@ export default function Request() {
   const host = home.host?.name?.split(' ')[0] || 'Your host';
   const nightTotal = q ? q.nights.reduce((t, x) => t + x.amount, 0) : 0;
   const ok = name.trim().length >= 2 && PHONE.test(phone.trim());
-  const row = (a: string, b: string, strong?: boolean) => (
-    <View key={a} style={[{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 9 }, strong && { borderTopWidth: 1, borderTopColor: colors.line2, marginTop: 4, paddingTop: 12 }]}>
+  const row = (a: string, b: string | number, strong?: boolean) => (
+    <View key={a} style={[{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 9 }, strong && { borderTopWidth: 1, borderTopColor: colors.line2, marginTop: 4, paddingTop: 12 }]}>
       <T s={15} w={strong ? 800 : 400}>{a}</T>
-      <T s={15} w={strong ? 800 : 400}>{b}</T>
+      {typeof b === 'number' ? <RollingPrice value={b} s={15} w={strong ? 800 : 400} /> : <T s={15} w={strong ? 800 : 400}>{b}</T>}
     </View>
   );
   const edit = () => router.push({ pathname: '/dates', params: { home: home.id } });
@@ -94,10 +95,12 @@ export default function Request() {
         throw new Error('The price changed. Check the new total and try again.');
       }
       if (!r.ok || !d.id) throw new Error(d.error || 'Could not send the booking. Please try again.');
+      haptic.success();
       if (d.pay?.gateway) router.replace({ pathname: '/book', params: { path: '/my-bookings', title: 'Payment' } });
       else if (d.pay) router.replace({ pathname: '/pay', params: { id: d.id } });
       else router.replace({ pathname: '/sent', params: { id: d.id } });
     } catch (x) {
+      haptic.error();
       setError((x as Error).message);
     } finally {
       setBusy(false);
@@ -114,7 +117,7 @@ export default function Request() {
           <View style={{ marginTop: 6 }}>
             <Tag label="incl. 5% GST" />
           </View>
-          <T s={52} lh={60} w={700} ls={-2} style={{ marginTop: 4 }}>{q ? money(q.total) : '—'}</T>
+          <View style={{ marginTop: 4 }}>{q ? <RollingPrice value={q.total} s={52} w={700} /> : <T s={52} lh={60} w={700}>—</T>}</View>
           <View style={{ marginTop: 8 }}>
             <Pill label={`${home.name} · ${range(s.checkIn, s.checkOut)}`} />
           </View>
@@ -133,10 +136,10 @@ export default function Request() {
         </View>
         {q ? (
           <View style={[solid, { marginTop: 12, paddingVertical: 8, paddingHorizontal: 18, borderRadius: 26 }]}>
-            {row(`${n} ${n === 1 ? 'night' : 'nights'}`, money(q.offer ? q.offer.original : nightTotal))}
+            {row(`${n} ${n === 1 ? 'night' : 'nights'}`, q.offer ? q.offer.original : nightTotal)}
             {q.offer ? row(`First stay −${q.offer.percent}%`, '−' + money(q.offer.discount)) : null}
-            {row('Taxes · GST 5%', money(q.gst))}
-            {row('Total', money(q.total), true)}
+            {row('Taxes · GST 5%', q.gst)}
+            {row('Total', q.total, true)}
           </View>
         ) : null}
         {token && !q?.idRequired ? (
@@ -162,13 +165,19 @@ export default function Request() {
         </View>
         {error ? <T s={14} c={colors.dangerInk} style={{ marginTop: 12 }}>{error}</T> : null}
       </Page>
-      <Btn
-        label={!token ? 'Sign in to continue' : payNow ? `Continue to pay ${q ? money(q.total) : ''}` : 'Send request'}
-        h={58}
-        busy={busy}
-        style={{ position: 'absolute', left: 16, right: 16, bottom: e.bottom, opacity: !token || ok || q?.idRequired ? 1 : 0.55 }}
-        onPress={go}
-      />
+      {/* Hold to confirm only for the final send; sign-in and ID homes are a plain tap. */}
+      {token && ok && !q?.idRequired && !busy ? (
+        <HoldButton label={payNow ? `Hold to book · ${q ? money(q.total) : ''}` : 'Hold to send request'} h={62} style={{ position: 'absolute', left: 16, right: 16, bottom: e.bottom }} onConfirm={go} />
+      ) : (
+        <SubmitButton
+          label={!token ? 'Sign in to continue' : payNow ? `Continue to pay ${q ? money(q.total) : ''}` : 'Send request'}
+          h={58}
+          state={busy ? 'busy' : 'idle'}
+          dim={!(!token || ok || q?.idRequired)}
+          style={{ position: 'absolute', left: 16, right: 16, bottom: e.bottom }}
+          onPress={go}
+        />
+      )}
     </KeyboardAvoidingView>
   );
 }

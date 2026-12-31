@@ -10,13 +10,14 @@ import { Icon } from '@/icon';
 import { MiniCard, PressScale, SlideChips } from '@/motion';
 import { colors, glass } from '@/theme';
 import { nights, range, useSearch } from '@/trip';
-import { Bell, Empty, IconBtn, Loading, Screen, T, Tag, useEdges } from '@/ui';
+import { Bell, Empty, IconBtn, Screen, T, Tag, useEdges } from '@/ui';
+import { M, photoMorph, photoTag, Skel, SkelMini } from '@/anim';
 
 function Row({ title, homes, n, i, onAll }: { title: string; homes: Home[]; n: number; i: number; onAll: () => void }) {
   const still = useReducedMotion();
   if (!homes.length) return null;
   return (
-    <Animated.View entering={still ? undefined : FadeInDown.delay(120 + i * 110).springify().damping(18)} style={{ marginTop: 24 }}>
+    <Animated.View entering={still ? undefined : FadeInDown.delay(120 + i * 80).springify().damping(18)} style={{ marginTop: 24 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginHorizontal: 16, marginBottom: 8 }}>
         <T s={19} w={800} ls={-0.3} style={{ flex: 1 }} lines={1}>{title}</T>
         <Pressable accessibilityRole="button" accessibilityLabel={`See all: ${title}`} onPress={onAll} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
@@ -26,8 +27,8 @@ function Row({ title, homes, n, i, onAll }: { title: string; homes: Home[]; n: n
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 16, paddingHorizontal: 16 }} decelerationRate="fast" snapToInterval={184}>
         {homes.map((h, k) => (
-          <Animated.View key={h.id} entering={still ? undefined : FadeInRight.delay(180 + i * 110 + k * 60).springify().damping(18)}>
-            <MiniCard h={h} n={n} />
+          <Animated.View key={h.id} entering={still ? undefined : FadeInRight.delay(160 + i * 80 + k * M.stagger).springify().damping(18)}>
+            <MiniCard h={h} n={n} from={`row${i}`} />
           </Animated.View>
         ))}
       </ScrollView>
@@ -39,8 +40,10 @@ function Featured({ h, n }: { h: Home; n: number }) {
   const still = useReducedMotion();
   return (
     <Animated.View entering={still ? undefined : FadeInDown.delay(100).springify().damping(18)} style={{ marginTop: 24, marginHorizontal: 16 }}>
-      <PressScale label={`Top pick: ${h.name}`} onPress={() => router.push(`/home/${h.id}`)} scale={0.98} style={{ aspectRatio: 4 / 3, borderRadius: 18, overflow: 'hidden', backgroundColor: colors.fill }}>
-        <Image alt={h.name} source={img(h.image, 1000)} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="cover" transition={250} />
+      <PressScale label={`Top pick: ${h.name}`} onPress={() => router.push({ pathname: '/home/[id]', params: { id: h.id, from: 'top' } })} scale={0.98} style={{ aspectRatio: 4 / 3, borderRadius: 18, overflow: 'hidden', backgroundColor: colors.fill }}>
+        <Animated.View sharedTransitionTag={photoTag('top', h.id)} sharedTransitionStyle={photoMorph} style={{ position: 'absolute', width: '100%', height: '100%', borderRadius: 18, overflow: 'hidden' }}>
+          <Image alt={h.name} source={img(h.image, 1000)} style={{ width: '100%', height: '100%' }} contentFit="cover" transition={250} />
+        </Animated.View>
         <LinearGradient colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.7)']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '62%' }} />
         <View style={{ position: 'absolute', top: 14, left: 14 }}>
           <Tag label="Top pick" kind="white" />
@@ -124,7 +127,17 @@ export default function Explore() {
           <SlideChips tabs={tabs} value={tab} onChange={setTab} />
         </Animated.View>
 
-        {!homes && !error ? <Loading /> : null}
+        {!homes && !error ? (
+          <View accessibilityLabel="Loading homes">
+            <Skel style={{ marginTop: 24, marginHorizontal: 16, aspectRatio: 4 / 3, borderRadius: 18 }} />
+            <Skel style={{ marginTop: 24, marginHorizontal: 16, width: 110, height: 20, borderRadius: 10 }} />
+            <View style={{ flexDirection: 'row', gap: 16, paddingHorizontal: 16, marginTop: 12 }}>
+              <SkelMini />
+              <SkelMini />
+              <SkelMini />
+            </View>
+          </View>
+        ) : null}
         {error ? (
           <View style={{ paddingHorizontal: 16 }}>
             <Empty title="No connection" text={error} action="Try again" onPress={refresh} />

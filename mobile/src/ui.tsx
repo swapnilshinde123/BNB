@@ -14,6 +14,7 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { bg, wordmark } from '@/assets';
 import { Icon, type IconName } from '@/icon';
@@ -97,11 +98,23 @@ export const Solid = ({ children, style }: { children?: ReactNode; style?: Style
   <View style={[solid, style]}>{children}</View>
 );
 
+const APressable = Animated.createAnimatedComponent(Pressable);
+// Every tap target dips to 97% while pressed and springs back, the same way across the app.
 export function Tap({ children, onPress, style, label }: { children: ReactNode; onPress?: () => void; style?: StyleProp<ViewStyle>; label?: string }) {
+  const still = useReducedMotion();
+  const k = useSharedValue(1);
+  const a = useAnimatedStyle(() => ({ transform: [{ scale: k.value }], opacity: 0.88 + 0.12 * Math.min(1, (k.value - 0.97) / 0.03) }));
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [style as ViewStyle, pressed && { opacity: 0.88, transform: [{ scale: 0.97 }] }]}>
+    <APressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      onPressIn={() => onPress && !still && k.set(withSpring(0.97, { damping: 20, stiffness: 420 }))}
+      onPressOut={() => k.set(withSpring(1, { damping: 15, stiffness: 260 }))}
+      style={[style, a]}
+    >
       {children}
-    </Pressable>
+    </APressable>
   );
 }
 

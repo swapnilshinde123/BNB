@@ -11,7 +11,8 @@ import { PressScale, RangeCalendar, Segment, Stepper } from '@/motion';
 import { addRecent, recentSearches } from '@/saved';
 import { colors, font, solid } from '@/theme';
 import { range, setSearch, useSearch, ymd } from '@/trip';
-import { Btn, IconBtn, Screen, T, useEdges } from '@/ui';
+import { Btn, IconBtn, T, useEdges } from '@/ui';
+import { haptic, Sheet, useSheetClose } from '@/anim';
 
 type Step = 'where' | 'when' | 'who';
 const STEPS: Step[] = ['where', 'when', 'who'];
@@ -53,7 +54,16 @@ function Chip({ label, on, onPress, icon }: { label: string; on: boolean; onPres
 // in cards;, one step shows at a time and
 // slides in from the side you move to, and the button at the bottom always says how many homes fit.
 export default function Search() {
+  return (
+    <Sheet>
+      <SearchBody />
+    </Sheet>
+  );
+}
+
+function SearchBody() {
   const e = useEdges();
+  const close = useSheetClose();
   const still = useReducedMotion();
   const { width } = useWindowDimensions();
   const s = useSearch();
@@ -88,6 +98,7 @@ export default function Search() {
     setStepRaw(k);
   };
   const pick = (name: string) => {
+    haptic.tick();
     setArea(name);
     setQ('');
     setTimeout(() => setStep('when'), still ? 0 : 220);
@@ -114,14 +125,14 @@ export default function Search() {
   const summary = [area || 'Anywhere in Pune', a && b ? range(a, b) : 'Any week', `${guests} ${guests === 1 ? 'guest' : 'guests'}`].join(' · ');
 
   return (
-    <Screen>
-      <KeyboardAvoidingView style={{ flex: 1, paddingTop: e.top - 6 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <>
+      <KeyboardAvoidingView style={{ flex: 1, paddingTop: 4 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <Animated.View entering={still ? undefined : FadeIn.duration(200)} style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 8, marginBottom: 16 }}>
           <T s={24} w={800} ls={-0.5} style={{ flex: 1 }}>Search</T>
           <Pressable accessibilityRole="button" accessibilityLabel="Clear all" onPress={clear} hitSlop={8} style={({ pressed }) => ({ paddingHorizontal: 8, opacity: pressed ? 0.6 : 1 })}>
             <T s={15} w={700} c={colors.green}>Clear</T>
           </Pressable>
-          <IconBtn icon="close" label="Close search" size={44} r={22} iconSize={18} onPress={() => router.back()} />
+          <IconBtn icon="close" label="Close search" size={44} r={22} iconSize={18} onPress={close} />
         </Animated.View>
 
         <Animated.View entering={still ? undefined : FadeInDown.delay(40).springify().damping(18)} style={{ paddingHorizontal: 16, marginBottom: 24 }}>
@@ -210,6 +221,7 @@ export default function Search() {
                       label={d.label}
                       on={a === d.a && b === d.b}
                       onPress={() => {
+                        haptic.tick();
                         setA(d.a);
                         setB(d.b);
                       }}
@@ -244,6 +256,7 @@ export default function Search() {
                       label={g.label}
                       on={adults === g.adults && kids === g.kids}
                       onPress={() => {
+                        haptic.tick();
                         setAdults(g.adults);
                         setKids(g.kids);
                       }}
@@ -283,6 +296,6 @@ export default function Search() {
           </View>
         </Animated.View>
       </KeyboardAvoidingView>
-    </Screen>
+    </>
   );
 }

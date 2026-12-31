@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { FadeIn, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 import { img, money, type Home } from '@/api';
 import { favourite } from '@/filter';
 import { Icon } from '@/icon';
@@ -10,6 +10,7 @@ import { useSaved } from '@/saved';
 import { colors, glass } from '@/theme';
 import { monthName, parse, ymd } from '@/trip';
 import { T, Tag } from '@/ui';
+import { haptic, LiquidHeart, M, photoMorph, photoTag } from '@/anim';
 
 /** A pressable that dips slightly while held, like the cards in the design video. */
 export function PressScale({ children, onPress, style, label, scale = 0.97 }: { children: ReactNode; onPress?: () => void; style?: StyleProp<ViewStyle>; label?: string; scale?: number }) {
@@ -26,32 +27,29 @@ export function PressScale({ children, onPress, style, label, scale = 0.97 }: { 
 function Heart({ id, size = 36 }: { id: string; size?: number }) {
   const { isSaved, toggle } = useSaved();
   const on = isSaved(id);
-  const pop = useSharedValue(1);
-  const a = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }] }));
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={on ? 'Remove from saved' : 'Save'}
+      accessibilityState={{ selected: on }}
       onPress={() => {
-        pop.set(withSpring(1.25, { damping: 6, stiffness: 400 }, () => pop.set(withSpring(1))));
+        haptic.tap();
         toggle(id);
       }}
       hitSlop={8}
       style={{ position: 'absolute', top: 10, right: 10, width: size, height: size, borderRadius: size / 2, backgroundColor: 'rgba(255,255,255,0.85)', alignItems: 'center', justifyContent: 'center' }}
     >
-      <Animated.View style={a}>
-        <Icon name="heart" size={size * 0.52} color={on ? '#d8452f' : colors.ink} fill={on ? '#d8452f' : 'none'} />
-      </Animated.View>
+      <LiquidHeart on={on} size={size * 0.52} />
     </Pressable>
   );
 }
 
 /** Small card for the horizontal rows on Explore. */
-export function MiniCard({ h, n }: { h: Home; n: number }) {
+export function MiniCard({ h, n, from = 'row' }: { h: Home; n: number; from?: string }) {
   const tag = favourite(h);
   return (
-    <PressScale label={h.name} onPress={() => router.push(`/home/${h.id}`)} style={{ width: 168 }}>
-      <View style={{ height: 126, borderRadius: 18, overflow: 'hidden', backgroundColor: colors.fill }}>
+    <PressScale label={h.name} onPress={() => router.push({ pathname: '/home/[id]', params: { id: h.id, from } })} style={{ width: 168 }}>
+      <Animated.View sharedTransitionTag={photoTag(from, h.id)} sharedTransitionStyle={photoMorph} style={{ height: 126, borderRadius: 18, overflow: 'hidden', backgroundColor: colors.fill }}>
         <Image alt={h.name} source={img(h.image, 500)} style={{ width: '100%', height: '100%' }} contentFit="cover" transition={200} />
         {tag ? (
           <View style={{ position: 'absolute', top: 10, left: 10 }}>
@@ -59,7 +57,7 @@ export function MiniCard({ h, n }: { h: Home; n: number }) {
           </View>
         ) : null}
         <Heart id={h.id} size={32} />
-      </View>
+      </Animated.View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 6, marginTop: 8, marginHorizontal: 2 }}>
         <T s={14} w={700} lines={1} style={{ flex: 1 }}>{h.name}</T>
         {Number(h.rating) > 0 ? <T s={13} w={600}>★ {h.rating}</T> : null}
@@ -78,10 +76,10 @@ export function ListingCard({ h, n, width }: { h: Home; n: number; width: number
   const tag = favourite(h);
   return (
     <View style={{ marginBottom: 24 }}>
-      <View style={{ height: width * 0.75, borderRadius: 18, overflow: 'hidden', backgroundColor: colors.fill }}>
+      <Animated.View sharedTransitionTag={photoTag('list', h.id)} sharedTransitionStyle={photoMorph} style={{ height: width * 0.75, borderRadius: 18, overflow: 'hidden', backgroundColor: colors.fill }}>
         <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / width))}>
           {photos.map((p, i) => (
-            <Pressable key={i} accessibilityLabel={`${h.name}, photo ${i + 1} of ${photos.length}`} onPress={() => router.push(`/home/${h.id}`)}>
+            <Pressable key={i} accessibilityLabel={`${h.name}, photo ${i + 1} of ${photos.length}`} onPress={() => router.push({ pathname: '/home/[id]', params: { id: h.id, from: 'list' } })}>
               <Image alt="" source={img(p, 1000)} style={{ width, height: width * 0.75 }} contentFit="cover" transition={200} />
             </Pressable>
           ))}
@@ -105,8 +103,8 @@ export function ListingCard({ h, n, width }: { h: Home; n: number; width: number
             ))}
           </View>
         ) : null}
-      </View>
-      <Pressable accessibilityRole="button" accessibilityLabel={`Open ${h.name}`} onPress={() => router.push(`/home/${h.id}`)} style={{ marginTop: 10, marginHorizontal: 2 }}>
+      </Animated.View>
+      <Pressable accessibilityRole="button" accessibilityLabel={`Open ${h.name}`} onPress={() => router.push({ pathname: '/home/[id]', params: { id: h.id, from: 'list' } })} style={{ marginTop: 10, marginHorizontal: 2 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
           <T s={16} w={700} lines={1} style={{ flex: 1 }}>{h.name}</T>
           <T s={14} w={600}>{Number(h.rating) > 0 ? `★ ${h.rating}` : '★ New'}</T>
@@ -129,7 +127,10 @@ export function Stepper({ value, min = 0, max = 16, onChange, label }: { value: 
         accessibilityRole="button"
         accessibilityLabel={(d < 0 ? 'Fewer ' : 'More ') + label}
         disabled={off}
-        onPress={() => onChange(value + d)}
+        onPress={() => {
+          haptic.tick();
+          onChange(value + d);
+        }}
         style={{ width: 36, height: 36, borderRadius: 18, borderWidth: 1, borderColor: off ? colors.line2 : 'rgba(29,33,31,0.35)', alignItems: 'center', justifyContent: 'center', opacity: off ? 0.45 : 1 }}
       >
         <T s={18} c={off ? colors.ink3 : colors.ink}>{d < 0 ? '−' : '+'}</T>
@@ -153,6 +154,7 @@ export function RangeCalendar({ a, b, onChange, months = 6, taken }: { a: string
     return Array.from({ length: months }, (_, i) => new Date(n.getFullYear(), n.getMonth() + i, 1));
   }, [months]);
   const tap = (d: string) => {
+    haptic.tick();
     if (!a || b || d <= a) return onChange(d, null);
     for (let x = parse(a); ymd(x) < d; x.setDate(x.getDate() + 1)) if (taken?.has(ymd(x))) return onChange(d, null);
     onChange(a, d);
@@ -189,13 +191,9 @@ export function RangeCalendar({ a, b, onChange, months = 6, taken }: { a: string
                       height: 42,
                       alignItems: 'center',
                       justifyContent: 'center',
-                      backgroundColor: band ? 'rgba(36,76,61,0.12)' : 'transparent',
-                      borderTopLeftRadius: d === a ? 21 : 0,
-                      borderBottomLeftRadius: d === a ? 21 : 0,
-                      borderTopRightRadius: d === b ? 21 : 0,
-                      borderBottomRightRadius: d === b ? 21 : 0,
                     }}
                   >
+                    {band ? <Fill key={`${a}-${b}`} d={d} a={a!} b={b!} /> : null}
                     {end ? (
                       <Pop>
                         <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.green, alignItems: 'center', justifyContent: 'center' }}>
@@ -213,6 +211,30 @@ export function RangeCalendar({ a, b, onChange, months = 6, taken }: { a: string
         );
       })}
     </View>
+  );
+}
+
+/** The tinted band behind a chosen date range; it sweeps in from check-in towards checkout. */
+export function Fill({ d, a, b }: { d: string; a: string; b: string }) {
+  const still = useReducedMotion();
+  const i = Math.round((parse(d).getTime() - parse(a).getTime()) / 864e5);
+  return (
+    <Animated.View
+      entering={still ? undefined : FadeIn.delay(Math.min(i, 20) * 18).duration(M.micro)}
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        top: 0,
+        bottom: 0,
+        left: 0,
+        right: 0,
+        backgroundColor: 'rgba(36,76,61,0.12)',
+        borderTopLeftRadius: d === a ? 21 : 0,
+        borderBottomLeftRadius: d === a ? 21 : 0,
+        borderTopRightRadius: d === b ? 21 : 0,
+        borderBottomRightRadius: d === b ? 21 : 0,
+      }}
+    />
   );
 }
 
@@ -236,8 +258,8 @@ export function SlideChips<K extends string>({ tabs, value, onChange }: { tabs: 
   const cur = box[value];
   useEffect(() => {
     if (!cur) return;
-    x.set(still ? cur.x : withSpring(cur.x, { damping: 20, stiffness: 220 }));
-    w.set(still ? cur.w : withSpring(cur.w, { damping: 20, stiffness: 220 }));
+    x.set(still ? cur.x : withSpring(cur.x, { damping: 22, stiffness: 260 }));
+    w.set(still ? cur.w : withSpring(cur.w, { damping: 22, stiffness: 260 }));
   }, [cur, x, w, still]);
   const pill = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }], width: w.value }));
   return (
@@ -252,7 +274,10 @@ export function SlideChips<K extends string>({ tabs, value, onChange }: { tabs: 
               accessibilityRole="tab"
               accessibilityState={{ selected: on }}
               accessibilityLabel={t.label}
-              onPress={() => onChange(t.key)}
+              onPress={() => {
+                if (!on) haptic.tick();
+                onChange(t.key);
+              }}
               onLayout={(e) => {
                 const { x: lx, width } = e.nativeEvent.layout;
                 setBox((m) => (m[t.key]?.x === lx && m[t.key]?.w === width ? m : { ...m, [t.key]: { x: lx, w: width } }));
@@ -285,7 +310,10 @@ export function Segment<K extends string>({ items, value, onChange, h = 44 }: { 
       {items.map((t) => {
         const on = t.key === value;
         return (
-          <Pressable key={t.key} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={t.sub ? `${t.label}: ${t.sub}` : t.label} onPress={() => onChange(t.key)} style={{ flex: 1, height: h, alignItems: 'center', justifyContent: 'center' }}>
+          <Pressable key={t.key} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={t.sub ? `${t.label}: ${t.sub}` : t.label} onPress={() => {
+            if (!on) haptic.tick();
+            onChange(t.key);
+          }} style={{ flex: 1, height: h, alignItems: 'center', justifyContent: 'center' }}>
             <T s={t.sub ? 11.5 : 14} w={700} c={on ? (t.sub ? colors.green : colors.ink) : colors.ink2}>{t.label}</T>
             {t.sub ? <T s={13.5} w={on ? 800 : 600} c={on ? colors.ink : colors.ink2} lines={1}>{t.sub}</T> : null}
           </Pressable>

@@ -35,6 +35,9 @@ export default function RootLayout() {
           screenOptions={{
             headerShown: false,
             contentStyle: { backgroundColor: "#e4ecf1" },
+            // Pages slide in from the right with a soft fade; going back reverses it.
+            animation: "ios_from_right",
+            animationDuration: 380,
           }}
         >
           <Stack.Screen name="index" options={{ animation: "none" }} />
@@ -44,7 +47,7 @@ export default function RootLayout() {
             name="filters"
             options={{
               presentation: "transparentModal",
-              animation: "slide_from_bottom",
+              animation: "none",
               contentStyle: { backgroundColor: "transparent" },
             }}
           />
@@ -53,10 +56,11 @@ export default function RootLayout() {
             name="search"
             options={{
               presentation: "transparentModal",
-              animation: "fade",
+              animation: "none",
               contentStyle: { backgroundColor: "transparent" },
             }}
           />
+          <Stack.Screen name="dates" options={{ presentation: "transparentModal", animation: "none", contentStyle: { backgroundColor: "transparent" } }} />
           <Stack.Screen
             name="results"
             options={{ animation: "fade_from_bottom" }}

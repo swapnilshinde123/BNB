@@ -10,6 +10,7 @@ import { Icon } from '@/icon';
 import { QR } from '@/qr';
 import { colors, solid } from '@/theme';
 import { Btn, Field, Glass, Loading, Page, T, Tag, Tap, TopBar, useEdges } from '@/ui';
+import { haptic, SubmitButton } from '@/anim';
 
 // The website's UPI payment, natively: open a UPI app (or scan the QR from another phone), pay the exact
 // amount, paste the UTR and tap "Yes, I've paid". The host then checks the money and confirms.
@@ -80,11 +81,17 @@ export default function Pay() {
     setBusy('paid');
     setError('');
     const r = await post({ paid: true, utr: clean });
-    setBusy('');
     if (r.ok) {
-      await reload();
+      // The tick shows only after Gomzo has saved the payment reference.
+      setBusy('done');
+      haptic.success();
+      await Promise.all([reload(), new Promise((res) => setTimeout(res, 700))]);
       router.replace({ pathname: '/sent', params: { id: b.id, paid: '1' } });
-    } else if (r.status === 410 || /Time ran out|cancel/i.test(r.d.error || '')) {
+      return;
+    }
+    setBusy('');
+    haptic.error();
+    if (r.status === 410 || /Time ran out|cancel/i.test(r.d.error || '')) {
       await reload();
     } else setError(r.d.error || 'Could not reach Gomzo. Check your internet and try again.');
   };
@@ -161,7 +168,7 @@ export default function Pay() {
         {error ? <T s={14} c={colors.dangerInk} style={{ marginTop: 10 }}>{error}</T> : null}
         <T s={14} w={700} c={colors.ink2} u align="center" style={{ marginTop: 18 }} onPress={busy ? undefined : giveUp}>{busy === 'cancel' ? 'Cancelling…' : 'Cancel and free the dates'}</T>
       </Page>
-      <Btn label="Yes, I’ve paid" icon="check" h={58} busy={busy === 'paid'} style={{ position: 'absolute', left: 16, right: 16, bottom: e.bottom, opacity: utrOk ? 1 : 0.55 }} onPress={paid} />
+      <SubmitButton label="Yes, I’ve paid" icon="check" h={58} state={busy === 'paid' ? 'busy' : busy === 'done' ? 'done' : 'idle'} dim={!utrOk} style={{ position: 'absolute', left: 16, right: 16, bottom: e.bottom }} onPress={paid} />
     </KeyboardAvoidingView>
   );
 }
