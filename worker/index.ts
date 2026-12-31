@@ -17,6 +17,7 @@ import {origin,isPrivateSurface,publicPages,junkPathRedirect,areaPages} from '..
 
 import {pingIndexNow} from '../lib/indexnow';
 import {edgeCacheKey,cacheableResponse,EDGE_CACHE_SECONDS} from '../lib/edge-cache';
+import {publicApiRule,cachedPublicApi,withEtag,changesPublicData,bumpDataVersion,dataVersion} from '../lib/api-cache';
 import {rejectCrossSiteWrite,protectResponse,overLimit,tooManyRequests,workersDevRedirect} from '../lib/security';
 
 const worker = {
@@ -59,7 +60,9 @@ const worker = {
     const response = overLimit(request,env as any).then(limited=>limited?tooManyRequests(url.protocol==='https:'):runWithConnectorBinding(binding, () => timing?timingStore.run(timing,()=>locationContext.run(requestPlace(request),()=>handler.fetch(request, env, ctx))):handler.fetch(request, env, ctx)));
     ctx.waitUntil(Promise.resolve(response).then(() => Promise.allSettled([drainEmails(),drainPlatformEmails(),purgeGuestIds()])).catch(() => console.error('Booking email delivery unavailable')));
     return Promise.resolve(response).then(result=>{
-      const privateData=url.pathname.startsWith('/api/')||isPrivateSurface(url.hostname,url.pathname,url.search)||/(?:^|;\\s*)(?:gomzo_session|aangan_google_session)=/.test(request.headers.get('cookie')||'');
+      const privateData=url.pathname.startsWith('/api/')||isPrivateSurface(url.hostname,url.pathname,url.search)||/(?:^|;\s*)(?:gomzo_session|aangan_google_session)=/.test(request.headers.get('cookie')||'');
+      // A change to homes, prices or calendars retires every cached public copy.
+      if(changesPublicData(request,url,result.status))ctx.waitUntil(bumpDataVersion(env.CACHE_KV));
       result=protectResponse(result,privateData,url.protocol==='https:');
       if(timing){const value=`db;desc="${timing.n} queries";dur=${timing.ms}, app;dur=${Date.now()-started}`;try{result.headers.set('Server-Timing',value)}catch{result=new Response(result.body,result);result.headers.set('Server-Timing',value)}}
       if(!isPrivateSurface(url.hostname,url.pathname,url.search)&&result.status!==404)return result;
@@ -67,7 +70,8 @@ const worker = {
       return new Response(result.body,{status:result.status,statusText:result.statusText,headers});
     });
     };
-    const key=edgeCacheKey(request,url);
+    const apiRule=publicApiRule(request,url);
+    if(apiRule)return cachedPublicApi(request,url,apiRule,env.CACHE_KV,ctx,run);
     const source=entrySource(request);
     const withOpen=(response:Promise<Response>)=>{
       if(source && env.DB)ctx.waitUntil(response.then(result=>{
@@ -77,15 +81,16 @@ const worker = {
       }).catch(()=>console.error('Website open counter unavailable')));
       return response;
     };
-    if(!key)return withOpen(run());
+    if(url.pathname.startsWith('/api/'))return run().then(r=>withEtag(request,r));
+    if(!edgeCacheKey(request,url))return withOpen(run());
     const cache=(caches as any).default as Cache;
-    return withOpen(cache.match(key).catch(()=>undefined).then(hit=>{
+    return withOpen(dataVersion(env.CACHE_KV).then(v=>edgeCacheKey(request,url,v)!).then(key=>cache.match(key).catch(()=>undefined).then(hit=>{
       if(hit){const h=new Headers(hit.headers);h.set('Cache-Control','no-cache');h.set('X-Edge-Cache','HIT');return new Response(hit.body,{status:200,headers:h})}
       return run().then(res=>{
         if(cacheableResponse(res)){const store=new Response(res.clone().body,{status:200,headers:new Headers(res.headers)});store.headers.set('Cache-Control','public, max-age='+EDGE_CACHE_SECONDS);ctx.waitUntil(cache.put(key,store).catch(()=>{}))}
         return res;
       });
-    }));
+    })));
   },
 };
 

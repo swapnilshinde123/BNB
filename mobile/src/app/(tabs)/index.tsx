@@ -76,7 +76,11 @@ export default function Explore() {
 
   useEffect(() => {
     getHomes()
-      .then(setHomes)
+      .then((list) => {
+        setHomes(list);
+        // Fetch the first photos ahead so the top cards paint at once.
+        Image.prefetch([img(list[0]?.image, 1000), ...list.slice(0, 6).map((h) => img(h.image, 500))].filter((u): u is string => !!u), 'memory-disk').catch(() => {});
+      })
       .catch((x: Error) => setError(x.message));
   }, []);
   const refresh = useCallback(async () => {

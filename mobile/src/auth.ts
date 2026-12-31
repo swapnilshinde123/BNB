@@ -1,4 +1,5 @@
 import * as Crypto from 'expo-crypto';
+import { request } from '@/net';
 import * as SecureStore from 'expo-secure-store';
 import * as WebBrowser from 'expo-web-browser';
 import { useSyncExternalStore } from 'react';
@@ -77,7 +78,7 @@ export async function signOut() {
 /** Signed-in request to gomzo.co. A dead token signs the guest out. */
 export async function authed(path: string, init: RequestInit = {}) {
   const t = state.token;
-  const r = await fetch(SITE + path, { ...init, headers: { Accept: 'application/json', ...(init.headers || {}), ...(t ? { Authorization: 'Bearer ' + t } : {}) } });
+  const r = await request(SITE + path, { ...init, headers: { Accept: 'application/json', ...(init.headers || {}), ...(t ? { Authorization: 'Bearer ' + t } : {}) } });
   if (r.status === 401 && t) await signOut();
   return r;
 }

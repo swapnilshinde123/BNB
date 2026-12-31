@@ -3,7 +3,7 @@ import * as Linking from "expo-linking";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { ScrollView, Share, useWindowDimensions, View } from "react-native";
-import { getHome, SITE, whatsapp, type Home } from "@/api";
+import { getHome, getTakenNights, SITE, whatsapp, type Home } from "@/api";
 import { favourite } from "@/filter";
 import { Icon, type IconName } from "@/icon";
 import { useSaved } from "@/saved";
@@ -44,6 +44,8 @@ export default function HomeDetails() {
     getHome(id)
       .then((h) => setHome(h ?? null))
       .catch(() => setHome(null));
+    // Warm the calendar now, so Dates opens with taken nights already known.
+    getTakenNights(id);
   }, [id]);
 
   if (home === undefined)

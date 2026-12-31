@@ -1,5 +1,5 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, View } from 'react-native';
 import { bookPath, getHome, money, type Home, type Quote } from '@/api';
 import { authed, signIn, useAuth } from '@/auth';
@@ -8,6 +8,7 @@ import { colors, solid } from '@/theme';
 import { nights, range, useSearch } from '@/trip';
 import { Field, Glass, Loading, Page, Pill, Steps, T, Tag, Tap, TopBar, useEdges } from '@/ui';
 import { haptic, HoldButton, RollingPrice, SubmitButton } from '@/anim';
+import { requestKey } from '@/net';
 
 const PHONE = /^\+?[\d\s-]{10,18}$/;
 
@@ -25,6 +26,8 @@ export default function Request() {
   const [typed, setName] = useState<string | null>(null);
   const [phone, setPhone] = useState('');
   const [round, setRound] = useState(0);
+  // One key per booking attempt: a resend after a dropped connection can't make a second booking.
+  const attempt = useRef(requestKey());
   const n = nights(s.checkIn, s.checkOut);
 
   useEffect(() => {
@@ -72,7 +75,7 @@ export default function Request() {
       if (!ok) throw new Error('Enter your name and a 10-digit mobile number.');
       const r = await authed('/api/bookings', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': attempt.current },
         body: JSON.stringify({
           propertyId: home.id,
           checkIn: s.checkIn,
@@ -92,6 +95,7 @@ export default function Request() {
       const d = (await r.json().catch(() => ({}))) as { id?: string; error?: string; pay?: { gateway?: unknown } };
       if (r.status === 409 && /Rates changed/i.test(d.error || '')) {
         setRound((x) => x + 1);
+        attempt.current = requestKey();
         throw new Error('The price changed. Check the new total and try again.');
       }
       if (!r.ok || !d.id) throw new Error(d.error || 'Could not send the booking. Please try again.');

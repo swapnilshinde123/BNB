@@ -74,6 +74,9 @@ export async function GET(req:Request){
  if(!admin&&bookedIds.size){const allWithArchived=await allProperties(true,true);const known=new Set(all.map(p=>p.id));for(const p of allWithArchived)if(bookedIds.has(p.id)&&!known.has(p.id))all.push(p)}
  const visible=admin?(access.role==='super_admin'?all:all.filter(p=>hostsProperty(access,p))).filter(p=>!onlyId||p.id===onlyId):all.filter(p=>p.active!==false||bookedIds.has(p.id));
  const payload=visible.map(p=>{if(admin)return {...(onlyId?p:withPhotoLinks(p)),whatsapp:contacts[p.id]||'',airbnb:links[p.id]||''};const {address,companyId,companyName,reviewStatus,reviewReason,reviewVersion,requestedActive,...publicProperty}=withPhotoLinks(p);const g=(summaries as any)[p.id],x=ext[p.id],n=(g?.count||0)+(x?.count||0),avg=n?((g?g.average*g.count:0)+(x?x.sum:0))/n:0;return {...publicProperty,...(n?{rating:avg.toFixed(2).replace(/0$/,''),reviews:n}:{}),host:hosts[companyId||'']||null,offerPercent:offers[p.id]??0,offers:homeOffers[p.id]||[],...(offerText[p.id]?{offerTitle:offerText[p.id].title,offerMessage:offerText[p.id].message}:{}),...(links[p.id]?{airbnb:links[p.id]}:{})}});
+ // Optional cursor pages: ?limit=n&cursor=<last id seen>. Without limit the full list keeps its old shape.
+ const q=new URL(req.url).searchParams,limit=Math.min(50,Math.max(1,Number(q.get('limit'))||0));
+ if(!admin&&q.has('limit')){const cursor=q.get('cursor');const from=cursor?payload.findIndex((x:any)=>x.id===cursor)+1:0;const items=payload.slice(from,from+limit);return json({items,nextCursor:from+limit<payload.length?items[items.length-1]?.id??null:null})}
  return json(payload);
 }
 

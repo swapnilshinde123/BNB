@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { memo, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { FadeIn, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 import { img, money, type Home } from '@/api';
@@ -45,7 +45,7 @@ function Heart({ id, size = 36 }: { id: string; size?: number }) {
 }
 
 /** Small card for the horizontal rows on Explore. */
-export function MiniCard({ h, n, from = 'row' }: { h: Home; n: number; from?: string }) {
+export const MiniCard = memo(function MiniCard({ h, n, from = 'row' }: { h: Home; n: number; from?: string }) {
   const tag = favourite(h);
   return (
     <PressScale label={h.name} onPress={() => router.push({ pathname: '/home/[id]', params: { id: h.id, from } })} style={{ width: 168 }}>
@@ -67,10 +67,10 @@ export function MiniCard({ h, n, from = 'row' }: { h: Home; n: number; from?: st
       </T>
     </PressScale>
   );
-}
+});
 
 /** Big listing card with a swipeable photo strip and page dots, for the results sheet. */
-export function ListingCard({ h, n, width }: { h: Home; n: number; width: number }) {
+export const ListingCard = memo(function ListingCard({ h, n, width }: { h: Home; n: number; width: number }) {
   const [page, setPage] = useState(0);
   const photos = useMemo(() => [h.image, ...(h.photos || [])].filter((p, i, a) => p && a.indexOf(p) === i).slice(0, 6), [h]);
   const tag = favourite(h);
@@ -116,7 +116,7 @@ export function ListingCard({ h, n, width }: { h: Home; n: number; width: number
       </Pressable>
     </View>
   );
-}
+});
 
 /** − count + stepper, used in Who. */
 export function Stepper({ value, min = 0, max = 16, onChange, label }: { value: number; min?: number; max?: number; onChange: (v: number) => void; label: string }) {
