@@ -29,7 +29,7 @@ jobs:
       - name: Live smoke test
         if: github.event.inputs.label == 'smoke' || contains(github.event.head_commit.message, 'smoke')
         run: |
-          cp scripts/site-smoke.mjs /tmp/pw/smoke.mjs && cd /tmp/pw && node smoke.mjs | tee /tmp/smoke.log
+          cp scripts/site-smoke.mjs /tmp/pw/smoke.mjs && cp scripts/hydration-diag.mjs /tmp/pw/diag.mjs && cd /tmp/pw && (node diag.mjs || true) && node smoke.mjs | tee /tmp/smoke.log
           cat smoke.md >> $GITHUB_STEP_SUMMARY
           mkdir -p /tmp/out && cp smoke.md smoke-*.png /tmp/out/
       - name: Measure
