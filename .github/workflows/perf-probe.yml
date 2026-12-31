@@ -26,7 +26,14 @@ jobs:
       - name: Install browser
         run: |
           mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+      - name: Live smoke test
+        if: github.event.inputs.label == 'smoke' || contains(github.event.head_commit.message, 'smoke')
+        run: |
+          cp scripts/site-smoke.mjs /tmp/pw/smoke.mjs && cd /tmp/pw && node smoke.mjs | tee /tmp/smoke.log
+          cat smoke.md >> $GITHUB_STEP_SUMMARY
+          mkdir -p /tmp/out && cp smoke.md smoke-*.png /tmp/out/
       - name: Measure
+        if: github.event.inputs.label != 'smoke' && !contains(github.event.head_commit.message, 'smoke')
         run: |
           LABEL="${{ github.event.inputs.label }}"
           [ -z "$LABEL" ] && LABEL="$(head -1 perf-label.txt | tr -cd 'a-z0-9-')"
@@ -35,6 +42,7 @@ jobs:
           cat perf/$LABEL.md >> $GITHUB_STEP_SUMMARY
           mkdir -p /tmp/out && cp perf/* /tmp/out/
       - name: Keep results
+        if: always()
         run: |
           git config user.name "gomzo-ci" && git config user.email "ci@gomzo.co"
           git fetch origin perf-results 2>/dev/null && git checkout perf-results || (git checkout --orphan perf-results && git rm -rfq . && rm -rf ./*)
