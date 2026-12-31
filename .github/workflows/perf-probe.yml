@@ -1,0 +1,41 @@
+name: Perf probe
+# Measures the live site from a GitHub runner and keeps the results on the perf-results branch.
+on:
+  workflow_dispatch:
+    inputs:
+      label:
+        description: Name for this measurement (for example before or after)
+        required: true
+        default: run
+  push:
+    branches: [main]
+    paths: [perf-label.txt]
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+      - name: Measure
+        run: |
+          LABEL="${{ github.event.inputs.label }}"
+          [ -z "$LABEL" ] && LABEL="$(head -1 perf-label.txt | tr -cd 'a-z0-9-')"
+          echo "LABEL=$LABEL" >> $GITHUB_ENV
+          cp scripts/perf-probe.mjs /tmp/pw/probe.mjs && cd /tmp/pw && node probe.mjs "$LABEL"
+          cat perf/$LABEL.md >> $GITHUB_STEP_SUMMARY
+          mkdir -p /tmp/out && cp perf/* /tmp/out/
+      - name: Keep results
+        run: |
+          git config user.name "gomzo-ci" && git config user.email "ci@gomzo.co"
+          git fetch origin perf-results 2>/dev/null && git checkout perf-results || (git checkout --orphan perf-results && git rm -rfq . && rm -rf ./*)
+          cp /tmp/out/* . && git add -A && git commit -qm "Perf results: $LABEL" && git push origin perf-results
