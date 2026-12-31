@@ -1,6 +1,6 @@
 ## Live smoke test
 
-28/31 checks passed
+31/31 checks passed
 
 | Check | Result | Note |
 |---|---|---|
@@ -24,13 +24,13 @@
 | Home photo loads | pass | 200 image/webp |
 | Signed-in request bypasses public cache | pass | private, no-store, max-age=0 |
 | Home page renders | pass | 16 images shown, 3820 chars |
-| Home page has no script errors | **FAIL** | Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full e |
+| Home page has no script errors | pass |  |
 | Home page has no server errors | pass |  |
 | Pune stays page renders | pass | 8 images shown, 5855 chars |
-| Pune stays page has no script errors | **FAIL** | Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full e |
+| Pune stays page has no script errors | pass |  |
 | Pune stays page has no server errors | pass |  |
 | Property page renders | pass | 12 images shown, 3017 chars |
-| Property page has no script errors | **FAIL** | Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full e |
+| Property page has no script errors | pass |  |
 | Property page has no server errors | pass |  |
 | Admin login page renders | pass | 2 images shown, 221 chars |
 | Admin login page has no script errors | pass |  |
