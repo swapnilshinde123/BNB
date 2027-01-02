@@ -20,20 +20,22 @@ test('sync script reads Airbnb confirmation emails and nothing else',async()=>{
 
 // Names land on the right stay; "Not available" dates only become a guest stay once they have a name.
 test('stays use Airbnb names by code and keep unnamed blocked dates off the TV',async()=>{
+ // Dates a few days ahead of today, so this test does not expire.
+ const d=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10);const D={'2026-12-04':d(5),'2026-12-06':d(7),'2026-12-08':d(9),'2026-12-09':d(10),'2026-12-10':d(11)};const fix=t=>t.replace(/2026-12-(04|06|08|09|10)/g,m=>D[m]);
  const sql=new DatabaseSync(':memory:');
  sql.exec("CREATE TABLE bookings(id TEXT,property_id TEXT,name TEXT,check_in TEXT,check_out TEXT,status TEXT,source TEXT);CREATE TABLE channel_events(id TEXT,property_id TEXT,platform TEXT,start_date TEXT,end_date TEXT,kind TEXT,reference TEXT DEFAULT '');");
  const db={prepare(q){let a=[];return {bind(...v){a=v;return this},async first(){return sql.prepare(q).get(...a)||null},async all(){return {results:sql.prepare(q).all(...a)}},async run(){return {meta:{changes:Number(sql.prepare(q).run(...a).changes)}}}}},async batch(c){for(const x of c)await x.run()}};
  globalThis.__tv=db;
  const m=await load('tv.ts','const database=()=>globalThis.__tv;const findProperty=async()=>null;const photoUrl=()=>"";const cityOf=()=>"";const COLOR_SETS=[];const LAYOUTS=[];const DEFAULT_SETTINGS={};const TZ="Asia/Kolkata";\n');
  await m.ensureTv();
- sql.exec("INSERT INTO channel_events VALUES('a','p2','airbnb','2026-12-04','2026-12-06','blocked',''),('b','p2','airbnb','2026-12-08','2026-12-10','reservation','HMF4AAHTER'),('c','p9','airbnb','2026-12-08','2026-12-09','reservation','HMOTHER123')");
- const r=await m.saveAirbnbNames('host@x.com',[{code:'HMF4AAHTER',name:'priya sharma',checkIn:'2026-12-08'},{code:'HMOTHER123',name:'Mallory'},{code:'bad',name:'X'}],async id=>id==='p2');
+ sql.exec(fix("INSERT INTO channel_events VALUES('a','p2','airbnb','2026-12-04','2026-12-06','blocked',''),('b','p2','airbnb','2026-12-08','2026-12-10','reservation','HMF4AAHTER'),('c','p9','airbnb','2026-12-08','2026-12-09','reservation','HMOTHER123')"));
+ const r=await m.saveAirbnbNames('host@x.com',[{code:'HMF4AAHTER',name:'priya sharma',checkIn:D['2026-12-08']},{code:'HMOTHER123',name:'Mallory'},{code:'bad',name:'X'}],async id=>id==='p2');
  assert.deepEqual(r,{received:3,saved:1,matched:1});
  let list=await m.upcomingStays('p2');
- assert.equal(list.find(s=>s.checkIn==='2026-12-08').guestName,'Priya');
- assert.equal(list.find(s=>s.checkIn==='2026-12-04').blocked,true);
- const today=list.filter(s=>!s.blocked||s.guestName);assert.equal(m.pickStay(today,'2026-12-04','15:00','11:00'),null);
- sql.exec("INSERT INTO tv_guest_names VALUES('p2','2026-12-04','Aarav',1)");
+ assert.equal(list.find(s=>s.checkIn===D['2026-12-08']).guestName,'Priya');
+ assert.equal(list.find(s=>s.checkIn===D['2026-12-04']).blocked,true);
+ const today=list.filter(s=>!s.blocked||s.guestName);assert.equal(m.pickStay(today,D['2026-12-04'],'15:00','11:00'),null);
+ sql.exec(fix("INSERT INTO tv_guest_names VALUES('p2','2026-12-04','Aarav',1)"));
  list=(await m.upcomingStays('p2')).filter(s=>!s.blocked||s.guestName);
- assert.equal(m.pickStay(list,'2026-12-04','15:00','11:00').guestName,'Aarav');
+ assert.equal(m.pickStay(list,D['2026-12-04'],'15:00','11:00').guestName,'Aarav');
 });

@@ -27,7 +27,10 @@ export function BookingChat({bookingId,as,onClose}:{bookingId:string;as:'guest'|
  useEffect(()=>{let live=true;const load=async()=>{try{const r=await fetch(`/api/messages?booking=${encodeURIComponent(bookingId)}${as==='host'?'&as=host':''}`);const d:any=await r.json();if(!r.ok)throw Error(d.error||"Could not open the chat.");if(live)setT(d)}catch(e){if(live)setError(e instanceof Error?e.message:'Could not open the chat.')}};load();const i=setInterval(()=>{if(document.visibilityState==='visible')load()},5000);return()=>{live=false;clearInterval(i)}},[bookingId,as]);
  useEffect(()=>{list.current?.scrollTo({top:list.current.scrollHeight})},[t?.messages.length]);
  useEffect(()=>{const k=(e:KeyboardEvent)=>{if(e.key==='Escape')onClose()};addEventListener('keydown',k);input.current?.focus();return()=>removeEventListener('keydown',k)},[onClose]);
- async function send(e?:React.FormEvent){e?.preventDefault();const body=text.trim();if(!body||busy)return;setBusy(true);setError('');try{const r=await fetch('/api/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({booking:bookingId,body,as})});const d:any=await r.json();if(!r.ok)throw Error(d.error||"Message not sent.");setText('');setT(x=>x?{...x,messages:[...x.messages,d.message]}:x)}catch(e){setError(e instanceof Error?e.message:'Message not sent.')}finally{setBusy(false)}}
+ async function send(e?:React.FormEvent){e?.preventDefault();const body=text.trim();if(!body||busy)return;setBusy(true);setError('');
+  // Optimistic: the message shows at once as "Sending…", is swapped for the saved one, or is taken back with the text restored.
+  const temp='pending-'+Date.now();setText('');setT(x=>x?{...x,messages:[...x.messages,{id:temp,side:x.side||as,sender_name:'',body,created_at:Date.now()} as Msg]}:x);
+  try{const r=await fetch('/api/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({booking:bookingId,body,as})});const d:any=await r.json();if(!r.ok)throw Error(d.error||"Message not sent.");setT(x=>x?{...x,messages:x.messages.map(m=>m.id===temp?d.message:m)}:x)}catch(e){setT(x=>x?{...x,messages:x.messages.filter(m=>m.id!==temp)}:x);setText(current=>current||body);setError(e instanceof Error?e.message:'Message not sent.')}finally{setBusy(false)}}
  const me=t?.side||as,last=[...(t?.messages||[])].reverse().find(m=>m.side===me);
  return <div className="booking-chat-backdrop" onClick={onClose}>
   <section className="booking-chat" role="dialog" aria-modal="true" aria-label="Booking chat" onClick={e=>e.stopPropagation()}>
@@ -35,7 +38,7 @@ export function BookingChat({bookingId,as,onClose}:{bookingId:string;as:'guest'|
    <div className="booking-chat-list" ref={list} aria-live="polite">
     {!t&&!error&&<p className="booking-chat-empty">Loading…</p>}
     {t&&!t.messages.length&&<p className="booking-chat-empty">{me==='host'?'No messages yet. Say hello and share check-in details.':'Ask your host anything about your stay.'}</p>}
-    {t?.messages.map(m=><div key={m.id} className={'booking-chat-msg '+(m.side===me?'mine':'theirs')}><p>{m.body}</p><small>{m.side===me?'You':m.sender_name} · {time(m.created_at)}{m===last&&t.otherReadAt>=m.created_at?' · Seen':''}</small></div>)}
+    {t?.messages.map(m=><div key={m.id} className={'booking-chat-msg '+(m.side===me?'mine':'theirs')+(m.id.startsWith('pending-')?' sending':'')}><p>{m.body}</p><small>{m.side===me?'You':m.sender_name} · {m.id.startsWith('pending-')?'Sending…':time(m.created_at)}{m===last&&t.otherReadAt>=m.created_at?' · Seen':''}</small></div>)}
    </div>
    {error&&<p className="booking-chat-error" role="alert">{error}</p>}
    <form onSubmit={send}><textarea ref={input} value={text} maxLength={2000} rows={1} placeholder="Write a message" aria-label="Message" onChange={e=>setText(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}}}/><button type="submit" disabled={busy||!text.trim()} aria-label="Send"><Send size={17}/></button></form>

@@ -11,17 +11,20 @@ import { Icon, type IconName } from '@/icon';
 import { colors, font, glass, solid } from '@/theme';
 import { IconBtn, Loading, Screen, T, Tap, useEdges } from '@/ui';
 
+// Time a message is sent, read in the send handler.
+const now = () => Date.now();
 const time = (t: number) => new Date(t).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
 const day = (t: number) => new Date(t).toDateString();
 const dayLabel = (t: number) => (day(t) === new Date().toDateString() ? 'Today' : new Date(t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }));
 
 function Bubble({ m, mine, seen }: { m: ChatMessage; mine: boolean; seen: boolean }) {
+  const sending = m.id.startsWith('pending-');
   return (
-    <View style={[{ paddingVertical: 11, paddingHorizontal: 14, borderRadius: 22, maxWidth: '82%' }, mine ? { alignSelf: 'flex-end', backgroundColor: colors.green, borderBottomRightRadius: 6 } : [solid, { alignSelf: 'flex-start', borderBottomLeftRadius: 6 }]]}>
+    <View style={[{ paddingVertical: 11, paddingHorizontal: 14, borderRadius: 22, maxWidth: '82%', opacity: sending ? 0.65 : 1 }, mine ? { alignSelf: 'flex-end', backgroundColor: colors.green, borderBottomRightRadius: 6 } : [solid, { alignSelf: 'flex-start', borderBottomLeftRadius: 6 }]]}>
       <T s={15} lh={21} c={mine ? '#fff' : colors.ink}>{m.body}</T>
       <T s={12} c={mine ? 'rgba(255,255,255,0.75)' : 'rgba(29,33,31,0.6)'} align="right" style={{ marginTop: 4 }}>
-        {time(m.created_at)}
-        {mine && seen ? ' · Seen' : ''}
+        {sending ? 'Sending…' : time(m.created_at)}
+        {mine && seen && !sending ? ' · Seen' : ''}
       </T>
     </View>
   );
@@ -69,11 +72,18 @@ export default function Chat() {
     if (!body || busy) return;
     setBusy(true);
     setError('');
+    // Optimistic: the message shows at once as "Sending…", then is swapped for the saved one,
+    // or taken back with the text restored if it fails.
+    const sentAt = now();
+    const temp = 'pending-' + sentAt;
+    setText('');
+    setT((x) => (x ? { ...x, messages: [...x.messages, { id: temp, booking_id: id, side: 'guest', sender_name: '', body, created_at: sentAt }] } : x));
     try {
       const m = await sendMessage(id, body);
-      setText('');
-      setT((x) => (x ? { ...x, messages: [...x.messages, m] } : x));
+      setT((x) => (x ? { ...x, messages: x.messages.map((y) => (y.id === temp ? m : y)) } : x));
     } catch (x) {
+      setT((t) => (t ? { ...t, messages: t.messages.filter((y) => y.id !== temp) } : t));
+      setText((current) => current || body);
       setError((x as Error).message);
     }
     setBusy(false);

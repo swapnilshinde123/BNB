@@ -32,7 +32,7 @@ function PhotoPicker({label,hint,icon,files,setFiles,limit}:{label:string;hint:s
   try{for(const f of Array.from(list)){if(out.length>=limit){setErr(`You can add up to ${limit}.`);break}if(!f.type.startsWith('image/')){setErr('Add photos (JPG or PNG). For a PDF bill, take a photo or screenshot of it.');continue}out.push(await compress(f))}}catch(e){setErr(e instanceof Error?e.message:'Could not read that photo.')}
   setFiles(out);setBusy(false)}
  return <div className="claim-picker"><div className="claim-picker-head">{icon}<div><b>{label}</b><small>{hint}</small></div></div>
-  <div className="claim-thumbs">{files.map((f,i)=><figure key={i}><img src={f} alt={label+' '+(i+1)}/><button type="button" aria-label="Remove photo" onClick={()=>setFiles(files.filter((_,j)=>j!==i))}><X size={14}/></button></figure>)}
+  <div className="claim-thumbs">{files.map((f,i)=><figure key={i}><img loading="lazy" decoding="async" src={f} alt={label+' '+(i+1)}/><button type="button" aria-label="Remove photo" onClick={()=>setFiles(files.filter((_,j)=>j!==i))}><X size={14}/></button></figure>)}
    {files.length<limit&&<label className="claim-add"><ImagePlus size={20}/><span>{busy?'Adding…':'Add'}</span><input type="file" accept="image/*" multiple disabled={busy} onChange={e=>{void add(e.target.files);e.target.value=''}}/></label>}</div>
   {err&&<p className="error" role="alert">{err}</p>}</div>
 }

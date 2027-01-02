@@ -1,10 +1,11 @@
 // Server-side address lookup (Photon, then Nominatim), limited to India and biased to the home's area.
 type Hit={lat:number;lng:number;label:string};
+import {guarded} from './circuit';
 const UA={'User-Agent':'Gomzo/1.0 (https://www.gomzo.co; customer@gomzo.co)'};
 async function photon(text:string,bias?:{lat:number;lng:number}):Promise<Hit[]>{try{const u=new URL('https://photon.komoot.io/api/');u.searchParams.set('q',text);u.searchParams.set('limit','5');u.searchParams.set('bbox','68,6,98,37');u.searchParams.set('lang','en');if(bias){u.searchParams.set('lat',String(bias.lat));u.searchParams.set('lon',String(bias.lng))}
- const r=await fetch(u,{headers:UA,signal:AbortSignal.timeout(6000)});if(!r.ok)return [];const d:any=await r.json();return (d.features||[]).map((f:any)=>({lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0],label:[f.properties.name,f.properties.street,f.properties.district||f.properties.locality,f.properties.city].filter(Boolean).join(', ')}))}catch{return []}}
+ const r=await guarded('photon',()=>fetch(u,{headers:UA,signal:AbortSignal.timeout(6000)}),null,{failed:x=>!x||x.status>=500||x.status===429});if(!r||!r.ok)return [];const d:any=await r.json();return (d.features||[]).map((f:any)=>({lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0],label:[f.properties.name,f.properties.street,f.properties.district||f.properties.locality,f.properties.city].filter(Boolean).join(', ')}))}catch{return []}}
 async function nominatim(text:string):Promise<Hit[]>{try{const u=new URL('https://nominatim.openstreetmap.org/search');u.searchParams.set('q',text);u.searchParams.set('format','jsonv2');u.searchParams.set('countrycodes','in');u.searchParams.set('limit','5');
- const r=await fetch(u,{headers:UA,signal:AbortSignal.timeout(6000)});if(!r.ok)return [];const d:any=await r.json();return d.map((x:any)=>({lat:Number(x.lat),lng:Number(x.lon),label:String(x.display_name||'')}))}catch{return []}}
+ const r=await guarded('nominatim',()=>fetch(u,{headers:UA,signal:AbortSignal.timeout(6000)}),null,{failed:x=>!x||x.status>=500||x.status===429});if(!r||!r.ok)return [];const d:any=await r.json();return d.map((x:any)=>({lat:Number(x.lat),lng:Number(x.lon),label:String(x.display_name||'')}))}catch{return []}}
 /** Searchable pieces of a typed Indian address: the whole thing, landmarks after "near/beside/opposite…", and
  * building or society names without flat numbers. "1307 VJ Indilife Wakad beside Hotel Tip top" → "Hotel Tip top", "VJ Indilife Wakad". */
 export function addressQueries(address:string):string[]{

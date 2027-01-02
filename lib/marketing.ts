@@ -1,3 +1,4 @@
+import {escapeHtml} from './email/templates';
 import {database} from './server';
 import {platformJob} from './email/platform';
 import {ensureUserRegistry} from './user-registry';
@@ -7,7 +8,7 @@ import {ensureTenancy} from './tenancy';
 const CAMPAIGN='first20';
 let ready=false;
 export async function ensureMarketing(){if(ready)return;await database().prepare('CREATE TABLE IF NOT EXISTS marketing_contacts(email TEXT PRIMARY KEY,token TEXT NOT NULL UNIQUE,opted_out_at INTEGER,created_at INTEGER NOT NULL)').run();ready=true}
-const esc=(s:string)=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const esc=(s:string)=>escapeHtml(s);
 export function offerMessage(name:string,unsubscribe:string){
  const site='https://www.gomzo.co/',hi=name?`Hi ${name.split(' ')[0]},`:'Hi there,';
  const subject='20% OFF your first booking with GOMZO';

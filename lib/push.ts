@@ -4,7 +4,7 @@ const enc=new TextEncoder();
 export const b64u=(b:ArrayBuffer|Uint8Array)=>{const u=b instanceof Uint8Array?b:new Uint8Array(b);let s='';for(const x of u)s+=String.fromCharCode(x);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 export const unb64u=(s:string)=>{const t=atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4));return Uint8Array.from(t,c=>c.charCodeAt(0))};
 const cat=(...a:Uint8Array[])=>{const o=new Uint8Array(a.reduce((n,x)=>n+x.length,0));let i=0;for(const x of a){o.set(x,i);i+=x.length}return o};
-async function hkdf(salt:Uint8Array,ikm:Uint8Array,info:Uint8Array,len:number){const k=await crypto.subtle.importKey('raw',ikm,'HKDF',false,['deriveBits']);return new Uint8Array(await crypto.subtle.deriveBits({name:'HKDF',hash:'SHA-256',salt,info},k,len*8))}
+async function hkdf(salt:Uint8Array,ikm:Uint8Array,info:Uint8Array,len:number){const k=await crypto.subtle.importKey('raw',ikm as BufferSource,'HKDF',false,['deriveBits']);return new Uint8Array(await crypto.subtle.deriveBits({name:'HKDF',hash:'SHA-256',salt:salt as BufferSource,info:info as BufferSource},k,len*8))}
 /** aes128gcm body for one push message (RFC 8291). */
 export async function encryptPayload(payload:string,p256dh:string,auth:string,keys?:{pair:CryptoKeyPair;salt:Uint8Array}){
  const ua=unb64u(p256dh),secret=unb64u(auth);

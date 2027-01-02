@@ -613,3 +613,17 @@ export function PriceSlider({ lo, hi, min, max, step = 250, onChange }: { lo: nu
     </View>
   );
 }
+/** Rows that stand in for a list (trips, saved homes, messages) while it loads: a photo square and two lines each. */
+export const SkelRows = ({ count = 3, photo = 64 }: { count?: number; photo?: number }) => (
+  <View accessibilityLabel="Loading" style={{ paddingHorizontal: 16, paddingTop: 12 }}>
+    {Array.from({ length: count }, (_, i) => (
+      <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 18 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Skel style={{ width: photo, height: photo, borderRadius: 14 }} />
+        <View style={{ flex: 1 }}>
+          <Skel style={{ height: 15, width: '70%', borderRadius: 8 }} />
+          <Skel style={{ height: 12, width: '45%', borderRadius: 6, marginTop: 8 }} />
+        </View>
+      </View>
+    ))}
+  </View>
+);

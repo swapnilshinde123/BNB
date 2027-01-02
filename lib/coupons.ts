@@ -12,7 +12,8 @@ export const KIND_LABEL:Record<CouponKind,string>={first:'First stay',weekend:'W
 export const MAX_COUPON_PERCENT=50;
 
 const isDate=(v:unknown):v is string=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&new Date(v+'T00:00:00Z').toISOString().slice(0,10)===v;
-const addDays=(d:string,n:number)=>new Date(Date.parse(d+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
+/** YYYY-MM-DD plus n days. */
+export const addDays=(d:string,n:number)=>new Date(Date.parse(d+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
 export const isWeekendNight=(d:string)=>[0,6].includes(new Date(d+'T00:00:00Z').getUTCDay());
 export const shortDate=(d:string)=>new Date(d+'T12:00:00Z').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 

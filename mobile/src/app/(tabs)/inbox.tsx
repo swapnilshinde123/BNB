@@ -8,7 +8,8 @@ import { span, stage, useBookings, useHomeMap } from '@/bookings';
 import { useThreads } from '@/chat';
 import { SignInCard } from '@/components';
 import { colors, solid } from '@/theme';
-import { Bell, Loading, Page, Pill, T, Tap } from '@/ui';
+import { Bell, Page, Pill, T, Tap } from '@/ui';
+import { SkelRows } from '@/anim';
 
 const ago = (t: number) => {
   const m = Math.round((Date.now() - t) / 60000);
@@ -41,7 +42,7 @@ export default function Inbox() {
         ))}
       </View>
       {ready && !token && tab !== 'Gomzo support' ? <SignInCard title="Chat with your hosts" text="Sign in to message the host of each booking, right here in the app." /> : null}
-      {token && list === null && tab !== 'Gomzo support' ? <Loading /> : null}
+      {token && list === null && tab !== 'Gomzo support' ? <SkelRows count={4} photo={48} /> : null}
       {token && list && !rows.length && tab === 'Hosts' ? <T s={15} c={colors.ink2} align="center" style={{ marginTop: 20 }}>Book a stay to chat with its host.</T> : null}
       <View style={{ gap: 8, marginTop: 14 }}>
         {tab !== 'Gomzo support'

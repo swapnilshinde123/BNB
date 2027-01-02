@@ -5,7 +5,8 @@ import { span, stage, useBookings, useHomeMap } from '@/bookings';
 import { SignInCard } from '@/components';
 import { Icon, type IconName } from '@/icon';
 import { colors, solid } from '@/theme';
-import { Empty, Loading, Page, T, Tag, Tap, TopBar } from '@/ui';
+import { Empty, Page, T, Tag, Tap, TopBar } from '@/ui';
+import { SkelRows } from '@/anim';
 
 const ICON: Record<string, IconName> = { pending: 'trips', payment_pending: 'card', confirmed: 'check', rejected: 'close', cancelled: 'close' };
 
@@ -20,7 +21,7 @@ export default function Alerts() {
     <Page>
       <TopBar title="Notifications" right={due ? <Tag label={`${due} new`} /> : undefined} />
       {ready && !token ? <SignInCard title="Booking updates" text="Sign in to see when your host replies and when it’s time to pay." /> : null}
-      {token && list === null ? <Loading /> : null}
+      {token && list === null ? <SkelRows count={4} photo={40} /> : null}
       {token && list && !list.length ? <Empty title="Nothing yet" text="Updates about your bookings will show up here." /> : null}
       <View style={{ gap: 8, marginTop: 16 }}>
         {rows.map((b) => {

@@ -18,12 +18,12 @@ test('analytics excludes private routes and strips all public query/hash values'
  assert.equal(page.page_location,'https://www.gomzo.co/rooms/p2');assert.doesNotMatch(JSON.stringify(page),/check_in|adults|private|qa/);
  assert.equal(api.analyticsReferrer('https://example.com/private?email=secret#token'),'https://example.com');
 });
-function browser(url='https://www.gomzo.co/',privateHost=false,dnt='0'){
+function browser(url='https://www.gomzo.co/',privateHost=false,dnt='0',consent='accepted'){
  const effects=[],timers=new Map(),events={},scripts=[],dataLayer=[];let timerId=0,cleanup,disableDuringHistory=null;
  const w={location:new URL(url),dataLayer,addEventListener:(n,f)=>events[n]=f,removeEventListener:(n)=>delete events[n]};
- const doc={readyState:'complete',referrer:'https://example.com/private?email=secret',getElementById:()=>scripts[0]||null,createElement:()=>({}),head:{appendChild:s=>scripts.push(s)}};
+ const doc={addEventListener:()=>{},removeEventListener:()=>{},readyState:'complete',referrer:'https://example.com/private?email=secret',getElementById:()=>scripts[0]||null,createElement:()=>({}),head:{appendChild:s=>scripts.push(s)}};
  const history={pushState(_data,_unused,next){disableDuringHistory=w['ga-disable-'+api.analyticsId];w.location=new URL(next,w.location)},replaceState(_data,_unused,next){w.location=new URL(next,w.location)}};w.history=history;
- const exports={};vm.runInNewContext(compile('components/stays/public-analytics.tsx',ts.ModuleKind.CommonJS),{exports,require:p=>p==='react'?{useEffect:fn=>effects.push(fn)}:api,window:w,document:doc,history,navigator:{doNotTrack:dnt},URL,Date,setTimeout:fn=>{timers.set(++timerId,fn);return timerId},clearTimeout:id=>timers.delete(id)});
+ const exports={};vm.runInNewContext(compile('components/stays/public-analytics.tsx',ts.ModuleKind.CommonJS),{exports,require:p=>p==='react'?{useEffect:fn=>effects.push(fn)}:api,window:w,document:doc,history,navigator:{doNotTrack:dnt},URL,Date,localStorage:{getItem:k=>k==='gomzo-cookie-consent'?consent:null},location:w.location,queueMicrotask:fn=>fn(),fetch:()=>Promise.resolve(),setTimeout:fn=>{timers.set(++timerId,fn);return timerId},clearTimeout:id=>timers.delete(id)});
  exports.PublicAnalytics({privateHost});cleanup=effects[0]?.();
  const flush=()=>{for(const [id,fn]of [...timers]){timers.delete(id);fn()}};
  return {w,history,scripts,dataLayer,flush,cleanup,get disabledInOriginal(){return disableDuringHistory}};
@@ -41,4 +41,8 @@ test('tag loads once, private transitions disable collection before history chan
 });
 test('private initial pages and Do Not Track never load the Google script',()=>{
  for(const b of [browser('https://www.gomzo.co/login'),browser('https://admin.gomzo.co/',true),browser('https://www.gomzo.co/',false,'1')]){b.flush();assert.equal(b.scripts.length,0);assert.equal(b.dataLayer.length,0)}
+});
+
+test('no analytics tag or collection before the visitor accepts cookies',()=>{
+ for(const consent of ['', 'declined']){const b=browser('https://www.gomzo.co/',false,'0',consent);b.flush();assert.equal(b.scripts.length,0);assert.equal(b.w['ga-disable-'+api.analyticsId],true);assert.equal(b.dataLayer.length,0)}
 });

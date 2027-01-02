@@ -2,7 +2,7 @@ import {config,database,identity,json} from '@/lib/server';
 import {canManageProperty,hostAccess,hostsProperty,sameOrigin} from '@/lib/tenancy';
 import {allProperties,forgetProperties} from '@/lib/property-data';
 import {photoUrl} from '@/lib/photo-url';
-import {platformJob,platformMessage,propertyRecipients} from '@/lib/email/platform';
+import {platformJob,platformMessage} from '@/lib/email/platform';
 import {ensureAccounts,validAmount,validDate,validEmail,FULL_SHARE,type AccountHome} from '@/lib/accounts';
 
 type Body=Record<string,any>;
@@ -105,19 +105,6 @@ export async function POST(req:Request){
   return r.meta.changes?json({ok:true}):json({error:'This invitation is no longer available.'},409);
  }
  if(b.action==='request.create')return json({error:'Only the host can invite you. Ask them to send an invitation to '+me+'.'},403);
- if(false){
-  const home=(await allProperties(false)).find(p=>p.id===propertyId);if(!home)return json({error:'Choose a property.'},404);
-  if(await db.prepare("SELECT 1 FROM property_investors WHERE property_id=? AND email=? AND status IN ('active','invited')").bind(propertyId,me).first())return json({error:'You already have access or an invitation for this property.'},409);
-  const recent=await db.prepare('SELECT COUNT(*) AS n FROM investor_requests WHERE email=? AND created_at>?').bind(me,now-86400000).first<{n:number}>();
-  if(recent&&recent.n>=5)return json({error:'You have sent 5 requests today. Please try again tomorrow.'},429);
-  const message=text(b.message,500),name=text(user.displayName,100)||me;
-  const r=await db.prepare("INSERT OR IGNORE INTO investor_requests(id,property_id,email,name,message,created_at) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),propertyId,me,name,message,now).run();
-  if(!r.meta.changes)return json({error:'Your request for this property is already waiting for a reply.'},409);
-  const to=new Set(await propertyRecipients(propertyId,(home as any).companyId));const admin=(config().ADMIN_EMAIL||'').toLowerCase();if(admin)to.add(admin);
-  const mail=platformMessage('Investor access request for '+home.name,name+' asked to see the accounts of '+home.name+' as an investor. Approve only if you know this person.',{Name:name,Email:me,...(message?{Message:message}:{})},'/analitic#investors');
-  if(to.size)await db.batch([...to].map(e=>platformJob(e,mail))).catch(()=>{});
-  return json({ok:true},201);
- }
 
  // ---- Hosts and super admin: every action below checks the property it touches ----
  const access=await hostAccess();

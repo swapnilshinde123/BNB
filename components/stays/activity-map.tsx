@@ -97,7 +97,7 @@ export function ActivityMap({loadMap}:{loadMap:()=>Promise<any>}){
         const heading=document.createElement('strong');
         heading.style.cssText='display:block;font-size:15px;padding:4px 8px 9px 0;border-bottom:1px solid #e4ebe7;margin-bottom:5px';
         heading.textContent=detail?areaName(row):title(row);
-        popup.append(heading);
+        popup.appendChild(heading);
         for(const m of visible){
           const line=document.createElement('div');
           line.style.cssText='display:flex;align-items:center;gap:8px;padding:5px 0;color:#47594f';
@@ -106,14 +106,14 @@ export function ActivityMap({loadMap}:{loadMap:()=>Promise<any>}){
           const value=document.createElement('strong');
           value.style.cssText='margin-left:auto;color:#183b2d;font-variant-numeric:tabular-nums';
           value.textContent=row[m.key].toLocaleString('en-IN');
-          line.append(dot,m.label,value);
-          popup.append(line);
+          line.appendChild(dot);line.appendChild(document.createTextNode(m.label));line.appendChild(value);
+          popup.appendChild(line);
         }
         if(!detail&&row===pune){
           const button=document.createElement('button');
           button.textContent='View Pune areas';
           button.onclick=showPune;
-          popup.append(button);
+          popup.appendChild(button);
         }
         }
         const total=group.reduce((n,row)=>n+count(row),0);

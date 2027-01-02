@@ -8,7 +8,8 @@ import { useAuth } from '@/auth';
 import { span, stage, STEPS, upcoming, useBookings, useHomeMap } from '@/bookings';
 import { SignInCard } from '@/components';
 import { colors, solid } from '@/theme';
-import { Bell, Btn, Empty, Glass, Loading, Pill, Round, Screen, T, Tag, Tap, useEdges } from '@/ui';
+import { Bell, Btn, Empty, Glass, Pill, Round, Screen, T, Tag, Tap, useEdges } from '@/ui';
+import { SkelRows } from '@/anim';
 
 export default function Trips() {
   const e = useEdges();
@@ -57,9 +58,9 @@ export default function Trips() {
           <T s={32} w={800} ls={-0.8}>Trips</T>
           <Bell />
         </View>
-        {!ready ? <Loading /> : null}
+        {!ready ? <SkelRows photo={72} /> : null}
         {ready && !token ? <SignInCard title="Your trips live here" text="Sign in to see your bookings, pay, and get your host’s details." /> : null}
-        {token && list === null ? <Loading /> : null}
+        {token && list === null ? <SkelRows photo={72} /> : null}
         {error ? <T s={14} c={colors.dangerInk} style={{ marginTop: 10 }}>{error}</T> : null}
         {token && list && !list.length ? <Empty title="No trips yet" text="When you book a home, it shows up here with every step." action="Explore homes" onPress={() => router.navigate('/(tabs)')} /> : null}
         {now ? card(now) : null}

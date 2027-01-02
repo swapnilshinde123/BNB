@@ -6,12 +6,11 @@ import {CalendarDays,Eye,Pencil,Plus,Search,TicketPercent,Trash2,TriangleAlert,X
 import {FancySelect} from './controls';
 import {HostTable} from './host-table';
 import {money} from '@/lib/properties';
-import {couponConflicts,KIND_LABEL,MAX_COUPON_PERCENT,offerText,shortDate,type Coupon,type CouponKind} from '@/lib/coupons';
+import {addDays,couponConflicts,KIND_LABEL,MAX_COUPON_PERCENT,offerText,shortDate,type Coupon,type CouponKind} from '@/lib/coupons';
 import type {RatePlan} from '@/lib/date-pricing';
 import {OfferPopup} from './offer-popup';
 import './coupons-table.css';
 
-const addDays=(d:string,n:number)=>new Date(Date.parse(d+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
 const blank=(today:string):Coupon=>({id:'',kind:'festival',name:'',percent:15,start:today,end:addDays(today,6),enabled:true});
 const NAME:Record<CouponKind,string>={first:'First-stay offer',weekend:'Weekend offer',festival:''};
 

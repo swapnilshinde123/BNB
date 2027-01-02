@@ -23,7 +23,7 @@ async function ping(now:number){
  const urls=changedSince(await sitemapEntries(),row?.value||null);
  const today=new Date(now+19800000).toISOString().slice(0,10);// India date
  if(urls.length){
-  const r=await fetch('https://api.indexnow.org/indexnow',{method:'POST',headers:{'content-type':'application/json; charset=utf-8'},body:JSON.stringify({host:new URL(origin).hostname,key:INDEXNOW_KEY,keyLocation:origin+'/'+INDEXNOW_KEY+'.txt',urlList:urls.slice(0,10000)})});
+  const r=await fetch('https://api.indexnow.org/indexnow',{method:'POST',headers:{'content-type':'application/json; charset=utf-8'},body:JSON.stringify({host:new URL(origin).hostname,key:INDEXNOW_KEY,keyLocation:origin+'/'+INDEXNOW_KEY+'.txt',urlList:urls.slice(0,10000)}),signal:AbortSignal.timeout(10000)});
   if(![200,202].includes(r.status))throw new Error('IndexNow returned '+r.status+': '+(await r.text().catch(()=>'')).slice(0,300));
  }
  await db.batch([db.prepare("INSERT INTO seo_state(key,value,updated_at) VALUES('indexnow',?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at").bind(today,now),db.prepare("DELETE FROM seo_state WHERE key='indexnow_error'")]);

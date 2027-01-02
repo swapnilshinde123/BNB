@@ -7,7 +7,8 @@ import { ratingText } from '@/filter';
 import { Icon } from '@/icon';
 import { useSaved } from '@/saved';
 import { colors, solid } from '@/theme';
-import { Empty, Loading, Page, T, Tap } from '@/ui';
+import { Empty, Page, T, Tap } from '@/ui';
+import { SkelRows } from '@/anim';
 
 export default function Saved() {
   const { ids, toggle } = useSaved();
@@ -22,7 +23,7 @@ export default function Saved() {
       <T s={15} c={colors.ink2} style={{ marginTop: 4 }}>
         {list.length ? `${list.length} ${list.length === 1 ? 'home' : 'homes'} · tap one to see dates and price` : 'Tap the heart on a home to keep it here'}
       </T>
-      {!homes ? <Loading /> : null}
+      {!homes ? <SkelRows photo={84} /> : null}
       {homes && !list.length ? <Empty title="Nothing saved yet" text="Save homes you like and compare them later." action="Explore homes" onPress={() => router.navigate('/(tabs)')} /> : null}
       <View style={{ gap: 8, marginTop: 14 }}>
         {list.map((h) => (

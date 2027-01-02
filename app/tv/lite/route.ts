@@ -1,10 +1,11 @@
+import {escapeHtml} from '@/lib/email/templates';
 import {database} from '@/lib/server';
 import {liteCss} from '@/lib/tv-lite';
 import {deviceFromToken,ensureTv,pairingCode,randomToken,sha256} from '@/lib/tv';
 
 // Gomzo TV "lite": the welcome screen as plain HTML with no JavaScript, for basic AOSP TVs and old WebViews
 // (Android 5–7 builds that can't run the full page). Pairing and refresh use cookies and <meta refresh>.
-const esc=(v:unknown)=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
+const esc=(v:unknown)=>escapeHtml(v??'');
 const cookie=(req:Request,name:string)=>(req.headers.get('cookie')||'').split(/;\s*/).find(c=>c.startsWith(name+'='))?.slice(name.length+1)||'';
 const set=(name:string,value:string,age:number)=>`${name}=${value}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Lax`;
 function page(body:string,refresh:number,bg='#0b1730'){return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="${refresh}"><title>Welcome | Gomzo TV</title><style>${liteCss(bg)}</style></head><body>${body}</body></html>`}

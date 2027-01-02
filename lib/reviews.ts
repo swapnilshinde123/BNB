@@ -1,7 +1,7 @@
 import {database} from '@/lib/server';
 import {ensureTables as ensureAirbnbTables} from '@/lib/airbnb-reviews';
 let ready=false;
-export async function ensureReviews(){if(ready)return;await database().prepare('CREATE TABLE IF NOT EXISTS reviews(id TEXT PRIMARY KEY,booking_id TEXT NOT NULL UNIQUE,property_id TEXT NOT NULL,user_id TEXT NOT NULL,name TEXT NOT NULL,picture TEXT,rating INTEGER NOT NULL,comment TEXT NOT NULL,created_at INTEGER NOT NULL)').run();ready=true}
+export async function ensureReviews(){if(ready)return;await database().prepare('CREATE TABLE IF NOT EXISTS reviews(id TEXT PRIMARY KEY,booking_id TEXT NOT NULL UNIQUE,property_id TEXT NOT NULL,user_id TEXT NOT NULL,name TEXT NOT NULL,picture TEXT,rating INTEGER NOT NULL,comment TEXT NOT NULL,created_at INTEGER NOT NULL)').run();await database().prepare('CREATE INDEX IF NOT EXISTS reviews_property ON reviews(property_id)').run().catch(()=>{});ready=true}
 export type PublicReview={id:string;name:string;picture:string|null;rating:number;comment:string;createdAt:number};
 /** Today's date in India, YYYY-MM-DD. */
 export function indiaToday(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}

@@ -92,7 +92,7 @@ function BillButton({entry}:{entry:Entry}){
   <Dialog.Portal><Dialog.Overlay className="ac-bill-overlay"/><Dialog.Content className="ac-bill-dialog" aria-describedby={undefined}>
    <div className="ac-bill-head"><Dialog.Title>{entry.category}{entry.note?' · '+entry.note:''}</Dialog.Title><Dialog.Close className="host-invite-close" aria-label="Close"><X size={20}/></Dialog.Close></div>
    <p className="ac-muted">{rupees(entry.amount)} · {dayLabel(entry.date)}</p>
-   <img src={src} alt={'Bill for '+entry.category} className="ac-bill-img"/>
+   <img loading="lazy" decoding="async" src={src} alt={'Bill for '+entry.category} className="ac-bill-img"/>
    <a className="outline ac-bill-open" href={src} target="_blank" rel="noreferrer"><Download size={16}/>Open full size</a>
   </Dialog.Content></Dialog.Portal></Dialog.Root>
 }

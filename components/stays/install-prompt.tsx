@@ -38,7 +38,7 @@ export function InstallPrompt(){
  useEffect(()=>{
   if(!mode||show)return;
   const start=Date.now();
-  const t=setInterval(()=>{if(Date.now()-start>=5000&&!document.querySelector('.home-offer-backdrop')){clearInterval(t);if(snoozed())return;countShow();setShow(true)}},700);
+  const t=setInterval(()=>{if(Date.now()-start>=5000){clearInterval(t);if(snoozed())return;countShow();setShow(true)}},700);
   return()=>clearInterval(t);
  },[mode,show]);
 
