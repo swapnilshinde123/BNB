@@ -585,6 +585,8 @@ export function PriceSlider({ lo, hi, min, max, step = 250, onChange }: { lo: nu
         sv.set(x);
         const raw = lo + (x / Math.max(1, w)) * span;
         const v = Math.round(raw / step) * step;
+        // commit reads its ref when the gesture runs, not during render.
+        // eslint-disable-next-line react-hooks/refs
         scheduleOnRN(commit, which, Math.min(hi, Math.max(lo, v)));
       },
       onDeactivate: () => {
